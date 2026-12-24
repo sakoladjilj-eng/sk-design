@@ -6060,13 +6060,15 @@ function corEval(c){const S=etapes(c);if(!S)return null;const my=MINE[c.k]||{},s
   return out;}
 const fmt=(v,dec)=>f(v,dec);
 const fmtIn=v=>{const s=String(+v.toFixed(6));return LANG==='fr'?s.replace('.',','):s;};
-function corHTML(){if(SEL==='projet')return'';const k=FOC[SEL],e=EV[k];if(!e)return'';const L=corEval(e.c);
+/* la section à refaire à la main : celle choisie si elle a un calcul, sinon la première qui en a un */
+function corK(){const e=EV[FOC[SEL]];return e&&etapes(e.c)?FOC[SEL]:(checksOf(SEL).find(c=>etapes(c))||{k:FOC[SEL]}).k;}
+function corHTML(){if(SEL==='projet')return'';const k=corK(),e=EV[k];if(!e)return'';const L=corEval(e.c);
   const h=`<h3 id="corh">${t('Corriger mon calcul')} · ${esc(nomK(e.c))}</h3>`;
   if(!L)return h+`<p class="mut" style="font-size:13px">${t('Pas de calcul à refaire pour cette ligne : c’est une règle constructive.')}</p>`;
   return h+`<p class="mut" style="font-size:13px;margin:0 0 8px">${t('Tape tes résultats faits à la main (une fraction comme −1/11 marche aussi). Chaque étape est contrôlée avec tes propres valeurs précédentes : le logiciel trouve l’étape exacte où tu t’es trompé.')}</p>
   <div class="cor">${L.map(o=>`<div class="cr" data-st="${o.id}"><div><b>${esc(o.s[1])}</b>${o.s[2]?`<span>${esc(dc(o.s[2]))}</span>`:''}</div><input data-cor="${o.id}" inputmode="decimal" autocomplete="off" value="${o.v!=null?esc(fmtIn(o.v)):''}" aria-label="${esc(t('Ta valeur')+' : '+o.s[1])}"><em>${o.s[3]}</em><i data-ci></i></div>`).join('')}</div>
   <div id="corsum"></div><div class="acts"><button data-a="sol">${t(SOL?'Cacher la solution':'Voir la solution du logiciel')}</button><button data-a="corClear">${t('Effacer mes valeurs')}</button></div>`;}
-function corUpd(){const k=FOC[SEL],e=EV[k];if(!e)return;const L=corEval(e.c);if(!L)return;let first=null,n=0,rep=0;
+function corUpd(){const k=corK(),e=EV[k];if(!e)return;const L=corEval(e.c);if(!L)return;let first=null,n=0,rep=0;
   for(const o of L){const row=document.querySelector(`.cr[data-st="${o.id}"]`);if(!row)continue;const i=row.querySelector('[data-ci]');row.className='cr '+(o.st||'');
     if(o.v!=null)n++;if(o.st==='ko'&&!first)first=o;if(o.st==='rep')rep++;
     i.innerHTML=o.st==='ok'?'✓':o.st==='rep'?`✓ <small>${t('juste avec ta valeur précédente')}</small>`:o.st==='ko'?`✗ <small>${t('attendu {0}',fmt(o.exp,o.s[4]))}</small>`:SOL?`<small>${fmt(o.soft,o.s[4])}</small>`:'';}
@@ -8980,7 +8982,7 @@ function m1Etape(g){const L=checksOf(g);if(!FOC[g]||!EV[FOC[g]])FOC[g]=(L.find(c
   return`<div class="ih"><div><h1>${m1Nom(g)}</h1><p class="sub">${sub}</p></div></div>${chgHTML()}
   ${P.length?`<div class="tip6 ko"><span>${t(P.length>1?'{0} problèmes dans cet élément.':'{0} problème dans cet élément.',P.length)}</span><button class="go" data-step="bilan">${t('Voir les solutions')}</button></div>`:''}
   ${INS&&INS.g===g?f6('ins',esc(insNom(INS.g,INS.n)),t('propriétés, charges et efforts de cet élément'),m1InsB()):''}${EXM?`<div class="ex6"><h3>${t('Exercice : calcule d’abord toi-même')}</h3>${m1Exo(g)}</div>`:''}<div id="m1calc"${bl}>${g==='pot'?m1LPot():m1LElem(g)}</div><p class="mut stx av6">${t('Clique une ligne pour voir la formule.')}</p>
-  ${b6('mes',t('Mettre mes barres'),`<div${bl}>${m1Mes(g)}</div>`)}${EXM?'':b6('cor',t('Vérifier mon calcul à la main'),`${m1Pick(g)}<div id="corw">${corHTML()}</div>${f6('cor2',t('Vérifier aussi les charges, les portées et les moments'),'',m1Exo(g))}`)}<button class="bt6b${EXM?' on':''}" data-exm="1" aria-pressed="${EXM}"><b>${EXM?t('Arrêter l’exercice'):t('M’entraîner')}</b><span>${t('mode exercice : je calcule d’abord')}</span></button>`;}
+  ${b6('mes',t('Mettre mes barres'),`<div${bl}>${m1Mes(g)}</div>`)}${EXM?'':b6('cor',t('Vérifier mon calcul à la main'),`${m1Pick(g,null,corK())}<div id="corw">${corHTML()}</div>${f6('cor2',t('Vérifier aussi les charges, les portées et les moments'),'',m1Exo(g))}`)}<button class="bt6b${EXM?' on':''}" data-exm="1" aria-pressed="${EXM}"><b>${EXM?t('Arrêter l’exercice'):t('M’entraîner')}</b><span>${t('mode exercice : je calcule d’abord')}</span></button>`;}
 /* ---------- 3D : carte de l'élément choisi ---------- */
 const M1ZG={dalle:'dalle',ps1:'ps',psT:'ps',pp1:'pp',ppT:'pp',poT:'pot',po1_1:'pot'};
 function m1Bars(g){const L=checksOf(g);return`<ul class="isleg">${L.map(c=>{const M=c.type==='dalle'?(R.dalle.rows.find(x=>x.k===c.k)||{}).M:c.type==='flex'?((g==='ps'?R.sec:R.pp).rows.find(x=>x.k===c.k)||{}).M:null,cl=['etr','potT','tor'].includes(c.type)?COUL.etr:c.type==='pot'?COUL.pot:M<0?COUL.sup:COUL.inf;return`<li><i style="background:${cl||'#b07d12'}"></i><span><b>${esc(tx(pose[c.k]||'—'))}</b> ${esc(nomK(c))}</span></li>`;}).join('')}</ul>`;}
@@ -10260,7 +10262,7 @@ function editDim(el){const k=el.dataset.edit,v=$('#view'),r=el.getBoundingClient
 /* inspecteur : armatures et données */
 let pend=null;
 $('#insp').addEventListener('focusin',e=>{if(e.target.dataset.k){pend=snap();const k=e.target.dataset.k;if(FOC[SEL]!==k){FOC[SEL]=k;document.querySelectorAll('.ck').forEach(x=>x.classList.toggle('foc',x.dataset.ck===k));drawCoupe();corRef();markers();}}});
-$('#insp').addEventListener('input',e=>{if(e.target.dataset.rg){rgIn(e);return;}const ci=e.target.dataset.cor;if(ci){const kk=FOC[SEL];const m=MINE[kk]||(MINE[kk]={});const v=pNum(e.target.value);if(v==null)delete m[ci];else m[ci]=v;corUpd();save();return;}const k=e.target.dataset.k;if(!k||!EV[k])return;const el=e.target,v=el.value.replace(/phi|fi/gi,'Φ');if(v!==el.value){const q=el.selectionStart-(el.value.length-v.length);el.value=v;el.setSelectionRange(q,q);}pose[k]=v;evalOne(EV[k].c);if(k==='pot:L'&&EV['pot:T']){evalOne(EV['pot:T'].c);updRow('pot:T');}if(/^ps:[^V]/.test(k)&&k!=='ps:mont'&&EV['ps:mont']){evalOne(EV['ps:mont'].c);updRow('ps:mont');}
+$('#insp').addEventListener('input',e=>{if(e.target.dataset.rg){rgIn(e);return;}const ci=e.target.dataset.cor;if(ci){const kk=corK();const m=MINE[kk]||(MINE[kk]={});const v=pNum(e.target.value);if(v==null)delete m[ci];else m[ci]=v;corUpd();save();return;}const k=e.target.dataset.k;if(!k||!EV[k])return;const el=e.target,v=el.value.replace(/phi|fi/gi,'Φ');if(v!==el.value){const q=el.selectionStart-(el.value.length-v.length);el.value=v;el.setSelectionRange(q,q);}pose[k]=v;evalOne(EV[k].c);if(k==='pot:L'&&EV['pot:T']){evalOne(EV['pot:T'].c);updRow('pot:T');}if(/^ps:[^V]/.test(k)&&k!=='ps:mont'&&EV['ps:mont']){evalOne(EV['ps:mont'].c);updRow('ps:mont');}
   updRow(k);ficheRef();renderHead();renderCards();if(VIEW==='plan')renderPlan();drawCoupe();$('#ipill').outerHTML=pillEl(SEL);$('#isay').innerHTML=conseil(SEL);const pf=$('#insp .pf');if(pf)pf.textContent=pfBloc(SEL).join('\n');save();});
 $('#insp').addEventListener('change',e=>{if(M2.on||M3.on)return;if(e.target.dataset.ly||e.target.dataset.sel){selCh(e);return;}if(e.target.dataset.as){setAs(e.target.dataset.as,e.target.value);return;}if(e.target.dataset.k){if(pend&&pend!==snap()){pushHist(pend);renderHead();if(VIEW==='plan')renderPlan();else renderView();}pend=null;return;}
   if(e.target.dataset.exo){exoSet(e.target);return;}
@@ -10287,7 +10289,7 @@ const ACT={
     if(dk<0.5){toast(t('Les armatures posées sont déjà les plus légères possibles.'));return;}
     JWHY=t('Armatures allégées : la plus légère qui reste conforme');pushHist();pose=P2;C.forEach(evalOne);renderAll();toast(t('Armatures plus légères posées : {0} kg d’acier en moins (Annuler pour revenir).',f(dk,0)));},
   note(){const L=checksOf(SEL).filter(c=>POSE_NOTE[c.k]);if(!L.length){toast(t('La note de calcul ne donne pas d’armatures pour cet élément.'));return;}JWHY=t('Retour aux armatures de la note');pushHist();L.forEach(c=>pose[c.k]=POSE_NOTE[c.k]);C.forEach(evalOne);renderAll();toast(t('Armatures de la note posées'));},
-  sol(){SOL=!SOL;corRef();},corClear(){delete MINE[FOC[SEL]];corRef();save();},
+  sol(){SOL=!SOL;corRef();},corClear(){delete MINE[corK()];corRef();save();},
   tout(){JWHY=t('Armatures conformes posées partout (proposition du logiciel)');pushHist();C.forEach(c=>pose[c.k]=c.prop);C.forEach(evalOne);renderAll();toast(t('Armatures conformes posées (Annuler pour revenir)'));},
   relier(a){const g=a.dataset.g;if(lie(I,g))return;const old=snap();pushHist(old);const K0=cles();I.lk=Object.assign({},I.lk,{[g]:true});predim(I);
     try{recompute();}catch(e){HIST.pop();const o=JSON.parse(old);I=o.I;pose=o.pose;recompute();toast(t('Calcul impossible avec ces données')+' : '+e.message);}
