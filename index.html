@@ -646,8 +646,13 @@ body.m2 #home,body.m2 #verdict,body.m2 #m2{display:none!important}
 .m2c{background:#fff;border:1px solid #e3e6ea;border-radius:12px;padding:14px 16px;min-width:0;overflow-x:auto}.m2g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px}.m2f{display:flex;flex-direction:column;font-size:calc(12.5px*var(--fz,1));gap:3px}.m2f input,.m2f select{font:inherit;font-size:calc(14px*var(--fz,1));padding:6px 8px;border:1px solid #cfd5db;border-radius:6px}
 .m2k{display:inline-flex;align-items:center;gap:5px;margin-right:12px}.m2k i{width:14px;height:10px;border-radius:2px;display:inline-block}.m2ld{width:100%;max-width:420px;height:auto;display:block;margin:6px 0}
 .m2ept th,.m2ept td:first-child{white-space:normal}.m2ept td:first-child{min-width:7em}.m2ept th,.m2ept td{padding:5px 4px}
-.hmods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}.hmc{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.hmc svg{width:120px;height:70px}.hmc p{margin:0;font-size:calc(13px*var(--fz,1));color:#555;flex:1}.hmc.off{opacity:.6}.hmc .go{align-self:flex-start}
-@media (max-width:860px){.m2b{grid-template-columns:1fr}.m2p{position:static}.hmods{grid-template-columns:1fr}}
+.hmods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.hmc{background:#fff;border:1px solid #e3e6ea;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.hmc svg{width:120px;height:70px}.hmc p{margin:0;font-size:calc(13px*var(--fz,1));color:#555;flex:1}.hmc.off{opacity:.6}.hmc .go{align-self:flex-start}
+@media (max-width:1100px){.hmods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m3h{grid-template-columns:1.6fr 1fr}.m3h h1{font-size:clamp(30px,4.4vw,48px)}
+.m3g{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start;margin-top:16px}.m3r{display:flex;flex-direction:column;gap:14px;min-width:0}.m3r .hbox,.m3form{margin:0}
+.m3form{position:sticky;top:70px}.m3form h4{margin:12px 0 6px;font-size:calc(13px*var(--fz,1));color:var(--bd2)}.m3form .m2g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.m3form .m3w{grid-column:1/-1}
+.m3svg{width:100%;height:auto;display:block}.m3ck{list-style:none;margin:0;padding:0}.m3ck li{padding:6px 0;border-bottom:1px solid #eee}.m3ck li b{display:inline-block;width:18px}.m3ck li.ok b{color:#18794e}.m3ck li.ko b{color:#b42318}.m3ck li.wa b{color:#b07d12}.m3ck small{color:#6a5f61;margin-left:4px}
+@media (max-width:860px){.m3g{grid-template-columns:1fr}.m3form{position:static}.m2b{grid-template-columns:1fr}.m2p{position:static}.hmods{grid-template-columns:1fr}}
 .afb{font-family:"Times New Roman",Times,serif;font-size:17px;padding:0 12px}
 .pfd{position:fixed;inset:0;z-index:200;background:rgba(20,14,16,.45);display:flex;align-items:center;justify-content:center;padding:16px}.pfd[hidden]{display:none}body.pfo{overflow:hidden}
 .pfc{background:var(--card);color:var(--ink);border-radius:14px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -4764,7 +4769,70 @@ Object.assign(TR,{
 "Barres d’érection (架立筋), règle constructive : au moins 2 barres, Φ ≥ {0} mm (GB 50010 §9.2.6)":["Erection bars (架立筋), detailing rule: at least 2 bars, Φ ≥ {0} mm (GB 50010 §9.2.6)", "架立筋（构造要求）：不少于 2 根，Φ ≥ {0} mm（GB 50010 第 9.2.6 条）"],
 "Le cours arrête au plus 50 % de As à ln/5 + 20d ; le reste va au moins jusqu’à ln/3, puis les barres d’érection prennent le relais (16G101-1 p. 89). Au-delà de 50 %, la partie arrêtée tôt laisse l’appui sous-armé là où le moment négatif est encore fort.":["The rule cuts at most 50 % of As at ln/5 + 20d; the rest runs at least to ln/3, then the erection bars take over (16G101-1 p. 89). Beyond 50 %, the part cut early leaves the support under-reinforced where the hogging moment is still high.", "在 ln/5 + 20d 处最多截断 50 % 的 As；其余至少延伸到 ln/3，之后由架立筋接续（16G101-1 第 89 页）。超过 50 % 时，过早截断会使支座附近负弯矩仍较大的区段配筋不足。"],
 "L1 : les barres d’érection (架立筋) ne sont plus vérifiées à As/4. Ce sont des barres constructives (16G101-1 p. 89) : au moins 2 barres, Φ ≥ 12 mm au-delà de 6 m de portée (GB 50010 §9.2.6). Les 2Φ12 de la note passent ; aucun calcul ne change.":["L1: erection bars (架立筋) are no longer checked against As/4. They are detailing bars (16G101-1 p. 89): at least 2 bars, Φ ≥ 12 mm for spans over 6 m (GB 50010 §9.2.6). The note’s 2Φ12 pass; no calculation changes.", "L1：架立筋不再按 As/4 验算。架立筋为构造钢筋（16G101-1 第 89 页）：不少于 2 根，跨度大于 6 m 时 Φ ≥ 12 mm（GB 50010 第 9.2.6 条）。计算书中的 2Φ12 满足要求；计算结果不变。"],
-"Fichier autonome : SK DESIGN marche aussi ouvert directement dans un navigateur, hors de Claude (fichier « SK DESIGN.html », ordinateur ou téléphone). Les notes et fiches s’y téléchargent normalement en PDF, Word ou tableur.":["Standalone file: SK DESIGN also works when opened directly in a browser, outside Claude (file “SK DESIGN.html”, computer or phone). Notes and sheets download normally as PDF, Word or spreadsheet.", "独立文件：SK DESIGN 也可以在 Claude 之外直接用浏览器打开（文件 “SK DESIGN.html”，电脑或手机均可）。计算书和文件可正常下载为 PDF、Word 或表格。"]
+"Fichier autonome : SK DESIGN marche aussi ouvert directement dans un navigateur, hors de Claude (fichier « SK DESIGN.html », ordinateur ou téléphone). Les notes et fiches s’y téléchargent normalement en PDF, Word ou tableur.":["Standalone file: SK DESIGN also works when opened directly in a browser, outside Claude (file “SK DESIGN.html”, computer or phone). Notes and sheets download normally as PDF, Word or spreadsheet.", "独立文件：SK DESIGN 也可以在 Claude 之外直接用浏览器打开（文件 “SK DESIGN.html”，电脑或手机均可）。计算书和文件可正常下载为 PDF、Word 或表格。"],
+"Modèle 3":["Model 3", "模型 3"],
+"Dalle continue à un sens":["Continuous one-way slab", "连续单向板"],
+"Une dalle continue sur des murs ou des poutres, sans poutres secondaires, avec un balcon en porte-à-faux si besoin.":["A slab continuous over walls or beams, without secondary beams, with a cantilever balcony if needed.", "连续支承在墙或梁上的板，无次梁，可带悬挑阳台。"],
+"Ouvrir le Modèle 3":["Open Model 3", "打开模型 3"],
+"Modèles 4 et 5":["Models 4 and 5", "模型 4 和 5"],
+"Escaliers, plancher à caissons.":["Stairs, waffle floor.", "楼梯、井式楼盖。"],
+"Portée d’axe":["Axis span", "轴线跨度"],
+"Coefficient":["Coefficient", "系数"],
+"appui":["support", "支座"],
+"travée":["span", "跨中"],
+"Aciers supérieurs":["Top bars", "板面钢筋"],
+"Longueur depuis le nu":["Length from support face", "自支座边伸出长度"],
+"chapeau de rive sur mur : ≥ Φ8@200, ≥ 1/3 des aciers de travée, l0/7":["edge top bars on wall: ≥ Φ8@200, ≥ 1/3 of span bars, l0/7", "嵌入墙内板边板面构造筋：≥ Φ8@200，≥ 跨中钢筋的 1/3，l0/7"],
+"ln/{0} de chaque côté":["ln/{0} on each side", "每侧 ln/{0}"],
+"ln/{0} dans la travée":["ln/{0} into the span", "伸入跨内 ln/{0}"],
+"porte-à-faux : sur tout le balcon et ≥ ln/{0} dans la travée":["cantilever: over the whole balcony and ≥ ln/{0} into the span", "悬挑：通长布置于阳台，并伸入跨内 ≥ ln/{0}"],
+"Une bande de 1 m, continue sur des murs ou des poutres, calculée avec la redistribution plastique. Un porte-à-faux (balcon) peut terminer la dalle.":["A 1 m strip, continuous over walls or beams, designed with plastic redistribution. A cantilever (balcony) can end the slab.", "取 1 m 宽板带，连续支承在墙或梁上，按塑性内力重分布计算。板端可带悬挑（阳台）。"],
+"Télécharger la note (PDF / Word)":["Download the calculation note (PDF / Word)", "下载计算书（PDF / Word）"],
+"Charge de calcul":["Design load", "荷载设计值"],
+"Travées et appuis":["Spans and supports", "跨度与支座"],
+"Nombre de travées":["Number of spans", "跨数"],
+"Portées d’axe, travée par travée (facultatif)":["Axis spans, span by span (optional)", "逐跨轴线跨度（可选）"],
+"Appuis":["Supports", "支座"],
+"Murs en maçonnerie":["Masonry walls", "砌体墙"],
+"Poutres (liaison monolithe)":["Beams (monolithic)", "梁（整体浇筑）"],
+"Largeur des appuis intérieurs":["Width of inner supports", "中间支座宽度"],
+"Épaisseur des murs de rive":["Thickness of end walls", "端墙厚度"],
+"Appui de la dalle sur le mur de rive (a)":["Slab bearing on end wall (a)", "板在端墙上的支承长度 a"],
+"Longueur de la dalle dans l’autre sens":["Slab length in the other direction", "另一方向板长"],
+"Porte-à-faux (balcon) au bout droit":["Cantilever (balcony) at the right end", "右端悬挑（阳台）"],
+"Longueur du porte-à-faux (0 = aucun)":["Cantilever length (0 = none)", "悬挑长度（0 = 无）"],
+"Charge d’exploitation du balcon (0 = la même)":["Balcony live load (0 = same)", "阳台活荷载（0 = 相同）"],
+"Section, charges, matériaux":["Section, loads, materials", "截面、荷载、材料"],
+"Charge permanente en plus":["Additional dead load", "附加恒荷载"],
+"Enduit sous la dalle":["Ceiling plaster", "板底抹灰"],
+"Classe d’environnement":["Exposure class", "环境类别"],
+"Valeurs par défaut":["Default values", "默认值"],
+"Coupe et aciers":["Section and bars", "剖面与配筋"],
+"Coupe de la dalle":["Slab section", "板剖面"],
+"Moments (kN·m/m)":["Moments (kN·m/m)", "弯矩（kN·m/m）"],
+"Rouge : aciers inférieurs de travée. Bleu : aciers supérieurs (chapeaux). Répartition : {0} dans l’autre sens.":["Red: bottom span bars. Blue: top bars over supports. Distribution bars: {0} in the other direction.", "红色：跨中板底钢筋。蓝色：支座板面钢筋。分布钢筋：另一方向 {0}。"],
+"Dalle à un sens : rapport des côtés ≥ 3":["One-way slab: side ratio ≥ 3", "单向板：长短边之比 ≥ 3"],
+"Épaisseur : h ≥ l0/30 et ≥ h min":["Thickness: h ≥ l0/30 and ≥ h min", "板厚：h ≥ l0/30 且 ≥ 最小板厚"],
+"Porte-à-faux : h ≥ l/12":["Cantilever: h ≥ l/12", "悬挑板：h ≥ l/12"],
+"Méthode plastique : écart des portées ≤ 10 %":["Plastic method: span difference ≤ 10 %", "塑性方法：跨度相差 ≤ 10 %"],
+"Hauteur relative ξ ≤ 0,35 (redistribution)":["Relative depth ξ ≤ 0.35 (redistribution)", "相对受压区高度 ξ ≤ 0.35（内力重分布）"],
+"Toutes les sections ont des aciers":["Every section has bars", "所有截面均已配筋"],
+"section trop sollicitée : augmenter h":["section overloaded: increase h", "截面承载力不足：加大板厚"],
+"Effort tranchant : V ≤ 0,7 βh ft b h0":["Shear: V ≤ 0.7 βh ft b h0", "受剪：V ≤ 0.7 βh ft b h0"],
+"Aciers de répartition : ≥ 15 % et ≥ 0,15 % bh":["Distribution bars: ≥ 15 % and ≥ 0.15 % bh", "分布钢筋：≥ 15 % 且 ≥ 0.15 % bh"],
+"Charges sur une bande de 1 m":["Loads on a 1 m strip", "1 m 宽板带上的荷载"],
+"Permanentes":["Dead", "恒荷载"],
+"exploitation":["live", "活荷载"],
+"balcon":["balcony", "阳台"],
+"Moments et aciers principaux":["Moments and main bars", "弯矩与受力钢筋"],
+"M = α p l0². Sur un appui intérieur, l0 est la plus grande des deux portées voisines. Sur l’appui du porte-à-faux, on retient le plus défavorable de α p l0² et de −p l² / 2.":["M = α p l0². At an inner support, l0 is the larger of the two adjacent spans. At the cantilever support, the more severe of α p l0² and −p l² / 2 is used.", "M = α p l0²。中间支座的 l0 取相邻两跨的较大值。悬挑支座取 α p l0² 与 −p l² / 2 中的不利值。"],
+"Chapeaux et aciers de répartition":["Top bars and distribution bars", "支座负筋与分布钢筋"],
+"q / g = {0} : les chapeaux intérieurs dépassent de ln/{1} de chaque côté.":["q / g = {0}: inner top bars extend ln/{1} on each side.", "q / g = {0}：中间支座负筋每侧伸出 ln/{1}。"],
+"Aciers de répartition : {0} (≥ 15 % des aciers de travée et ≥ 0,15 % de bh, espacement ≤ 250 mm).":["Distribution bars: {0} (≥ 15 % of span bars and ≥ 0.15 % of bh, spacing ≤ 250 mm).", "分布钢筋：{0}（≥ 跨中受力钢筋的 15 % 且 ≥ 0.15 % bh，间距 ≤ 250 mm）。"],
+"Dalle sans armatures transversales : V ≤ 0,7 βh ft b h0 = {0} kN par mètre.":["Slab without shear reinforcement: V ≤ 0.7 βh ft b h0 = {0} kN per metre.", "不配箍筋的板：V ≤ 0.7 βh ft b h0 = {0} kN/m。"],
+"Porte-à-faux":["Cantilever", "悬挑"],
+"porte-à-faux":["cantilever", "悬挑"],
+"Modèle 3 : dalle continue à un sens sur murs en maçonnerie ou sur poutres, de 2 à 8 travées, avec un balcon en porte-à-faux si besoin. Redistribution plastique (1/11, −1/11, 1/16, −1/14), chapeaux, aciers de répartition, effort tranchant, et note de calcul en PDF ou Word.":["Model 3: continuous one-way slab on masonry walls or beams, 2 to 8 spans, with a cantilever balcony if needed. Plastic redistribution (1/11, −1/11, 1/16, −1/14), top bars, distribution bars, shear, and a calculation note in PDF or Word.", "模型 3：支承在砌体墙或梁上的连续单向板，2 至 8 跨，可带悬挑阳台。按塑性内力重分布计算（1/11、−1/11、1/16、−1/14），含支座负筋、分布钢筋、受剪验算，以及 PDF 或 Word 计算书。"]
 });
 /* ================= Affichage et unités : police, taille du texte, unités des données ================= */
 /* Les valeurs restent stockées dans leurs unités de base (mm, m, kN…) : seuls l’affichage et la saisie changent, le calcul ne bouge pas. */
@@ -6785,7 +6853,7 @@ function exoInject(el,cur){if(!['dalle','ps','pp','pot'].includes(STEP))return;c
 let HOMEV=null;
 function showHome(v){if(v&&M2.on){M2.on=false;document.body.classList.remove('m2');const e=$('#m2');if(e)e.hidden=true;m2Save();}HOMEV=v||null;document.body.classList.toggle('hm',!!HOMEV);const h=$('#home');h.hidden=!HOMEV;if(HOMEV){pbPopClose();homeRender();window.scrollTo(0,0);}
   else{renderAll();}}
-function homeRender(){const h=$('#home');if(!h||!HOMEV)return;h.innerHTML=HOMEV==='guide'?guideHTML():homeHTML();h.className='home '+HOMEV;}
+function homeRender(){const h=$('#home');if(!h||!HOMEV)return;h.innerHTML=HOMEV==='guide'?guideHTML():HOMEV==='m3'?m3HTML():homeHTML();h.className='home '+HOMEV;}
 const HPH=[['Modèle','Tu décris le plancher : trame, charges, matériaux. Les sections se prédimensionnent seules à partir des portées.','grid'],
   ['Calcul','Le logiciel dimensionne chaque élément : dalle, poutres secondaires, poutres principales, poteaux. Puis le bilan et le tableau des résultats.','beam'],
   ['Production','Ce que tu récupères : plan de ferraillage 平法 et nomenclature, vues 3D, efforts, déformée.','plan']];
@@ -6802,7 +6870,8 @@ function homeHTML(){const D=R.D,k=kos().length,mt=metreCalc(R,pose),cur=STEPS[st
   <h3 class="hh">${t('Choisis ton modèle')}</h3><div class="hmods">
     <article class="hmc on"><span class="hk">${t('Modèle 1')}</span><svg viewBox="0 0 120 70"><rect x="4" y="4" width="112" height="62" fill="#f2e6bd" stroke="#55606b" stroke-width="3"/>${[1,2,3].map(i=>`<path d="M${4+i*28},4V66" stroke="#8a96a3" stroke-width="1.5"/>`).join('')}<path d="M4,35H116" stroke="#55606b" stroke-width="3"/></svg><b>${t('Dalle unidirectionnelle')}</b><p>${t('Poutres secondaires sur poutres principales. La dalle porte d’une poutre secondaire à l’autre.')}</p><button class="go" data-hph="0">${t('Ouvrir le Modèle 1')} →</button></article>
     <article class="hmc"><span class="hk">${t('Modèle 2')}</span><svg viewBox="0 0 120 70"><rect x="4" y="4" width="112" height="62" fill="#d6e6f1" stroke="#55606b" stroke-width="3"/><path d="M42,4V66M80,4V66M4,35H116" stroke="#55606b" stroke-width="3"/><path d="M4,4L19,19H27L42,4M4,35L19,19M42,35L27,19" stroke="#b07d12" stroke-width="1" fill="none"/></svg><b>${t('Dalle bidirectionnelle')}</b><p>${t('Une poutre sur chaque file de poteaux. Chaque panneau porte dans les deux sens et charge ses quatre poutres.')}</p><button class="go" data-m2open="donnees">${t('Ouvrir le Modèle 2')} →</button></article>
-    <article class="hmc off"><span class="hk">${t('Ensuite')}</span><b>${t('Modèles 3 à 5')}</b><p>${t('Dalle continue à un sens sur murs, escaliers, plancher à caissons.')}</p></article></div>
+    <article class="hmc"><span class="hk">${t('Modèle 3')}</span><svg viewBox="0 0 120 70"><rect x="4" y="30" width="112" height="8" fill="#e9e2dc" stroke="#55606b" stroke-width="2"/>${[10,40,70,100].map(x=>`<rect x="${x-4}" y="38" width="8" height="24" fill="#f2e6bd" stroke="#b07d12" stroke-width="1.5"/>`).join('')}<path d="M8,26Q25,10 40,26Q55,14 70,26Q85,10 100,26" fill="none" stroke="#6b1d34" stroke-width="1.5"/></svg><b>${t('Dalle continue à un sens')}</b><p>${t('Une dalle continue sur des murs ou des poutres, sans poutres secondaires, avec un balcon en porte-à-faux si besoin.')}</p><button class="go" data-m3open="1">${t('Ouvrir le Modèle 3')} →</button></article>
+    <article class="hmc off"><span class="hk">${t('Ensuite')}</span><b>${t('Modèles 4 et 5')}</b><p>${t('Escaliers, plancher à caissons.')}</p></article></div>
   <h3 class="hh">${t('Trois phases')} · ${t('Modèle 1 · Dalle unidirectionnelle')}</h3><div class="hcs">${[0,1,2].map(card).join('')}</div>
   <div class="hrow">
    <section class="hbox"><h3>${t('Mes projets')}</h3><div class="prl">${prjListe()}</div>
@@ -6912,7 +6981,7 @@ const GLEX=[['G, Q','charges permanentes (poids propres, revêtements) et charge
  ['Redistribution','méthode qui tient compte de la plasticité : une partie du moment d’appui passe en travée'],['Enveloppe','pour chaque point, le plus grand et le plus petit effort parmi toutes les positions de Q'],
  ["Trame libre","trame où chaque travée a sa propre portée"],["Épure","diagramme du moment résistant des barres posées, comparé au moment de calcul ; il donne les points d’arrêt"],["22G101","atlas chinois des règles de dessin et de disposition des armatures (平法)"],["ψq","coefficient quasi permanent de Q : part de Q présente en longue durée"],["Bs, θ","rigidité à long terme d’une poutre fissurée ; coefficient de fluage (θ = 2)"],["wmax","ouverture maximale des fissures"],["e0, ea","excentricité M / N du poteau ; excentricité additionnelle"],["ν","coefficient de Poisson du béton (0,2)"],["la, lab","longueur d’ancrage ; longueur d’ancrage de base"],["Asv/s","aire des brins d’étrier par mètre de poutre"]];
 function guideLex(){return`<dl class="glx">${GLEX.map(([a,b])=>`<dt>${esc(TR[a]?t(a):a)}</dt><dd>${esc(t(b))}</dd>`).join('')}</dl>`;}
-const GNOUV=[['6.5',"Fichier autonome : SK DESIGN marche aussi ouvert directement dans un navigateur, hors de Claude (fichier « SK DESIGN.html », ordinateur ou téléphone). Les notes et fiches s’y téléchargent normalement en PDF, Word ou tableur."],['6.4',"L1 : les barres d’érection (架立筋) ne sont plus vérifiées à As/4. Ce sont des barres constructives (16G101-1 p. 89) : au moins 2 barres, Φ ≥ 12 mm au-delà de 6 m de portée (GB 50010 §9.2.6). Les 2Φ12 de la note passent ; aucun calcul ne change."],['6.3',"Guide détaillé : prise en main, chaque écran du Modèle 1 et du Modèle 2, méthodes de calcul (trame libre, charges particulières, étriers, épure, flèche et fissures), écriture des armatures, lexique complété."],['6.2',"Modèle 1 : trame libre aussi. Portées des L1 et des KL1 travée par travée (Données). Chaque groupe de travées (rive, intermédiaire) est calculé avec sa plus grande portée, les moments sur appui de la KL1 avec la moyenne des portées voisines, et l’écart entre portées voisines doit rester ≤ 10 % (contrôle ajouté). Le calcul exact à travées inégales vérifie la KL1. Portique 3D, plans, 平法, 3D et nomenclature suivent. Trame régulière : résultats inchangés."],['6.1','Modèle 2 : trame libre. Chaque travée peut avoir sa propre portée, en x comme en y (Données, « Portées travée par travée »). Les dalles sont lues panneau par panneau, les poutres calculées avec l’équation des trois moments générale et la charge de chaque travée, les poteaux avec leurs vraies réactions. Plans, 平法, 3D, nomenclature et fiches suivent. Trame régulière : résultats inchangés.'],['6.0','Modèle 2 : poteaux en flexion composée. Au nœud, les poutres de part et d’autre ne s’équilibrent pas : l’écart de moment, partagé selon les raideurs, donne e0 = M / N ; puis second ordre, ea et flexion déviée (GB 50010 §6.2.3, §6.2.17, §6.2.21). Nouvelle vérification dans le Bilan ; « Mes barres » et les fiches problème en tiennent compte.'],['5.9','Modèle 2 : annuler et rétablir, projets nommés. Nomenclature des armatures (longueurs, kg par élément, total, export tableur). Plans 平法 des poutres et des dalles (notation 22G101). Épure d’arrêt des chapeaux des poutres (GB 50010 §9.2.3), reprise dans la nomenclature et le plan. Charges particulières : panneau plus chargé, équipement, cloison sur une file de poutres ; sans elles, les résultats ne changent pas.'],['5.8','Modèle 2 : « Mes barres » dans les étapes Dalles, Poutres et Poteaux. Tes barres remplacent la proposition partout (plan, 3D, éléments, fiches) et sont vérifiées tout de suite. « Corriger mon calcul » étape par étape pour chaque ligne, avec un mode exercice qui cache le détail du logiciel tant que ton calcul n’est pas juste. Fiches problème dans le Bilan : plusieurs solutions déjà vérifiées (barres ou section), posées d’un clic.'],['5.7','Flèche et fissures comptées dans les vérifications des deux modèles (GB 50010 §7.2 et §7.1.2), sous la charge de longue durée G + ψq Q. Classe d’environnement (一 à 三b) et ψq dans les Données : la classe fixe l’enrobage minimal et l’ouverture limite des fissures. Un dépassement passe « à revoir » dans le Bilan, avec une solution vérifiée.'],['5.6','Étriers en deux zones dans les deux modèles (GB 50010 §6.3.2) : serrés près des appuis, où l’effort tranchant est fort, puis plus espacés au milieu. La longueur de la zone serrée est calculée avec l’effort tranchant le long de la poutre ; la zone du milieu est vérifiée là où l’espacement change. Notation 22G101 « 9Φ8@100/200(2) » dans le plan 平法, zones visibles en 3D, dans les élévations et les notes.'],['5.5','Modèle 2 : outils 3D du Modèle 1 (cages d’armatures ou béton, une file de poutres KL1… ou un seul élément, béton opaque, transparent ou masqué, calques, coupes, recentrer, survol) et nouvelle étape « Élément isolé » pour une poutre, un poteau ou un panneau. Seuils dans les deux modèles : fissuration, état critique (limite de service : flèche ou fissures 0,3 mm selon GB 50010 §7.1.2 ; plastification de l’acier) et état ultime (rupture). Modèle 1 : courbe de chaque élément et choix de ψq dans la Déformée, vue Plancher entier.'],['5.4','Modèle 2 : étape « Éléments un par un ». Chaque poutre (KL1, KL2…), chaque poteau (KZ1, KZ2…) et chaque panneau (LB1, LB2…) a un nom ; les éléments au ferraillage identique sont regroupés. Détail travée par travée et appui par appui, élévation des poutres, coupe des poteaux, chapeaux de chaque bord de dalle. Le plan, la 3D et la fiche de ferraillage suivent ce détail.'],['5.3','Bouton Aa : police (Times New Roman par défaut), taille du texte et unités de saisie (mm, cm ou m ; kN ou N), demandés à la première ouverture. Plein écran et zoom dans le Modèle 2. Noms des modèles : Modèle 1, dalle unidirectionnelle ; Modèle 2, dalle bidirectionnelle.'],['5.2','Modèle 2 organisé comme le Modèle 1 : trois phases (Modèle, Calcul, Production), tableau des résultats, plans 3D béton et armatures avec le ferraillage propre à chaque type de poutre, efforts avec paliers de 10 %, déformée avec les seuils de fissuration, de flèche limite et de rupture.'],['5.1','Modèle 2 : plancher à dalles portant dans deux sens. Dalles par les tableaux de dalles, poutres chargées en triangle et en trapèze, poteaux, bilan, plan de ferraillage et note de calcul.'],
+const GNOUV=[['6.6',"Modèle 3 : dalle continue à un sens sur murs en maçonnerie ou sur poutres, de 2 à 8 travées, avec un balcon en porte-à-faux si besoin. Redistribution plastique (1/11, −1/11, 1/16, −1/14), chapeaux, aciers de répartition, effort tranchant, et note de calcul en PDF ou Word."],['6.5',"Fichier autonome : SK DESIGN marche aussi ouvert directement dans un navigateur, hors de Claude (fichier « SK DESIGN.html », ordinateur ou téléphone). Les notes et fiches s’y téléchargent normalement en PDF, Word ou tableur."],['6.4',"L1 : les barres d’érection (架立筋) ne sont plus vérifiées à As/4. Ce sont des barres constructives (16G101-1 p. 89) : au moins 2 barres, Φ ≥ 12 mm au-delà de 6 m de portée (GB 50010 §9.2.6). Les 2Φ12 de la note passent ; aucun calcul ne change."],['6.3',"Guide détaillé : prise en main, chaque écran du Modèle 1 et du Modèle 2, méthodes de calcul (trame libre, charges particulières, étriers, épure, flèche et fissures), écriture des armatures, lexique complété."],['6.2',"Modèle 1 : trame libre aussi. Portées des L1 et des KL1 travée par travée (Données). Chaque groupe de travées (rive, intermédiaire) est calculé avec sa plus grande portée, les moments sur appui de la KL1 avec la moyenne des portées voisines, et l’écart entre portées voisines doit rester ≤ 10 % (contrôle ajouté). Le calcul exact à travées inégales vérifie la KL1. Portique 3D, plans, 平法, 3D et nomenclature suivent. Trame régulière : résultats inchangés."],['6.1','Modèle 2 : trame libre. Chaque travée peut avoir sa propre portée, en x comme en y (Données, « Portées travée par travée »). Les dalles sont lues panneau par panneau, les poutres calculées avec l’équation des trois moments générale et la charge de chaque travée, les poteaux avec leurs vraies réactions. Plans, 平法, 3D, nomenclature et fiches suivent. Trame régulière : résultats inchangés.'],['6.0','Modèle 2 : poteaux en flexion composée. Au nœud, les poutres de part et d’autre ne s’équilibrent pas : l’écart de moment, partagé selon les raideurs, donne e0 = M / N ; puis second ordre, ea et flexion déviée (GB 50010 §6.2.3, §6.2.17, §6.2.21). Nouvelle vérification dans le Bilan ; « Mes barres » et les fiches problème en tiennent compte.'],['5.9','Modèle 2 : annuler et rétablir, projets nommés. Nomenclature des armatures (longueurs, kg par élément, total, export tableur). Plans 平法 des poutres et des dalles (notation 22G101). Épure d’arrêt des chapeaux des poutres (GB 50010 §9.2.3), reprise dans la nomenclature et le plan. Charges particulières : panneau plus chargé, équipement, cloison sur une file de poutres ; sans elles, les résultats ne changent pas.'],['5.8','Modèle 2 : « Mes barres » dans les étapes Dalles, Poutres et Poteaux. Tes barres remplacent la proposition partout (plan, 3D, éléments, fiches) et sont vérifiées tout de suite. « Corriger mon calcul » étape par étape pour chaque ligne, avec un mode exercice qui cache le détail du logiciel tant que ton calcul n’est pas juste. Fiches problème dans le Bilan : plusieurs solutions déjà vérifiées (barres ou section), posées d’un clic.'],['5.7','Flèche et fissures comptées dans les vérifications des deux modèles (GB 50010 §7.2 et §7.1.2), sous la charge de longue durée G + ψq Q. Classe d’environnement (一 à 三b) et ψq dans les Données : la classe fixe l’enrobage minimal et l’ouverture limite des fissures. Un dépassement passe « à revoir » dans le Bilan, avec une solution vérifiée.'],['5.6','Étriers en deux zones dans les deux modèles (GB 50010 §6.3.2) : serrés près des appuis, où l’effort tranchant est fort, puis plus espacés au milieu. La longueur de la zone serrée est calculée avec l’effort tranchant le long de la poutre ; la zone du milieu est vérifiée là où l’espacement change. Notation 22G101 « 9Φ8@100/200(2) » dans le plan 平法, zones visibles en 3D, dans les élévations et les notes.'],['5.5','Modèle 2 : outils 3D du Modèle 1 (cages d’armatures ou béton, une file de poutres KL1… ou un seul élément, béton opaque, transparent ou masqué, calques, coupes, recentrer, survol) et nouvelle étape « Élément isolé » pour une poutre, un poteau ou un panneau. Seuils dans les deux modèles : fissuration, état critique (limite de service : flèche ou fissures 0,3 mm selon GB 50010 §7.1.2 ; plastification de l’acier) et état ultime (rupture). Modèle 1 : courbe de chaque élément et choix de ψq dans la Déformée, vue Plancher entier.'],['5.4','Modèle 2 : étape « Éléments un par un ». Chaque poutre (KL1, KL2…), chaque poteau (KZ1, KZ2…) et chaque panneau (LB1, LB2…) a un nom ; les éléments au ferraillage identique sont regroupés. Détail travée par travée et appui par appui, élévation des poutres, coupe des poteaux, chapeaux de chaque bord de dalle. Le plan, la 3D et la fiche de ferraillage suivent ce détail.'],['5.3','Bouton Aa : police (Times New Roman par défaut), taille du texte et unités de saisie (mm, cm ou m ; kN ou N), demandés à la première ouverture. Plein écran et zoom dans le Modèle 2. Noms des modèles : Modèle 1, dalle unidirectionnelle ; Modèle 2, dalle bidirectionnelle.'],['5.2','Modèle 2 organisé comme le Modèle 1 : trois phases (Modèle, Calcul, Production), tableau des résultats, plans 3D béton et armatures avec le ferraillage propre à chaque type de poutre, efforts avec paliers de 10 %, déformée avec les seuils de fissuration, de flèche limite et de rupture.'],['5.1','Modèle 2 : plancher à dalles portant dans deux sens. Dalles par les tableaux de dalles, poutres chargées en triangle et en trapèze, poteaux, bilan, plan de ferraillage et note de calcul.'],
  ['5.0','Déformée : seuils de fissuration, de flèche limite (à réparer) et de rupture, avec la courbe charge–flèche et une mise en charge jusqu’à la rupture. Efforts : mise en charge par paliers de 10 %, avec les valeurs de chaque palier.'],
  ['4.9','Guide détaillé : ton projet expliqué avec ses chiffres, chaque étape de calcul avec sa règle et sa formule, hypothèses et limites, lexique.'],
  ['4.8','Téléchargement en trois temps : la langue du document, le format, puis l’aperçu. Les plans 平法 passent aussi en pages à l’italienne dans Word.'],
@@ -6935,7 +7004,7 @@ function guideHTML(){return`<div class="hw gw"><div class="gtop"><button class="
   ${guideSecs()}
   <div class="acts"><button class="go big" data-hph="0">${t('Commencer par le Modèle')} →</button><button class="ghost big" data-hhome="1">${t('Retour à l’accueil')}</button></div></div></div></div>`;}
 function phasesGuide(){const g=GUIDE.find(x=>x[0]==='phases');return`<p>${esc(t(g[2]))}</p><ol class="gph">${HPH.map(([l,d],j)=>`<li><b>${j+1} · ${esc(t(l))}</b><span>${esc(t(d))}</span></li>`).join('')}</ol>`;}
-function homeClick(e){const b=e.target;if(prjClick(e))return;
+function homeClick(e){const b=e.target;if(m3Click(e))return;if(prjClick(e))return;
   const ph=b.closest('[data-hph]');if(ph){HOMEV=null;document.body.classList.remove('hm');$('#home').hidden=true;goPhase(+ph.dataset.hph);return;}
   const st=b.closest('[data-hstep]');if(st){HOMEV=null;document.body.classList.remove('hm');$('#home').hidden=true;goStep(st.dataset.hstep);return;}
   if(b.closest('[data-hres]')){showHome(null);return;}
@@ -7170,8 +7239,8 @@ function ficheFer(){const p0=PFS,N=nomC(),V=N.V,ds=Object.keys(N.byD).map(Number
    <h3>${esc(t('Récapitulatif par diamètre'))}</h3>${lignes([['Φ'],[t('Longueur totale (m)'),1],[t('Masse (kg)'),1]],[...ds.map(d=>[`Φ${d}`,f(N.byD[d].Lt,0),f(N.byD[d].kg,0)]),[`<b>${t('Total')}</b>`,'',`<b>${f(N.tot,0)}</b>`]])}
    <h3>${esc(t('Béton par élément'))}</h3>${lignes([[t('Élément')],['m³',1]],[[t('Dalle LB1'),f(V.dalle,1)],[t('Poutres L1 (sous la dalle)'),f(V.ps,1)],[t('Poutres KL1 (sous la dalle)'),f(V.pp,1)],[t('Poteaux KZ1'),f(V.po,1)],[`<b>${t('Total')}</b>`,`<b>${f(V.tot,1)}</b>`]])}</section>${fPied()}</div>`;}
 const FFONT=`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap">`;
-const FTIT=k=>k==='guide'?'Guide de SK DESIGN':k==='note'||k==='m2note'?'Note de calcul':'Fiche de ferraillage';
-function ficheDoc(k,exp){const titre=t(FTIT(k)),body=k==='guide'?guideDoc():k==='m2note'?m2Note():k==='m2fer'?m2FerDoc():k==='note'?ficheNote():ficheFer();
+const FTIT=k=>k==='guide'?'Guide de SK DESIGN':k==='note'||k==='m2note'||k==='m3note'?'Note de calcul':'Fiche de ferraillage';
+function ficheDoc(k,exp){const titre=t(FTIT(k)),body=k==='guide'?guideDoc():k==='m2note'?m2Note():k==='m3note'?m3Note():k==='m2fer'?m2FerDoc():k==='note'?ficheNote():ficheFer();
   const xc=exp?`html,body{margin:0;padding:0;overflow:visible}.gs,.gdoc *{animation:none!important}.fw{max-width:none;width:${FW}px;padding:0 0 8px;margin:0}.scroll{overflow:visible!important}*{box-shadow:none!important}.ck.foc{border-left:3px solid var(--bd2)}.rt tr.ko td:first-child{border-left:3px solid var(--ko)}`:'';
   return`<!DOCTYPE html><html lang="${LANG==='zh'?'zh-CN':LANG}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SK DESIGN · ${esc(titre)}</title>${FFONT}<style>${fStyle()}${xc}</style></head><body>${body}</body></html>`;}
 function ficheCSVRows(){const N=nomC(),num=(v,d)=>LANG==='fr'?v.toFixed(d).replace('.',','):v.toFixed(d);
@@ -7182,7 +7251,7 @@ function ficheCSV(){const q=v=>`"${String(v).replace(/"/g,'""')}"`,sep=LANG==='f
 function ficheCSVDoc(){const R=ficheCSVRows();return`<!DOCTYPE html><html lang="${LANG==='zh'?'zh-CN':LANG}"><head><meta charset="utf-8">${FFONT}<style>${fStyle()}</style></head><body><div class="fw">
   <div class="fhd"><span class="lg">${ic('grid')}</span><div><b>SK DESIGN</b><span>${esc(projNom())}</span></div></div><h1>${esc(t('Nomenclature'))}</h1>
   <table class="rt"><thead><tr>${R[0].map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R.slice(1).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></body></html>`;}
-const fNomFich=(k,ext)=>k==='guide'?`SK DESIGN - ${t('Guide')}.${ext}`:`SK DESIGN - ${t(k==='note'||k==='m2note'?'Note de calcul':k==='csv'||k==='m2csv'?'Nomenclature':'Fiche de ferraillage')} - ${k==='m2note'||k==='m2fer'||k==='m2csv'?t('Modèle 2'):projNom()}.${ext}`.replace(/[\\/:*?"<>|]/g,'-');
+const fNomFich=(k,ext)=>k==='guide'?`SK DESIGN - ${t('Guide')}.${ext}`:`SK DESIGN - ${t(k==='note'||k==='m2note'||k==='m3note'?'Note de calcul':k==='csv'||k==='m2csv'?'Nomenclature':'Fiche de ferraillage')} - ${k==='m3note'?t('Modèle 3'):k==='m2note'||k==='m2fer'||k==='m2csv'?t('Modèle 2'):projNom()}.${ext}`.replace(/[\\/:*?"<>|]/g,'-');
 /* page « Fiches » (Production) : aperçu dans la vue, boutons dans l'inspecteur */
 function renderFiche(){const v=$('#view');v.className='view fichev';v.innerHTML=`<div class="fpv"><p class="mut">${t('Préparation de l’aperçu…')}</p></div>`;
   requestAnimationFrame(()=>{if(VIEW!=='fiche')return;let doc='';try{doc=ficheDoc(FICHE);}catch(e){v.innerHTML=`<p class="mut" style="padding:20px">${esc(t('L’aperçu n’a pas pu être préparé'))} : ${esc(e.message)}</p>`;return;}FPREV=doc;
@@ -8354,6 +8423,139 @@ function m2EpureHTML(B){const R2=M2.R,D=R2.D,E=B._ep||(B._ep=m2Epure(R2,B));if(!
   <svg viewBox="0 0 ${W} ${H}" class="m2ld" style="width:100%;height:auto">${o}</svg>
   <div class="m2ept">${lignes([[t('Appui')],[t('Barres')],[t('Mu restant'),1],[t('Cas')],[t('Requis'),1],['22G101',1],[t('Retenu'),1]],rows)}</div>
   <p class="mut stx">${t('Mu restant : moment résistant après l’arrêt du lit (kN·m). Requis (entre parenthèses, le point théorique), 22G101 et retenu : mm depuis le nu du poteau.')}</p>`;}
+/* ================= Modèle 3 : dalle continue à un sens sur murs ou poutres (GB 50010 §9.1, redistribution plastique) ================= */
+/* Une bande de 1 m, continue sur ses appuis. Coefficients de moment de la méthode plastique des dalles ; porte-à-faux (balcon) en bout. */
+const DEF3={n:4,L:2400,Ls:'',app:'mur',bi:240,tw:240,a:120,Ly:24000,lc:0,qc:0,h:80,hmin:60,q_k:6,beton:'C30',acier:'HRB400',env:'1',
+  e_revet:20,e_enduit:15,gamma_ba:25,gamma_mortier:20,gamma_enduit:17,g_sup:0,gG:1.3,gQ:1.3};
+const M3LIM={n:[2,8],L:[1000,6000],bi:[100,600],tw:[120,600],a:[80,370],Ly:[1000,200000],lc:[0,3000],qc:[0,20],h:[50,250],hmin:[50,150],q_k:[0,30],e_revet:[0,100],e_enduit:[0,50],g_sup:[0,20],gG:[1,2],gQ:[1,2]};
+const M3={I:null,R:null};
+function m3Load(){try{const s=JSON.parse(localStorage.getItem('skd_m3')||'null');M3.I=Object.assign({},DEF3,s&&s.I||{});}catch(e){M3.I=Object.assign({},DEF3);}}
+function m3Save(){try{localStorage.setItem('skd_m3',JSON.stringify({I:M3.I}));}catch(e){}}
+/* portées d'axe : liste libre « Ls » (mm, séparées par des espaces) ou n travées égales de L */
+function m3Spans(I){const L=String(I.Ls||'').trim()?uLst(I.Ls).filter(v=>Number.isFinite(v)&&v>0):[];return L.length>=2&&L.length<=8?L:new Array(Math.round(I.n)).fill(+I.L);}
+/* aciers de répartition : Φ6 ou Φ8, espacement ≤ 250 mm (GB 50010 §9.1.7) */
+function m3Rep(A){let b=null;for(const d of[6,8])for(const s of[250,200,150]){const a=area(d)*1000/s;if(a>=A&&(!b||a<b[2]))b=[d,s,a];}return b;}
+function calcul3(I){const D=Object.assign(derive(Object.assign({},DEF,{beton:I.beton,acier:I.acier,acier_dalle:I.acier,env:I.env,e_revet:I.e_revet,e_enduit:I.e_enduit})),I);
+  const Lx=m3Spans(I),n=Lx.length,mur=I.app==='mur',h=+I.h,h0=h-20-D.dCs,R={D,Lx,n,mur,h,h0};
+  /* charges sur une bande de 1 m */
+  const g0=D.gamma_mortier*D.e_revet/1000+D.gamma_ba*h/1000+D.gamma_enduit*D.e_enduit/1000,g=g0+(+I.g_sup||0),q=+I.q_k,p=D.gG*g+D.gQ*q,qc=+I.qc>0?+I.qc:q,pc=D.gG*g+D.gQ*qc;
+  Object.assign(R,{g0,g,q,p,qc,pc});
+  /* portées nettes et portées de calcul (§11.2) */
+  const sp=Lx.map((L,k)=>{const bord=k===0||k===n-1,cL=k===0?(mur?I.tw/2:I.bi/2):I.bi/2,cR=k===n-1?(mur?I.tw/2:I.bi/2):I.bi/2,ln=L-cL-cR;
+    let l0=ln,regle='l0 = ln';if(bord&&mur){const a1=ln+h/2,a2=ln+I.a/2;l0=Math.min(a1,a2);regle=a1<=a2?'l0 = ln + h/2':'l0 = ln + a/2';}
+    return{k,L,ln,l0,bord,regle};});
+  R.sp=sp;let ec=0;for(let k=1;k<n;k++)ec=Math.max(ec,Math.abs(sp[k].l0-sp[k-1].l0)/Math.min(sp[k].l0,sp[k-1].l0));R.ecart=ec;
+  /* coefficients de moment (méthode plastique) */
+  const cSpan=k=>(k===0||k===n-1)?(mur?1/11:1/14):1/16,cSup=j=>j===0||j===n?(mur?0:-1/16):(j===1||j===n-1)?(n===2?-1/10:-1/11):-1/14;
+  const lab=j=>String.fromCharCode(65+j),rmin=rhoMin(D,true,D.fy_dalle),Asmin=rmin*1000*h,rows=[];R.rmin=rmin;R.Asmin=Asmin;
+  const sect=(o)=>{const f=o.M===0?{alpha_s:0,xi:0,As:0,ok:true}:flexion(o.M,1000,h0,D,D.fy_dalle),As=Math.max(f.As||0,Asmin),ch=choixDalle(As);
+    const okXi=o.M===0||(Number.isFinite(f.xi)&&f.xi<=0.35+1e-9);rows.push(Object.assign(o,f,{As_ret:As,ch,prop:ch?`Φ${ch[0]}@${ch[1]}`:'—',okXi,ok:!!ch&&okXi&&Number.isFinite(f.xi||0)}));};
+  for(let j=0;j<=n;j++){const l=j===0?sp[0].l0:j===n?sp[n-1].l0:Math.max(sp[j-1].l0,sp[j].l0);let c=cSup(j),M=c*p*(l/1000)**2,cons=false,src='coef';
+    if(j===n&&I.lc>0){const Mc=-pc*(I.lc/1000)**2/2;if(Mc<M){M=Mc;src='pf';}}
+    sect({key:'s'+j,nom:lab(j),type:'appui',j,coef:c,l0:l,M,src});
+    if(j<n)sect({key:'t'+(j+1),nom:String(j+1),type:'travee',k:j,coef:cSpan(j),l0:sp[j].l0,M:cSpan(j)*p*(sp[j].l0/1000)**2,src:'coef'});}
+  R.rows=rows;
+  /* aciers de répartition */
+  const AsT=Math.max(...rows.filter(r=>r.type==='travee').map(r=>r.ch?r.ch[2]:r.As_ret)),Arep=Math.max(0.15*AsT,0.0015*1000*h);R.Arep=Arep;R.rep=m3Rep(Arep);
+  /* chapeaux : appuis intérieurs ln/4 (q/g ≤ 3) ou ln/3 ; rives sur mur : ≥ Φ8@200, ≥ 1/3 des aciers de travée, longueur l0/7 */
+  const rap=q/g,fr=rap<=3?4:3;R.rap=rap;R.fr=fr;
+  R.chap=[];for(let j=0;j<=n;j++){const r=rows.find(x=>x.key==='s'+j);
+    if(j===0||j===n){const lp=j===n&&I.lc>0;
+      if(lp){const len=Math.max(I.lc,sp[n-1].ln/fr);R.chap.push({j,nom:r.nom,prop:r.prop,A:r.ch?r.ch[2]:0,len,txt:'pf'});}
+      else if(mur){const At=rows.find(x=>x.key==='t'+(j===0?1:n));const Ac=Math.max(area(8)*1000/200,(At.ch?At.ch[2]:At.As_ret)/3),ch=choixDalle(Ac);R.chap.push({j,nom:r.nom,prop:ch?`Φ${ch[0]}@${ch[1]}`:'—',A:ch?ch[2]:0,len:Math.ceil(sp[j===0?0:n-1].l0/7/10)*10,txt:'mur'});}
+      else R.chap.push({j,nom:r.nom,prop:r.prop,A:r.ch?r.ch[2]:0,len:Math.ceil(sp[j===0?0:n-1].ln/fr/10)*10,txt:'poutre'});}
+    else{const ln=Math.max(sp[j-1].ln,sp[j].ln);R.chap.push({j,nom:r.nom,prop:r.prop,A:r.ch?r.ch[2]:0,len:Math.ceil(ln/fr/10)*10,txt:'int'});}}
+  /* effort tranchant : coefficients 0,45 / 0,6 / 0,55 (méthode plastique) ; dalle sans armatures transversales V ≤ 0,7 βh ft b h0 */
+  const bh=Math.pow(800/Math.max(800,h0),0.25),Vc=0.7*bh*D.ft*1000*h0/1e3;
+  const V=[{nom:'A',v:(mur?0.45:0.5)*p*sp[0].ln/1000},{nom:'B '+t('gauche'),v:0.6*p*sp[0].ln/1000},{nom:'B '+t('droite'),v:0.55*p*sp[Math.min(1,n-1)].ln/1000}];
+  if(I.lc>0)V.push({nom:t('Porte-à-faux'),v:pc*I.lc/1e6*1000});R.V=V;R.Vc=Vc;R.Vmax=Math.max(...V.map(x=>x.v));
+  /* contrôles */
+  const l0m=Math.max(...sp.map(s=>s.l0)),C=[],ck=(lab,ok,txt,warn)=>C.push({lab,ok,txt,warn:!!warn});R.l0m=l0m;
+  const rat=I.Ly/Math.max(...Lx);R.rat=rat;
+  ck('Dalle à un sens : rapport des côtés ≥ 3',rat>=2,`${f(I.Ly/1000,2)} / ${f(Math.max(...Lx)/1000,2)} = ${f(rat,2)}`,rat>=2&&rat<3);
+  ck('Épaisseur : h ≥ l0/30 et ≥ h min',h>=Math.max(l0m/30,I.hmin)-1e-9,`h = ${h} ; l0/30 = ${f(l0m/30,1)} ; h min = ${I.hmin}`);
+  if(I.lc>0)ck('Porte-à-faux : h ≥ l/12',h>=I.lc/12-1e-9,`h = ${h} ; l/12 = ${f(I.lc/12,1)}`);
+  ck('Méthode plastique : écart des portées ≤ 10 %',ec<=0.10+1e-9,`${f(ec*100,1)} %`);
+  ck('Hauteur relative ξ ≤ 0,35 (redistribution)',rows.every(r=>r.okXi),`ξ max = ${f(Math.max(...rows.map(r=>r.xi||0)),3)}`);
+  ck('Toutes les sections ont des aciers',rows.every(r=>r.ch),rows.every(r=>r.ch)?'':t('section trop sollicitée : augmenter h'));
+  ck('Effort tranchant : V ≤ 0,7 βh ft b h0',R.Vmax<=Vc+1e-9,`V max = ${f(R.Vmax,1)} kN ; 0,7 βh ft b h0 = ${f(Vc,1)} kN`);
+  ck('Aciers de répartition : ≥ 15 % et ≥ 0,15 % bh',!!R.rep,R.rep?`Φ${R.rep[0]}@${R.rep[1]} = ${f(R.rep[2],0)} mm² ≥ ${f(Arep,0)} mm²`:'');
+  R.checks=C;return R;}
+function m3Calc(){if(!M3.I)m3Load();M3.R=calcul3(M3.I);}
+/* ---------- dessin : coupe de la bande, aciers et moments ---------- */
+function m3Svg(W){const R=M3.R,I=R.D,n=R.n,lc=+I.lc||0,X0=R.Lx.reduce((a,b)=>a+b,0)+lc,m=40,s=(W-2*m)/X0,X=x=>m+x*s,y0=70,hs=Math.max(8,R.h*s*1.6),cum=[0];
+  for(const L of R.Lx)cum.push(cum[cum.length-1]+L);let o=`<svg class="m3svg" viewBox="0 0 ${W} 330" role="img" aria-label="${esc(t('Coupe de la dalle'))}">`;
+  o+=`<rect x="${X(0)}" y="${y0}" width="${X0*s}" height="${hs}" fill="#e9e2dc" stroke="#55606b"/>`;
+  for(let j=0;j<=n;j++){const w=(j===0||j===n)?(R.mur?I.tw:I.bi):I.bi,x=X(cum[j])-w*s/2;
+    o+=R.mur?`<rect x="${x}" y="${y0+hs}" width="${w*s}" height="44" fill="url(#m3h)" stroke="#55606b"/>`:`<rect x="${x}" y="${y0+hs}" width="${w*s}" height="30" fill="#c9ced4" stroke="#55606b"/>`;
+    o+=`<text x="${X(cum[j])}" y="${y0+hs+62}" text-anchor="middle" font-size="12" font-weight="700">${String.fromCharCode(65+j)}</text>`;}
+  o+=`<defs><pattern id="m3h" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f2e6bd"/><path d="M0,8L8,0" stroke="#b07d12" stroke-width="1"/></pattern></defs>`;
+  for(let k=0;k<n;k++){const r=R.rows.find(x=>x.key==='t'+(k+1));o+=`<path d="M${X(cum[k])+4},${y0+hs-3}H${X(cum[k+1])-4}" stroke="#c0392b" stroke-width="2.2"/><text x="${(X(cum[k])+X(cum[k+1]))/2}" y="${y0+hs+20}" text-anchor="middle" font-size="11" fill="#c0392b">${esc(r.prop)}</text>`;
+    o+=`<text x="${(X(cum[k])+X(cum[k+1]))/2}" y="${y0+hs+80}" text-anchor="middle" font-size="11" fill="#5f5557">l0 = ${f(R.sp[k].l0,0)}</text>`;}
+  for(const c of R.chap){const x=X(cum[c.j]),a=c.len*s;const x1=c.j===0?x:x-a,x2=c.j===R.n?(c.txt==='pf'?X(cum[n]+lc)-4:x):x+a;o+=`<path d="M${x1},${y0+3}H${x2}" stroke="#1f5fa8" stroke-width="2.2"/><text x="${x}" y="${y0-8}" text-anchor="middle" font-size="11" fill="#1f5fa8">${esc(c.prop)}</text>`;}
+  /* diagramme des moments */
+  const yb=245,Mx=Math.max(...R.rows.map(r=>Math.abs(r.M)))||1,k=60/Mx;let d=`M${X(0)},${yb}`;
+  for(const r of R.rows){const x=r.type==='appui'?X(cum[r.j]):(X(cum[r.k])+X(cum[r.k+1]))/2;d+=`L${x},${yb+r.M*k}`;
+    o+=`<text x="${x}" y="${yb+r.M*k+(r.M>=0?14:-6)}" text-anchor="middle" font-size="10.5" fill="#6b1d34">${f(r.M,2)}</text>`;}
+  if(lc>0)d+=`L${X(cum[n]+lc)},${yb}`;
+  o+=`<path d="M${X(0)},${yb}H${X(X0)}" stroke="#8a96a3" stroke-dasharray="4 3"/><path d="${d}" fill="none" stroke="#6b1d34" stroke-width="1.8"/><text x="${m}" y="${yb-70}" font-size="11" fill="#5f5557">${esc(t('Moments (kN·m/m)'))}</text></svg>`;
+  return o;}
+/* ---------- écran ---------- */
+const m3Num=(k,lab,u,step)=>{const[a,b]=M3LIM[k]||[0,1e9];return`<label class="m2f"><span>${esc(t(lab))}${u?` <small>${uLab(u)}</small>`:''}</span><input type="number" data-m3i="${k}"${u?uAttr(u,M3.I[k],a,b,step||'any'):` value="${esc(String(M3.I[k]))}" min="${a}" max="${b}" step="${step||'any'}"`}></label>`;};
+const m3Sel=(k,lab,O,raw)=>`<label class="m2f"><span>${esc(t(lab))}</span><select data-m3i="${k}">${O.map(([v,l])=>`<option value="${v}"${String(M3.I[k])===String(v)?' selected':''}>${esc(raw?l:t(l))}</option>`).join('')}</select></label>`;
+function m3Form(){const I=M3.I;return`<section class="hbox m3form"><h3>${t('Données')}</h3>
+  <h4>${t('Travées et appuis')}</h4><div class="m2g">${m3Num('n','Nombre de travées','',1)}${m3Num('L','Portée d’axe','mm',10)}
+  <label class="m2f m3w"><span>${esc(t('Portées d’axe, travée par travée (facultatif)'))} <small>${uLab('mm')}</small></span><input data-m3i="Ls" value="${esc(String(I.Ls||''))}" placeholder="2400 2400 2600 2400"></label>
+  ${m3Sel('app','Appuis',[['mur','Murs en maçonnerie'],['poutre','Poutres (liaison monolithe)']])}${m3Num('bi','Largeur des appuis intérieurs','mm',10)}
+  ${I.app==='mur'?m3Num('tw','Épaisseur des murs de rive','mm',10)+m3Num('a','Appui de la dalle sur le mur de rive (a)','mm',10):''}
+  ${m3Num('Ly','Longueur de la dalle dans l’autre sens','mm',100)}</div>
+  <h4>${t('Porte-à-faux (balcon) au bout droit')}</h4><div class="m2g">${m3Num('lc','Longueur du porte-à-faux (0 = aucun)','mm',10)}${m3Num('qc','Charge d’exploitation du balcon (0 = la même)','kN/m²',0.1)}</div>
+  <h4>${t('Section, charges, matériaux')}</h4><div class="m2g">${m3Num('h','Épaisseur de la dalle','mm',10)}${m3Num('hmin','Épaisseur minimale','mm',10)}
+  ${m3Num('q_k','Charge d’exploitation','kN/m²',0.1)}${m3Num('g_sup','Charge permanente en plus','kN/m²',0.1)}${m3Num('e_revet','Revêtement (mortier)','mm',5)}${m3Num('e_enduit','Enduit sous la dalle','mm',5)}
+  ${m3Sel('beton','Béton',Object.keys(BETON).map(k=>[k,k]),1)}${m3Sel('acier','Acier',['HPB300','HRB335','HRB400','HRB500'].map(k=>[k,k]),1)}
+  ${m3Sel('env','Classe d’environnement',Object.keys(ENVC).map(k=>[k,{'1':'一','2a':'二 a','2b':'二 b','3a':'三 a','3b':'三 b'}[k]]),1)}${m3Num('gG','Coefficient γG','',0.05)}${m3Num('gQ','Coefficient γQ','',0.05)}</div>
+  <div class="acts"><button class="ghost" data-m3def="1">${t('Valeurs par défaut')}</button></div></section>`;}
+function m3Tables(){const R=M3.R,D=R.D;
+  const sp=lignes([[t('Travée')],[t('Portée d’axe')+' (mm)',1],['ln (mm)',1],['l0 (mm)',1],[t('Règle')]],R.sp.map(s=>[String(s.k+1),f(s.L,0),f(s.ln,0),f(s.l0,0),esc(s.regle)]));
+  const ro=lignes([[t('Section')],[t('Coefficient'),1],['l0 (mm)',1],['M (kN·m/m)',1],['αs',1],['ξ',1],['As (mm²/m)',1],[t('Aciers')],['',0]],R.rows.map(r=>[`<b>${esc(r.nom)}</b> <small>${esc(t(r.type==='appui'?'appui':'travée'))}</small>`,r.src==='pf'?t('porte-à-faux'):r.coef===0?'0':(r.coef>0?'':'−')+'1/'+Math.round(1/Math.abs(r.coef)),f(r.l0,0),f(r.M,2),f(r.alpha_s,3),f(r.xi,3),f(r.As_ret,0),`<b>${esc(r.prop)}</b>${r.ch?` <small>${f(r.ch[2],0)}</small>`:''}`,r.ok?'<span class="ok">✓</span>':'<span class="ko">✗</span>']));
+  const ch=lignes([[t('Appui')],[t('Aciers supérieurs')],[t('Longueur depuis le nu')+' (mm)',1],[t('Règle')]],R.chap.map(c=>[esc(c.nom),`<b>${esc(c.prop)}</b>`,f(c.len,0),esc(t({int:'ln/{0} de chaque côté',mur:'chapeau de rive sur mur : ≥ Φ8@200, ≥ 1/3 des aciers de travée, l0/7',poutre:'ln/{0} dans la travée',pf:'porte-à-faux : sur tout le balcon et ≥ ln/{0} dans la travée'}[c.txt],R.fr))]));
+  const v=lignes([[t('Section')],['V (kN/m)',1]],R.V.map(x=>[esc(x.nom),f(x.v,1)]));
+  return{sp,ro,ch,v};}
+function m3Checks(){return`<ul class="m3ck">${M3.R.checks.map(c=>`<li class="${c.ok?(c.warn?'wa':'ok'):'ko'}"><b>${c.ok?(c.warn?'!':'✓'):'✗'}</b> ${esc(t(c.lab))} <small>${esc(c.txt)}</small></li>`).join('')}</ul>`;}
+function m3HTML(){m3Calc();const R=M3.R,D=R.D,ko=R.checks.filter(c=>!c.ok).length,T=m3Tables();
+  return`<div class="hw m3"><header class="hero m3h"><div class="hl"><span class="hk">${t('Modèle 3')} · GB 50010-2010 · ${f(D.gG,1)}G + ${f(D.gQ,1)}Q</span><h1>${t('Dalle continue à un sens')}</h1>
+   <p class="tg">${t('Une bande de 1 m, continue sur des murs ou des poutres, calculée avec la redistribution plastique. Un porte-à-faux (balcon) peut terminer la dalle.')}</p>
+   <div class="hb"><button class="go big" data-m3dl="1">${t('Télécharger la note (PDF / Word)')}</button><button class="ghost big" data-hhome="1">${t('Retour à l’accueil')}</button></div></div>
+   <div class="hs"><div><span>${t('Travées')}</span><b>${R.n} × ${f(Math.max(...R.Lx)/1000,2)} m</b></div><div><span>${t('Vérifications')}</span><b class="${ko?'ko':'ok'}">${ko?t('{0} à revoir',ko):t('Conforme')}</b></div><div><span>${t('Charge de calcul')}</span><b>${f(R.p,2)} kN/m²</b></div></div></header>
+  <div class="m3g">${m3Form()}<div class="m3r">
+   <section class="hbox"><h3>${t('Coupe et aciers')}</h3>${m3Svg(760)}<p class="nt">${t('Rouge : aciers inférieurs de travée. Bleu : aciers supérieurs (chapeaux). Répartition : {0} dans l’autre sens.',R.rep?`Φ${R.rep[0]}@${R.rep[1]}`:'—')}</p></section>
+   <section class="hbox"><h3>${t('Vérifications')}</h3>${m3Checks()}</section>
+   <section class="hbox"><h3>${t('Charges sur une bande de 1 m')}</h3><p>${t('Permanentes')} g = ${f(R.g0,2)}${R.g>R.g0?` + ${f(R.g-R.g0,2)}`:''} = <b>${f(R.g,2)}</b> kN/m² · ${t('exploitation')} q = <b>${f(R.q,2)}</b> kN/m²</p>
+    <p>${t('Charge de calcul')} p = ${f(D.gG,1)} × ${f(R.g,2)} + ${f(D.gQ,1)} × ${f(R.q,2)} = <b>${f(R.p,2)}</b> kN/m${+D.lc>0?` · ${t('balcon')} p = <b>${f(R.pc,2)}</b> kN/m`:''}</p>
+    <p class="nt">h0 = h − ${20+D.dCs} = ${R.h0} mm · ${D.beton} : fc = ${D.fc} N/mm², ft = ${D.ft} N/mm² · ${D.acier} : fy = ${D.fy_dalle} N/mm² · ρmin = ${f(R.rmin*100,3)} % → As min = ${f(R.Asmin,0)} mm²/m</p></section>
+   <section class="hbox"><h3>${t('Portées de calcul')}</h3>${T.sp}</section>
+   <section class="hbox"><h3>${t('Moments et aciers principaux')}</h3>${T.ro}<p class="nt">${t('M = α p l0². Sur un appui intérieur, l0 est la plus grande des deux portées voisines. Sur l’appui du porte-à-faux, on retient le plus défavorable de α p l0² et de −p l² / 2.')}</p></section>
+   <section class="hbox"><h3>${t('Chapeaux et aciers de répartition')}</h3>${T.ch}<p class="nt">${t('q / g = {0} : les chapeaux intérieurs dépassent de ln/{1} de chaque côté.',f(R.rap,2),R.fr)} ${t('Aciers de répartition : {0} (≥ 15 % des aciers de travée et ≥ 0,15 % de bh, espacement ≤ 250 mm).',R.rep?`Φ${R.rep[0]}@${R.rep[1]}`:'—')}</p></section>
+   <section class="hbox"><h3>${t('Effort tranchant')}</h3>${T.v}<p class="nt">${t('Dalle sans armatures transversales : V ≤ 0,7 βh ft b h0 = {0} kN par mètre.',f(R.Vc,1))}</p></section>
+  </div></div></div>`;}
+/* ---------- note de calcul (PDF / Word) ---------- */
+function m3Note(){m3Calc();const R=M3.R,D=R.D,T=m3Tables(),dt=new Date().toLocaleDateString(LOC[LANG],{year:'numeric',month:'long',day:'numeric'}),sec=(h,c)=>`<h2 class="fh2">${esc(h)}</h2>${c}`;
+  return`<div class="fw"><div class="fhd"><span class="lg">${ic('grid')}</span><div><b>SK DESIGN</b><span>${esc(t('Modèle 3'))} · ${esc(t('Dalle continue à un sens'))} · GB 50010-2010</span></div></div><h1>${esc(t('Note de calcul'))}</h1><p class="fsub">${esc(t('Dalle continue à un sens'))} · ${esc(dt)}</p>
+  ${sec(t('Coupe et aciers'),m3Svg(760))}
+  ${sec(t('Données'),`<p>${R.n} ${esc(t('travées'))} : ${R.Lx.map(v=>f(v,0)).join(' · ')} mm · ${esc(t(R.mur?'Murs en maçonnerie':'Poutres (liaison monolithe)'))} · h = ${R.h} mm · ${D.beton} · ${D.acier}${+D.lc>0?` · ${esc(t('porte-à-faux'))} ${f(+D.lc,0)} mm`:''}</p>`)}
+  ${sec(t('Charges sur une bande de 1 m'),`<p>g = <b>${f(R.g,2)}</b> kN/m² · q = <b>${f(R.q,2)}</b> kN/m² · p = ${f(D.gG,1)}g + ${f(D.gQ,1)}q = <b>${f(R.p,2)}</b> kN/m</p><p>h0 = ${R.h0} mm · As min = ${f(R.Asmin,0)} mm²/m</p>`)}
+  ${sec(t('Portées de calcul'),T.sp)}${sec(t('Moments et aciers principaux'),T.ro)}${sec(t('Chapeaux et aciers de répartition'),T.ch+`<p>${esc(t('Aciers de répartition : {0} (≥ 15 % des aciers de travée et ≥ 0,15 % de bh, espacement ≤ 250 mm).',R.rep?`Φ${R.rep[0]}@${R.rep[1]}`:'—'))}</p>`)}
+  ${sec(t('Effort tranchant'),T.v+`<p>${esc(t('Dalle sans armatures transversales : V ≤ 0,7 βh ft b h0 = {0} kN par mètre.',f(R.Vc,1)))}</p>`)}
+  ${sec(t('Vérifications'),m3Checks())}</div>`;}
+/* ---------- évènements ---------- */
+function m3Open(){if(!M3.I)m3Load();showHome('m3');}
+function m3Click(e){const b=e.target;if(b.closest('[data-m3open]')){m3Open();return true;}if(HOMEV!=='m3')return false;
+  if(b.closest('[data-m3def]')){M3.I=Object.assign({},DEF3);m3Save();homeRender();return true;}
+  if(b.closest('[data-m3dl]')){fDlgOuvre('m3note');return true;}return false;}
+function m3Set(el){const k=el.dataset.m3i;if(!k)return;let v=el.tagName==='SELECT'||k==='Ls'?el.value:uIn(el);
+  if(el.tagName!=='SELECT'&&k!=='Ls'){v=+v;if(!Number.isFinite(v))return;const[a,b]=M3LIM[k]||[-1e9,1e9];v=Math.min(b,Math.max(a,v));if(k==='n')v=Math.round(v);}
+  M3.I[k]=v;m3Save();const y=scrollY,id=k;homeRender();window.scrollTo(0,y);const n=document.querySelector(`#home [data-m3i="${id}"]`);if(n&&el.tagName!=='SELECT')n.focus();}
+document.addEventListener('change',e=>{if(HOMEV==='m3'&&e.target.closest('#home [data-m3i]'))m3Set(e.target);});
 /* ================= 4.7 : élément isolé, montré seul en 3D et en 2D avec ses armatures ================= */
 let ISO={g:'ps',n:'1',sp:'0',b:'transparent',vw:'iso'};
 const ISOG=[['dalle','Dalle LB1'],['ps','Poutre L1'],['pp','Poutre KL1'],['pot','Poteau KZ1']];
