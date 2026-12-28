@@ -7,6 +7,6 @@ Logiciel de calcul de planchers en béton armé selon les normes chinoises (FR /
 
 ## Règles de dessin
 
-Avant de toucher aux plans de ferraillage 平法 (poutres, dalles, nomenclature) ou d'ajouter ceux du bâtiment, lire `docs/regles/16G101-1-poutres-dalles.md`. Ce sont les règles chinoises de dessin à respecter ; la section 12 liste les écarts connus du logiciel.
+Avant de toucher aux plans de ferraillage 平法 (poutres, dalles, poteaux, voiles, nomenclature), lire `docs/regles/README.md` : il indique le fichier à ouvrir pour chaque élément. Ce sont les règles chinoises de dessin à respecter. Les écarts connus du logiciel sont dans la section 12 de `docs/regles/16G101-1-poutres-dalles.md`.
 
 Le dépôt est public : ne pas y mettre de photos ni de copies des atlas et des normes, seulement des règles reformulées avec leur page.

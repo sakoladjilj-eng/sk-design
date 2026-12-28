@@ -1,10 +1,10 @@
 # Règles de dessin 平法 : poutres et dalles (16G101-1, pages 29 à 44)
 
-Référence pour améliorer les plans de ferraillage de SK DESIGN, puis la partie bâtiment.
+Référence pour améliorer les plans de ferraillage de SK DESIGN, puis la partie bâtiment. Autres éléments : voir [README.md](README.md).
 
 - **Source** : atlas chinois 16G101-1, édition anglaise, pages 29 à 44, d'après des photos. Règles reformulées, avec la page entre crochets.
 - **Édition** : SK DESIGN cite 22G101-1, l'édition suivante. Avant de coder une règle, la comparer à 22G101-1.
-- **Non couvert ici** : voir la fin du document.
+- **Détails types** des poutres (longueurs, ancrages, étriers) : [16G101-1-poutres-details.md](16G101-1-poutres-details.md).
 
 Symboles : `Φ` = acier lisse HPB300, `⏀` = acier HRB400. Longueurs en mm, niveaux en m.
 `d` diamètre, `la` ancrage, `lab` ancrage de base, `ll` recouvrement, indice `E` = parasismique, `ln` portée libre.
@@ -212,7 +212,8 @@ Relevés en lisant le code. Rien n'est encore corrigé.
 3. **Chapeaux de dalle** : les Modèles 1 et 2 cotent depuis l'axe de l'appui, comme 16G101-1, alors que le logiciel cite 22G101-1. Vérifier l'origine de la cote dans 22G101-1.
 4. **Lecture d'un texte 平法** (`pfParse`) : ne lit pas la différence de niveau `(-0.100)`, `2(-2)/4`, les goussets `Y` / `PY`, ni les en-têtes `JZL`, `WB`, `XB`. Le `B:` / `T:` écrit sur la ligne d'en-tête d'une `LB` est ignoré.
 
+Déjà conformes, vérifiés dans le code : ancrage `la` et `laE` (p. 57-58), recouvrement (p. 59-60), enrobages par classe d'environnement (p. 56).
+
 ## 13. Pages qui manquent
 
-- Avant la page 29 : règles générales, poteaux, voiles, tableau 4.2.2 des types de poutres, début du §4.2.3.
-- Après la page 44 : détails liés aux dalles, et détails types cités ici : p. 89 (poutres hors portique), p. 99-100 (appuis de dalle), p. 103 (bord libre de dalle).
+Liste tenue à jour dans [README.md](README.md).
