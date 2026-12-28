@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="skv" content="3f452b0e6cfc">
+<meta name="skv" content="da0699500edc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
@@ -887,6 +887,7 @@ body.pzon{overflow:hidden}#pz10{position:fixed;inset:0;z-index:400;color-scheme:
 .en0 button svg,.ti12 button svg,.en12 svg,.bt11 button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
 .en12{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 16px;border-radius:14px;min-height:64px;color:var(--ink)}.en12 svg{width:24px;height:24px;color:var(--bd2);flex:none}.en12 b{display:block;font-size:calc(17px*var(--fz,1))}.en12 small{color:var(--mut);font-weight:400;font-size:calc(14px*var(--fz,1))}
 @media (max-width:560px){.qr11{grid-template-columns:1fr;justify-items:center;text-align:center}.lk11{flex-wrap:wrap}.lk11 input{flex:1 1 100%}.lk11 button{flex:1}}
+:where(.pfc button)>:where(svg[viewBox="0 0 24 24"]){width:18px;height:18px;flex:none;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nr15{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:14px auto 4px}.nr15>span{color:var(--mut);font-size:calc(15px*var(--fz,1))}.h10:has(>.dp12) .nr15{max-width:1040px;justify-content:flex-start}.h10:has(>.dp12) .nr15>span{color:#d5e6ec}.h11 .nr15{justify-content:flex-start;margin:4px 0 16px}
 .np0{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0 4px}.np0 button{display:grid;grid-template-rows:auto auto 1fr;align-content:start;gap:4px;padding:0 0 18px;text-align:left;border-radius:16px;overflow:hidden;font-weight:400;background:var(--card);color:var(--ink)}.np0 button:hover,.np0 button:focus-visible{border-color:var(--bd2)}.np0 span{display:grid;place-items:center;height:170px;background:linear-gradient(180deg,light-dark(#f3f8fa,#143c4a),light-dark(#d9e9ee,#0d2a35));margin-bottom:12px;overflow:hidden}.np0 .i1 img{height:150px;max-width:90%;object-fit:contain}.np0 .i3{grid-template-columns:repeat(3,1fr);gap:4px;padding:0 10px}.np0 .i3 img{width:100%;height:112px;object-fit:contain}.np0 .i3 img:nth-child(2){margin-top:-34px}.np0 .i3 img:nth-child(1),.np0 .i3 img:nth-child(3){margin-top:30px}.np0 b{padding:0 20px;font-size:calc(21px*var(--fz,1))}.np0 small{padding:0 20px;color:var(--mut);font-size:calc(15.5px*var(--fz,1));line-height:1.35}
 .h9.h10:has(>.dp12)>h1{max-width:1040px;margin-left:auto;margin-right:auto;font-size:calc(34px*var(--fz,1))}.dp12{max-width:1040px;margin:26px auto 0;gap:22px}.dp12 span{height:clamp(190px,calc(34*var(--vh)),320px)}.dp12 .i1 img{height:82%}.dp12 .i3 img{height:clamp(120px,calc(20*var(--vh)),190px)}.or12{text-align:center;margin:26px 0 0;color:var(--mut)}
@@ -7622,7 +7623,8 @@ Object.assign(TR,{
 "La surface vient de la résistance de calcul du sol (EN 1997-1). La hauteur vient du poinçonnement, essayé sur tous les contours jusqu’à 2d (§6.4.4).":["The area comes from the design bearing resistance (EN 1997-1). The depth comes from punching, tried on every outline up to 2d (§6.4.4).", "底面积由地基承载力设计值确定（EN 1997-1）。高度由冲切确定，对 2d 以内的所有轮廓进行验算（§6.4.4）。"],
 "Limites.":["Limits.", "适用范围。"],
 "Le vent, le séisme et le tassement ne sont pas calculés dans cette version Eurocode.":["Wind, earthquake and settlement are not calculated in this Eurocode version.", "本欧洲规范版本不计算风、地震和沉降。"],
-"L’Eurocode 2 arrive, à côté des normes chinoises et jamais mélangé avec elles. Choisis la norme au départ : un plancher complet (dalle, poutres, poteau et semelle) ou une semelle seule, avec les calculs ligne par ligne, les plans, la 3D et les PDF. Les calculs aux normes chinoises ne changent pas.":["Eurocode 2 arrives, next to the Chinese codes and never mixed with them. Choose the code at the start: a complete floor (slab, beams, column and footing) or a single footing, with line-by-line calculations, drawings, 3D and PDFs. The Chinese-code calculations do not change.", "新增欧洲规范2，与中国规范并列，绝不混用。开始时选择规范：整体楼盖（板、梁、柱和基础）或单个基础，含逐行计算、配筋图、三维和PDF。按中国规范的计算不变。"]
+"L’Eurocode 2 arrive, à côté des normes chinoises et jamais mélangé avec elles. Choisis la norme au départ : un plancher complet (dalle, poutres, poteau et semelle) ou une semelle seule, avec les calculs ligne par ligne, les plans, la 3D et les PDF. Les calculs aux normes chinoises ne changent pas.":["Eurocode 2 arrives, next to the Chinese codes and never mixed with them. Choose the code at the start: a complete floor (slab, beams, column and footing) or a single footing, with line-by-line calculations, drawings, 3D and PDFs. The Chinese-code calculations do not change.", "新增欧洲规范2，与中国规范并列，绝不混用。开始时选择规范：整体楼盖（板、梁、柱和基础）或单个基础，含逐行计算、配筋图、三维和PDF。按中国规范的计算不变。"],
+"au nu":["at the face", "边缘处"]
 });
 /* ================= Affichage et unités : police, taille du texte, unités des données ================= */
 /* Les valeurs restent stockées dans leurs unités de base (mm, m, kN…) : seuls l’affichage et la saisie changent, le calcul ne bouge pas. */
