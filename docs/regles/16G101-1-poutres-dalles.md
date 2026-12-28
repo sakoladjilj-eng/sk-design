@@ -203,14 +203,27 @@ Répartition non précisée : Φ8@250.
 
 ---
 
-## 12. Écarts repérés dans SK DESIGN 11 (`nouveau/index.html`)
+## 12. Écarts entre l'atlas et SK DESIGN
 
-Relevés en lisant le code. Rien n'est encore corrigé.
+### Corrigés dans la version 12 (`nouveau/index.html`)
 
-1. **Symbole d'acier** : les plans écrivent `Φ` pour tous les aciers. L'atlas distingue HPB300 et HRB400.
-2. **Modèle 2, barres de côté** : `m2Pf` n'écrit jamais de `G`, et je n'ai pas trouvé de test hw ≥ 450 dans `ferPoutre2`, `m2FerSegs` et `checks2`. Les Modèles 1 et 5 le font (GB 50010 §9.2.13).
-3. **Chapeaux de dalle** : les Modèles 1 et 2 cotent depuis l'axe de l'appui, comme 16G101-1, alors que le logiciel cite 22G101-1. Vérifier l'origine de la cote dans 22G101-1.
-4. **Lecture d'un texte 平法** (`pfParse`) : ne lit pas la différence de niveau `(-0.100)`, `2(-2)/4`, les goussets `Y` / `PY`, ni les en-têtes `JZL`, `WB`, `XB`. Le `B:` / `T:` écrit sur la ligne d'en-tête d'une `LB` est ignoré.
+Le code est dans `outils/regles-16g101/`, avec son mode d'emploi.
+
+1. **Symbole d'acier** : chaque nuance a son symbole, dans l'application et dans les fichiers PDF et Word.
+2. **Modèle 2, barres de côté** : calculées, dessinées, comptées et vérifiées dès que hw ≥ 450, avec leurs épingles.
+3. **Deux lits de barres en bas** : `2/4` se lit du haut vers le bas (p. 30). Le logiciel écrivait l'inverse.
+4. **Lecture d'un texte 平法** : différence de niveau, `2(-2)/4`, goussets `Y` / `PY`, en-têtes `JZL`, `XL`, `WB`, `XB`, `B:` / `T:` des dalles.
+5. **Chapeaux de rive** (dalle, Modèle 1) : retour 15d compté dans la longueur (p. 40 et 43).
+6. **Origine des règles** : tableau « Règles du code » dans chaque calcul.
+
+### Restent à traiter
+
+1. **Chapeaux de dalle** : cotés depuis l'axe de l'appui, comme 16G101-1. Le logiciel donne aussi la longueur depuis le nu. L'origine de la cote dans 22G101-1 n'est pas vérifiée : il faut la page de l'atlas 2022.
+2. **Modèle 1, poutre KL1** : les barres du bas entrent de 350 mm dans l'appui intérieur ; l'atlas demande max(la ; 0,5 hc + 5d) = 908 mm (p. 84). 12d = 336 mm suffit seulement si ces barres ne sont pas comptées en traction sur l'appui.
+3. **Modèle 2, chapeaux de rive de la dalle** : signalés « à prévoir » (GB 50010 §9.1.6), pas encore dessinés ni comptés.
+4. **Modèle 2, poteaux** : recouvrement de 1,2 la, valable jusqu'à 25 % de barres recouvertes au même endroit. À 50 %, il faut 1,4 la (p. 60).
+5. **Symboles HRB335 et HRB500** : forme à comparer avec l'atlas ; seuls HPB300 et HRB400 apparaissent sur les pages lues.
+6. **PowerPoint** : garde `Φ` pour toutes les nuances, car la police des symboles n'y est pas intégrée.
 
 Déjà conformes, vérifiés dans le code : ancrage `la` et `laE` (p. 57-58), recouvrement (p. 59-60), enrobages par classe d'environnement (p. 56).
 
