@@ -48,7 +48,7 @@ function m1Res(){const els=elsListe(),n=m1Nv(),P=m1Pbs(),dis=m1Dis(),di=bilDispo
   const ecoH=eco.map(s=>{const c=s.c;return`<div class="bso eco"><div><b>${esc(t(NOMEL[grpOf(c)]))} · ${esc(nomK(c))}</b><small>${t('Posé {0} pour un taux de {1} %',esc(pose[c.k]),f(s.u*100,0))} → <b>${esc(s.txt)}</b></small><small class="dk">${t('−{0} kg sur le plancher',f(-s.dkg,0))}</small></div><button data-bfix="${esc(c.k)}" data-txt="${esc(s.txt)}">${t('Alléger')}</button></div>`;}).join('');
   return bk9(P.length,ban6(P.length,n,t('Ton plancher est conforme'))
   +(kos().length>1?`<div class="acts" style="margin:10px 0 0"><button class="go" data-a="tout">${t('Corriger toutes les barres en un clic')}</button></div>`:'')
-  +P.map((x,i)=>card(x,i)).join(''))+mxCarte()+chgHTML()+m1Lignes()
+  +P.map((x,i)=>card(x,i)).join(''))+mxCarte()+dxCarte()+chgHTML()+m1Lignes()
   +(dis.length?f6('dis',`${t('À surveiller')} (${dis.length})`,t('dispositions constructives'),dis.map((x,i)=>card(x,P.length+i,'av')).join('')):'')
   +f6('ver',t('Voir les {0} vérifications',n),'',`<div class="m3wr">${m1TabV()}</div><div class="chips">${R.pre.map(p=>`<span class="${p.ok?'':'wn'}">${p.ok?'✓':'!'} ${esc(tx(p.lab))} · ${esc(tx(p.txt))}</span>`).join('')}</div>${dok.length?lignes([[t('Disposition')],[t('Constat')]],dok.map(x=>[esc(x.titre),esc(x.constat)])):''}`)
   +trPli(1)

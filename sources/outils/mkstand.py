@@ -11,7 +11,8 @@ src=src.replace(a,'<script>'+inl(BASE+'/node_modules/three/build/three.min.js')+
 src=src.replace(b,'<script>'+inl(BASE+'/node_modules/three/examples/js/controls/OrbitControls.js')+'</script>')
 L={'html2canvas@1.4.1/dist/html2canvas.min.js':'html2canvas/dist/html2canvas.min.js','jspdf@4.2.1/dist/jspdf.umd.min.js':'jspdf/dist/jspdf.umd.min.js',
  'docx@9.16.2/dist/index.iife.js':'docx/dist/index.iife.js','docx@9.16.2/dist/math.iife.js':'docx/dist/math.iife.js','docx@9.16.2/dist/html.iife.js':'docx/dist/html.iife.js',
- 'pptxgenjs@4.0.1/dist/pptxgen.bundle.js':'pptxgenjs/dist/pptxgen.bundle.js'}
+ 'pptxgenjs@4.0.1/dist/pptxgen.bundle.js':'pptxgenjs/dist/pptxgen.bundle.js',
+ 'pdfjs-dist@3.11.174/build/pdf.min.js':'pdfjs-dist/build/pdf.min.js','pdfjs-dist@3.11.174/build/pdf.worker.min.js':'pdfjs-dist/build/pdf.worker.min.js'}
 lib={k:open(v if v[0]=='/' else BASE+'/node_modules/'+v).read() for k,v in L.items()}
 js='window.__FLIBSRC='+json.dumps(lib).replace('</','<\\/')+';'
 i=src.index('</head>');src=src[:i]+'<script>'+js+'</script>\n'+src[i:]
