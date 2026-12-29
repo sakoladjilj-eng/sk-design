@@ -1,6 +1,6 @@
 /* SK DESIGN : garde la page sur l'appareil pour l'ouvrir tout de suite et sans internet.
    Une nouvelle version est préparée à côté ; elle remplace l'ancienne quand la personne clique « Mettre à jour ». */
-const V = '95b294011479', C = 'skdesign-nouveau-' + V, PAGE = './';
+const V = 'f7a0d5e73341', C = 'skdesign-nouveau-' + V, PAGE = './';
 const PLUS = ['manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-masque-512.png', 'icone-apple-180.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const r = await fetch(new Request(PAGE, { cache: 'no-cache' }));

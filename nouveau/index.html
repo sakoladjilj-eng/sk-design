@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="skv" content="95b294011479">
+<meta name="skv" content="f7a0d5e73341">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
@@ -18061,7 +18061,7 @@ function m9Co(x0,y0,W,H,o){o=o||{};const R=XM.R,D=R.D,g=R.g,pie=D.ty==='pie',hc=
   if(o.cone&&!hc)for(const c of CX){const h0=g.h-50;s+=xLine(`M${X(c.x-c.cx/2)},${Z(g.h)}L${X(Math.max(0,c.x-c.cx/2-h0))},${Z(50)}M${X(c.x+c.cx/2)},${Z(g.h)}L${X(Math.min(g.l,c.x+c.cx/2+h0))},${Z(50)}`,'#c0392b',1.6,'stroke-dasharray="6 4"');}
   if(o.bars&&!hc){const zb=Math.max((pie?g.em:40)+8,3.5/k),dz=Math.max(18,4.5/k);for(const n of R.nap){const q=m9Po(n);if(!q)continue;const h=n.z==='h';if(n.d==='x'){if(n.k==='mx')continue;const z=h?g.h-zb-(D.ty==='rad'||D.ty==='duo'?dz:0):zb,e=h?-Math.min(12*q.d,g.h/2):0;s+=xLine(`M${X(n.a[0])},${Z(z+e)}V${Z(z)}H${X(n.a[1])}V${Z(z+e)}`,h?'#c0392b':M3B,2.1);}else{const z=h?g.h-zb:zb+dz,st=Math.max(1,Math.ceil(5/(q.s*k)));s+=q.P.filter((_,i)=>i%st===0).map(p=>`<circle cx="${X(p).toFixed(1)}" cy="${Z(z).toFixed(1)}" r="1.7" fill="${M3R}"/>`).join('');}}
     for(const c of CX){const A=R.at,e=Math.min(zt-30,g.h+(A?A.rec:600)),z=zb+2*dz,u=c.cx/2-45,w=A?Math.min(A.pied,400):200;s+=xLine([-1,1].map(q=>`M${X(c.x+q*(u+w)).toFixed(1)},${Z(z)}H${X(c.x+q*u).toFixed(1)}V${Z(e)}`).join(''),'#b57d00',1.7);}
-    if(o.lab!==0){const T=(k,x,z,c,w)=>{const n=R.nap.find(q=>q.k===k);return n?m3T(x,z,`${tx(n.o.prop)}${n.o.mine?' ✎':''}`,c,11.5,{b:1,w}):'';},yy=Z(0)+(pie?0:-6),a=X(g.l*.2),b=X(g.l*.8);if(D.ty==='fil')s+=T('t',a,Z(g.h)-7,M3B)+T('d',b,Z(g.h)-7,M3R);if(D.ty==='duo')s+=T('hl',X(g.aL+D.ec/2),Z(g.h)-7,'#c0392b')+(pr?'':T('bl',X(g.aL+D.ec/2),Z(-100)+13,M3B));if(D.ty==='rad')s+=T('hx',X(g.o+D.Lx/2),Z(g.h)-7,'#c0392b')+(pr?'':T('cx',X(g.o+D.Lx/2),Z(-100)+13,M3B));if(pie)s+=T('x',X(g.l)-4,Z(g.h)-7,M3B,'end')+T('y',X(0)+4,Z(g.h)-7,M3R,'start');}}
+    if(o.lab!==0){const T=(k,x,z,c,w)=>{const n=R.nap.find(q=>q.k===k);return n?m3T(x,z,`${tx(n.o.prop)}${n.o.mine?' ✎':''}`,c,11.5,{b:1,w}):'';},yy=Z(0)+(pie?0:-6),a=X(g.l*.2),b=X(g.l*.8);if(D.ty==='fil')s+=T('t',a,Z(g.h)-7,M3B)+T('d',b,Z(g.h)-7,M3R);if(D.ty==='duo')s+=T('hl',X(g.aL+D.ec/2),Z(g.h)-7,'#c0392b')+(pr?'':T('bl',X(g.l*.2),Z(-100)+13,M3B));if(D.ty==='rad')s+=T('hx',X(g.o+D.Lx/2),Z(g.h)-7,'#c0392b')+(pr?'':T('cx',X(g.l*.2),Z(-100)+13,M3B));if(pie)s+=T('x',X(g.l)-4,Z(g.h)-7,M3B,'end')+T('y',X(0)+4,Z(g.h)-7,M3R,'start');}}
   if(pr){const y1=yb+100*k+4,net=o.press==='net',a=D.ty==='duo'?net?g.pj:g.pk:net?g.pj:g.pk;s+=`<rect x="${X(0)}" y="${y1}" width="${g.l*k}" height="26" fill="#1f5fa8" fill-opacity=".13" stroke="#1f5fa8"/>`;let d='';for(let i=0;i<=12;i++)d+=`M${X(g.l*i/12).toFixed(1)},${y1+26}V${y1+2}m-3,5l3,-5l3,5`;s+=xLine(d,'#1f5fa8',1)+m3T(X(g.l/2),y1+42,`${net?'pj':'pk'} = ${f(a,0)} kPa`,'#1f5fa8',11.5,{b:1});}
   else if(o.dim!==0)s+=xCote(X(0),X(g.l),yb+(100+lp)*k+19,f(g.l,0));
   if(o.dim!==0)s+=xCoteV(X(g.l)+24,Z(g.h),Z(0),f(g.h,0))+xCoteV(X(0)-26,Z(D.df),Z(0),`d = ${f(D.df,0)}`)+(pie?m3T(X(g.l)+30,Z(-lp/2),`${t('pieux de {0} m',f(D.lp/1000,0))}`,'#6b5b3e',10.5,{w:'middle',r:1}):'');return s;}
