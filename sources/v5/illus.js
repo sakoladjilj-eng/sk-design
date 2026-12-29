@@ -26,19 +26,19 @@ const ILE=new WeakMap();
 function enM2(p){if(ILE.has(p))return ILE.get(p);const n=p.n,Ls=p.Ls,ni=48,gw=R2own(p),N=n<=10?1<<n:1,hi=[...Array(n)].map(()=>new Array(ni+1).fill(-Infinity)),lo=[...Array(n)].map(()=>new Array(ni+1).fill(Infinity));
   const M0=(t,on)=>{const L=Ls[t],xs=[...Array(ni+1)].map((_,q)=>L*q/ni),w=xs.map(x=>gw+p.grp[t].reduce((a,o)=>a+o.F.fn(x)*(o.G+(on?o.Q:0)),0));let RA=0;for(let q=0;q<ni;q++){const xm=(xs[q]+xs[q+1])/2;RA+=(w[q]+w[q+1])/2*(L-xm)/L*(L/ni);}
     return xs.map((x,q)=>{let m=RA*x;for(let u=0;u<q;u++)m-=(w[u]+w[u+1])/2*(L/ni)*(x-(xs[u]+xs[u+1])/2);return m;});},on=[...Array(n)].map((_,t)=>M0(t,true)),off=[...Array(n)].map((_,t)=>M0(t,false));
-  for(let m=0;m<N;m++){const c=[...Array(n)].map((_,t)=>N>1?!!(m>>t&1):true),Ms=troisMomentsV(Ls,c.map((o,t)=>p.gGt[t]+(o?p.qQt[t]:0)));for(let t=0;t<n;t++){const z=c[t]?on[t]:off[t];for(let q=0;q<=ni;q++){const v=z[q]+Ms[t]*(1-q/ni)+Ms[t+1]*q/ni;if(v>hi[t][q])hi[t][q]=v;if(v<lo[t][q])lo[t][q]=v;}}}
-  const pts=A=>A.flatMap((a,t)=>a.map((v,q)=>[p.X0[t]+Ls[t]*q/ni,v]));const r=[pts(hi),pts(lo)];ILE.set(p,r);return r;}
+  for(let m=0;m<N;m++){const c=[...Array(n)].map((_,t)=>N>1?!!(m>>t&1):true),Ms=m2TM(p,c);for(let t=0;t<n;t++){const z=c[t]?on[t]:off[t];for(let q=0;q<=ni;q++){const v=z[q]+Ms[t]*(1-q/ni)+Ms[t+1]*q/ni;if(v>hi[t][q])hi[t][q]=v;if(v<lo[t][q])lo[t][q]=v;}}}
+  const pts=A=>A.flatMap((a,t)=>a.map((v,q)=>[p.X0[t]-p.X0[0]+Ls[t]*q/ni,v]));const r=[pts(hi),pts(lo)];ILE.set(p,r);return r;}
 function ilM2(){const tab=M2.tab,R2=M2.R,D=R2.D,k0=m2Foc(tab),ln=m2Lignes(tab,true);
   if(tab==='poteaux'){const P=R2.pot,g=R2.det.KZ&&R2.det.KZ[0];return{pot:1,t:t('Poteau KZ'),H:D.H,c:D.poteau,N:P.Nmax,lab:P.prop,tie:P.propT||'',tn:18,nb:lireN(P.prop),kz:{nom:'KZ',prop:P.prop},n1:t('Poteau le plus chargé'),nu:P.Nu?Math.max(P.Nmax/P.Nu,Number.isFinite(P.qfc)?P.qfc:0):null};}
   if(tab==='dalle'){const pk=M2.pick&&M2.pick.t==='lb'?M2.pick.k:(/^lb:([^:]+)/.exec(k0||'')||[])[1],T=R2.S.T.find(x=>x.key===pk)||R2.S.T[0],p=T.p,ap=R2.S.appuis||{};
     const dir=(cl,d,ax)=>{const E=ax==='x'?[p.E.g,p.E.d]:[p.E.b,p.E.h],L=(d==='s'?p.ls:p.ll)/1000,m=d==='s'?p.Ms:p.Ml,mp=d==='s'?p.Mps:p.Mpl,A=ap[ax];return{t:t(cl),L,m,mp,E,b:T[d].prop,h:A?A.prop:'',k:`lb:${T.key}:${d}`};};
     return{dal:1,t:t('Dalle {0}',m2Nom(R2.S.T.indexOf(T))),h:D.h_dalle,dirs:[dir('Sens court','s',p.sx?'x':'y'),dir('Sens long','l',p.sx?'y':'x')],foc:k0,u:t('kN·m par mètre')};}
-  const B=m2B0(),p=B.list[0],fl=R2.det.files.find(x=>x.p===p)||R2.det.files.find(x=>B.list.includes(x.p)),n=p.n,el=`f:${fl.dir}${fl.k}`,U=p.dir==='x'?0:1,X=p.X0.slice(),kk=s=>`kl:${B.nom}:${s}`;
-  const seg=m2FerSegs().filter(s=>s[4]===el&&s[5]==='long'),key={};seg.forEach(s=>{const z=[s[0][U],s[1][U],s[0][2],s[3]].join();if(!key[z])key[z]=[[[s[0][U],s[0][2]],[s[1][U],s[1][2]]],s[3]===COUL.inf?'inf':s[3]===COUL.mont?'mont':'sup'];});
-  const st=[...new Set(m2FerSegs().filter(s=>s[4]===el&&s[5]==='etr'&&Math.abs(s[0][2]-s[1][2])>.01).map(s=>+s[0][U].toFixed(3)))];
+  const B=m2B0(),p=B.list[0],fl=R2.det.files.find(x=>x.p===p)||R2.det.files.find(x=>B.list.includes(x.p)),n=p.n,el=`f:${fl.id}`,U=p.dir==='x'?0:1,x00=p.X0[0],X=p.X0.map(v=>v-x00),kk=s=>`kl:${B.nom}:${s}`;
+  const seg=m2FerSegs().filter(s=>s[4]===el&&s[5]==='long'),key={};seg.forEach(s=>{const z=[s[0][U],s[1][U],s[0][2],s[3]].join();if(!key[z])key[z]=[[[s[0][U]-x00,s[0][2]],[s[1][U]-x00,s[1][2]]],s[3]===COUL.inf?'inf':s[3]===COUL.mont?'mont':'sup'];});
+  const st=[...new Set(m2FerSegs().filter(s=>s[4]===el&&s[5]==='etr'&&Math.abs(s[0][2]-s[1][2])>.01).map(s=>+(s[0][U]-x00).toFixed(3)))];
   const sup=X.map((_,s)=>{const a=fl.ap.find(q=>q.s===s);return a?[kk(m2SecA(s,n)),{M:a.M},a.prop]:null;}),spn=[...Array(n)].map((_,i)=>{const a=fl.tr.find(q=>q.t===i);return[kk(m2SecT(i,n)),{M:a.M},a.prop];});
   const nm=(R2.det.KL.find(g=>g.f===fl||g.files.includes(fl))||{}).nom||'KL1',o=ln.find(x=>x.k===k0),kf=o&&k0.startsWith(`kl:${B.nom}:`)?k0:spn[0][0],q0=[...sup,...spn].find(z=>z&&z[0]===kf)||spn[0];
-  return{t:t('Poutre {0}',nm),X,sup,spn,bars:Object.values(key),st,E:enM2(p),hc:B.h/1000,cw:D.poteau/1000,lab:X.map((_,i)=>p.dir==='x'?String(i+1):m2Lt(i)),u:'kN·m',foc:kf,ko:()=>false,sec:null,cp:{b:B.b,h:B.h,hf:D.h_dalle,bot:sup.includes(q0)?fl.tr[Math.max(0,sup.indexOf(q0)-1)].prop:q0[2],top:sup.includes(q0)?q0[2]:'2Φ12',ap:sup.includes(q0)},n1:`${t((/:([^:]+)$/.exec(q0[0])||[])[1]||'')} · ${tx(q0[2])}`};}
+  return{t:t('Poutre {0}',nm),X,sup,spn,bars:Object.values(key),st,E:enM2(p),hc:B.h/1000,cw:D.poteau/1000,lab:X.map((_,i)=>p.dir==='x'?String(i+p.t0+1):m2Lt(i+p.t0)),u:'kN·m',foc:kf,ko:()=>false,sec:null,cp:{b:B.b,h:B.h,hf:D.h_dalle,bot:sup.includes(q0)?fl.tr[Math.max(0,sup.indexOf(q0)-1)].prop:q0[2],top:sup.includes(q0)?q0[2]:'2Φ12',ap:sup.includes(q0)},n1:`${t((/:([^:]+)$/.exec(q0[0])||[])[1]||'')} · ${tx(q0[2])}`};}
 /* ---------- dessin ---------- */
 const ilT=(x,y,s,c,a='middle',e='')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${a}" class="${c}"${e}>${s}</text>`;
 /* garde les étiquettes qui ne se touchent pas ; celle de la section choisie passe d'abord */

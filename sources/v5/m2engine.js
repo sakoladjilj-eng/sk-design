@@ -13,9 +13,18 @@ function coef2(key,r){const T=TAB2S.T[key],R=TAB2S.r;r=Math.max(1,Math.min(2,r))
 /* trame : portées travée par travée (trame libre) ; sans liste, toutes les travées valent Lx et Ly */
 function m2Grid(D){const fl=(arr,n,L,lim)=>Array.isArray(arr)&&arr.length===n&&arr.every(v=>Number.isFinite(+v)&&+v>=lim[0]&&+v<=lim[1])?arr.map(Number):new Array(n).fill(L);
   D.lx=fl(D.Lxs,D.nx,D.Lx,M2LIM.Lx);D.ly=fl(D.Lys,D.ny,D.Ly,M2LIM.Ly);D.irr=D.lx.some(v=>v!==D.lx[0])||D.ly.some(v=>v!==D.ly[0]);
-  D.Lx=Math.max(...D.lx);D.Ly=Math.max(...D.ly);const cum=a=>a.reduce((o,v)=>(o.push(o[o.length-1]+v),o),[0]);D.X=cum(D.lx);D.Y=cum(D.ly);return D;}
+  D.Lx=Math.max(...D.lx);D.Ly=Math.max(...D.ly);const cum=a=>a.reduce((o,v)=>(o.push(o[o.length-1]+v),o),[0]);D.X=cum(D.lx);D.Y=cum(D.ly);
+  /* cases enlevées (bâtiment en L, en U, avec une cour) et poteaux reculés */
+  const v={};let nv=0;for(const c of Array.isArray(D.vid)?D.vid:[]){const i=+c[0],j=+c[1];if(i>=0&&i<D.nx&&j>=0&&j<D.ny&&!v[i+'_'+j]){v[i+'_'+j]=1;nv++;}}D.vd=nv&&nv<D.nx*D.ny?v:null;D.nv=D.vd?nv:0;
+  D.dc=null;for(const c of Array.isArray(D.dec)?D.dec:[]){const m=m2DecMax(D,+c.i,+c.j,c.d),w=Math.round(+c.v);if(!m||!w)continue;(D.dc=D.dc||{})[c.i+'_'+c.j]={d:c.d,v:Math.max(-m[0],Math.min(m[1],w))};}return D;}
+const m2Has=(D,i,j)=>i>=0&&j>=0&&i<D.nx&&j<D.ny&&!(D.vd&&D.vd[i+'_'+j]);
+/* un poteau glisse le long d'une poutre qui continue des deux côtés : au plus la moitié de la travée voisine ; rend [en arrière, en avant] en mm */
+function m2DecMax(D,i,j,d){if(d==='x'){if(!((m2Has(D,i-1,j)||m2Has(D,i-1,j-1))&&(m2Has(D,i,j)||m2Has(D,i,j-1))))return null;return[D.lx[i-1]/2,D.lx[i]/2];}
+  if(d==='y'){if(!((m2Has(D,i,j-1)||m2Has(D,i-1,j-1))&&(m2Has(D,i,j)||m2Has(D,i-1,j))))return null;return[D.ly[j-1]/2,D.ly[j]/2];}return null;}
+/* morceaux continus d'une file : une travée existe si une dalle la touche */
+function m2Runs(D,dir,k){const n=dir==='x'?D.nx:D.ny,o=[];let r=null;for(let t=0;t<n;t++){const c=dir==='x'?(m2Has(D,t,k-1)?1:0)+(m2Has(D,t,k)?1:0):(m2Has(D,k-1,t)?1:0)+(m2Has(D,k,t)?1:0);if(!c){r=null;continue;}if(!r){r={t0:t,n:0,cot:2,r:o.length};o.push(r);}r.n++;r.cot=Math.min(r.cot,c);}return o;}
 function panneau2(D,i,j){const a=D.lx[i],b=D.ly[j],sx=a<=b,ls=Math.min(a,b),ll=Math.max(a,b),r=ll/ls;
-  const E={g:i>0,d:i<D.nx-1,b:j>0,h:j<D.ny-1};const nV=(E.g?1:0)+(E.d?1:0),nH=(E.b?1:0)+(E.h?1:0);
+  const E={g:m2Has(D,i-1,j),d:m2Has(D,i+1,j),b:m2Has(D,i,j-1),h:m2Has(D,i,j+1)};const nV=(E.g?1:0)+(E.d?1:0),nH=(E.b?1:0)+(E.h?1:0);
   /* bords longs : parallèles au grand côté ; si le petit côté est en x, les bords longs sont les bords x constant (gauche, droite) */
   const nL=sx?nV:nH,nC=sx?nH:nV,key=`${nL}-${nC}`;
   const typ=(nV+nH)===4?'intérieur':(nV+nH)===2&&(nV===1&&nH===1)?'angle':'rive';
@@ -28,7 +37,7 @@ function m2ChP(D){const ok=(i,j)=>i>=0&&i<D.nx&&j>=0&&j<D.ny,P=(D.chP||[]).filte
   return{P,E,C,qk,ge,w,actif:P.length+E.length+C.length>0};}
 function dalle2(D){const hd=D.h_dalle,g0=D.gamma_ba*hd/1000,gR=D.gamma_mortier*D.eR,gE=D.gamma_enduit*D.eE,g=g0+gR+gE,q=D.q_k,G=D.gG*g,Q=D.gQ*q,nu=D.nu;
   const h0s=hd-20-D.dCs,h0l=hd-30-D.dCs,rmin=rhoMin(D,true,D.fy_dalle),Asmin=rmin*1000*hd,P=[];
-  for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++)P.push(panneau2(D,i,j));
+  for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++)if(m2Has(D,i,j))P.push(panneau2(D,i,j));const PI={};for(const p of P)PI[p.i+'_'+p.j]=p;
   const CP=m2ChP(D),nq=x=>+x.toFixed(2);
   for(const p of P){const ge=CP.ge(p.i,p.j),qk=CP.qk(p.i,p.j);p.ge=ge;p.g=ge?g+ge:g;p.q=qk;p.G=ge?D.gG*p.g:G;p.Q=qk===q?Q:D.gQ*qk;p.spec=ge>0||qk!==q;
     p.tk=p.key+(D.irr?`~${p.a}x${p.b}`:'')+(ge?`~g${nq(ge)}`:'')+(qk!==q?`~q${nq(qk)}`:'');}
@@ -38,8 +47,8 @@ function dalle2(D){const hd=D.h_dalle,g0=D.gamma_ba*hd/1000,gR=D.gamma_mortier*D
     const pG=p.G,pQ=p.Q,Ms=((c.mxmax+nu*c.mymax)*(pG+pQ/2)+(c0.mxmax+nu*c0.mymax)*pQ/2)*l2,Ml=((c.mymax+nu*c.mxmax)*(pG+pQ/2)+(c0.mymax+nu*c0.mxmax)*pQ/2)*l2;
     p.c=c;p.c0=c0;p.Ms=Ms;p.Ml=Ml;p.Mps=c.mxp*(pG+pQ)*l2;p.Mpl=c.myp*(pG+pQ)*l2;}
   /* moments sur appui : chaque bord intérieur, moyenne des deux panneaux voisins (cours) */
-  const at=(i,j)=>P[j*D.nx+i],Mbord=(p,cote)=>{const vert=cote==='g'||cote==='d';/* bord x constant : flexion en x */return(vert===p.sx)?p.Mps:p.Mpl;};
-  const A=[];for(let j=0;j<D.ny;j++)for(let i=0;i<D.nx;i++){const p=at(i,j);
+  const at=(i,j)=>PI[i+'_'+j],Mbord=(p,cote)=>{const vert=cote==='g'||cote==='d';/* bord x constant : flexion en x */return(vert===p.sx)?p.Mps:p.Mpl;};
+  const A=[];for(const p of P){const{i,j}=p;
     if(p.E.d){const q2=at(i+1,j),m1=Mbord(p,'d'),m2=Mbord(q2,'g');A.push({k:`v${i+1}_${j}`,dir:'x',i:i+1,j,m1,m2,M:(m1+m2)/2,diff:Math.abs(m1-m2)>1e-9,ext:Math.max(p.ls,q2.ls)/4});}
     if(p.E.h){const q2=at(i,j+1),m1=Mbord(p,'h'),m2=Mbord(q2,'b');A.push({k:`h${i}_${j+1}`,dir:'y',i,j:j+1,m1,m2,M:(m1+m2)/2,diff:Math.abs(m1-m2)>1e-9,ext:Math.max(p.ls,q2.ls)/4});}}
   /* ferraillage : par type de panneau (même clé et même ratio) */
@@ -54,7 +63,7 @@ function dalle2(D){const hd=D.h_dalle,g0=D.gamma_ba*hd/1000,gR=D.gamma_mortier*D
   const riv=[];for(const p of P){const T0=types[p.tk],ln=Math.ceil(p.ls/4/10)*10;for(const[c,d,i,j,sg]of[['g','x',p.i,p.j,1],['d','x',p.i+1,p.j,-1],['b','y',p.i,p.j,1],['h','y',p.i,p.j+1,-1]]){if(p.E[c])continue;const bas=(d==='x')===p.sx?T0.s:T0.l,ch=choixDalle(Math.max(5*area(8),(bas.Apr||0)/3)-1e-6);if(ch)riv.push({p,c,dir:d,i,j,sg,ln,b:d==='x'?D.b_y:D.b_x,len:(d==='x'?p.b-D.b_x:p.a-D.b_y),prop:`Φ${ch[0]}@${ch[1]}`,Apr:ch[2],min:Math.max(5*area(8),(bas.Apr||0)/3)});}}
   /* chaque appui de la dalle, un par un : ses propres chapeaux */
   for(const a of A)a.fe=fer(a.M,hd-20-D.dCs);
-  return{g0,gR,gE,g,q,G,Q,CP,h:hd,h0s,h0l,rmin,Asmin,P,A,T,appuis,riv,smax:hd<=150?200:Math.min(1.5*hd,250),
+  return{at,g0,gR,gE,g,q,G,Q,CP,h:hd,h0s,h0l,rmin,Asmin,P,A,T,appuis,riv,smax:hd<=150?200:Math.min(1.5*hd,250),
     hmin:Math.max(80,...P.map(p=>p.ls/40)),ratio:Math.max(...P.map(p=>p.ll/p.ls)),rmin:Math.min(...P.map(p=>p.ll/p.ls))};}
 /* ---------- poutres ---------- */
 /* charge réelle d’une travée de longueur L venant d’un panneau voisin de côté perpendiculaire c : triangle si L ≤ c, sinon trapèze ; pic p = w c/2 (ou w L/2) */
@@ -81,23 +90,24 @@ function troisMoments(n,L,w){if(n<2)return[0,0];const m=n-1,A=Array.from({length
   for(let i=0;i<m;i++){A[i][i]=4*L;if(i>0)A[i][i-1]=L;if(i<m-1)A[i][i+1]=L;b[i]=-(w[i]+w[i+1])*L**3/4;}
   return[0,...solve(A,b),0];}
 /* une file de poutres : dir 'x' (le long de x, travées Lx) à la ligne k ; côtés : panneaux de part et d’autre */
-function poutre2(D,S,dir,k){const n=dir==='x'?D.nx:D.ny,Ls=(dir==='x'?D.lx:D.ly).map(v=>v/1000),L=Math.max(...Ls),cc=(dir==='x'?D.ly:D.lx).map(v=>v/1000),nside=dir==='x'?D.ny:D.nx,
-  b=dir==='x'?D.b_x:D.b_y,h=dir==='x'?D.h_x:D.h_y,hd=D.h_dalle,cotes=(k>0?1:0)+(k<nside?1:0),c=cc[Math.min(k,nside-1)];
+function poutre2(D,S,dir,k,ru,cr){const{t0,n}=ru,Lb=(dir==='x'?D.lx:D.ly).slice(t0,t0+n).map(v=>v/1000),cu0=a=>a.reduce((o,v)=>(o.push(o[o.length-1]+v),o),[0]),
+  dcs=D.dc?[...Array(n+1)].map((_,s)=>{const q=D.dc[dir==='x'?`${t0+s}_${k}`:`${k}_${t0+s}`];return q&&q.d===dir?q.v/1000:0;}):null,dcl=!!dcs&&dcs.some(v=>v),bx=cu0(Lb),sup=dcl?bx.map((v,s)=>v+dcs[s]):bx,Ls=dcl?Lb.map((_,t)=>sup[t+1]-sup[t]):Lb,L=Math.max(...Ls),cc=(dir==='x'?D.ly:D.lx).map(v=>v/1000),nside=dir==='x'?D.ny:D.nx,
+  b=dir==='x'?D.b_x:D.b_y,h=dir==='x'?D.h_x:D.h_y,hd=D.h_dalle,cotes=ru.cot,c=cc[Math.min(k,nside-1)];
   const own=D.gamma_ba*b/1000*(h-hd)/1000+D.gamma_enduit*D.eE*(h-hd)/1000*2,wc=S.CP?S.CP.w(dir,k):0;
   /* panneaux de part et d’autre de chaque travée t : chacun avec ses charges (charges particulières) et son côté perpendiculaire c (trame libre) */
-  const pan=t=>{const o=[];if(dir==='x'){if(k>0)o.push([S.P[(k-1)*D.nx+t],cc[k-1],'h']);if(k<D.ny)o.push([S.P[k*D.nx+t],cc[k],'b']);}else{if(k>0)o.push([S.P[t*D.nx+k-1],cc[k-1],'d']);if(k<D.nx)o.push([S.P[t*D.nx+k],cc[k],'g']);}return o;};
+  const pan=t1=>{const o=[],t=t1+t0,ad=(p,c,e)=>{if(p)o.push([p,c,e]);};if(dir==='x'){ad(S.at(t,k-1),cc[k-1],'h');ad(S.at(t,k),cc[k],'b');}else{ad(S.at(k-1,t),cc[k-1],'d');ad(S.at(k,t),cc[k],'g');}return o;};
   /* groupes de panneaux de même côté c : un triangle ou un trapèze par groupe */
-  const grp=[...Array(n)].map((_,t)=>{const g=[],ouv=[];for(const[p,cs,ed]of pan(t)){if(p.trE){ouv.push(...trBord(p.trE[ed],Ls[t],cs,D));continue;}let o=g.find(x=>x.c===cs);if(!o){o={c:cs,F:forme2(Ls[t],cs,1),G:0,Q:0};g.push(o);}o.G+=p.G;o.Q+=p.Q;}return g.concat(ouv);});
+  const grp0=[...Array(n)].map((_,t)=>{const g=[],ouv=[];for(const[p,cs,ed]of pan(t)){if(p.trE){ouv.push(...trBord(p.trE[ed],Lb[t],cs,D));continue;}let o=g.find(x=>x.c===cs);if(!o){o={c:cs,F:forme2(Lb[t],cs,1),G:0,Q:0};g.push(o);}o.G+=p.G;o.Q+=p.Q;}return g.concat(ouv);}),grp=dcl?m2Glisse(grp0,bx,sup,dcs,cr):grp0,aG=dcl?grp.map(g=>g.reduce((a,o)=>a+o.dl*o.G,0)):null,aQ=dcl?grp.map(g=>g.reduce((a,o)=>a+o.dl*o.Q,0)):null;
   const Gs=grp.map(g=>g.reduce((a,o)=>a+o.G,0)),Qs=grp.map(g=>g.reduce((a,o)=>a+o.Q,0)),gw=D.gG*(wc?own+wc:own),F=grp[0][0]?grp[0][0].F:forme2(Ls[0],c,1);
   const gGt=grp.map(g=>gw+g.reduce((a,o)=>a+o.F.eq*o.G,0)),qQt=grp.map(g=>g.reduce((a,o)=>a+o.F.eq*o.Q,0)),gG=Math.max(...gGt),qQ=Math.max(...qQt);/* charges équivalentes par travée */
-  const N=Math.max(1,n),pats=N<=10?1<<N:0;
+  const self={Ls,gGt,qQt,aG,aQ},N=Math.max(1,n),pats=N<=10?1<<N:0;
   const loadsReel=(t,x,on)=>gw+grp[t].reduce((a,o)=>a+o.F.fn(x)*(o.G+(on?o.Q:0)),0);
   /* moment isostatique de la charge réelle, intégré numériquement */
   const ni=120,M0=(t,on)=>{const L=Ls[t],xs=[...Array(ni+1)].map((_,q)=>L*q/ni),w=xs.map(x=>loadsReel(t,x,on));let RA=0;for(let q=0;q<ni;q++){const xm=(xs[q]+xs[q+1])/2,wm=(w[q]+w[q+1])/2;RA+=wm*(L-xm)/L*(L/ni);}
     const Mx=[],Vx=[];for(let q=0;q<=ni;q++){let m=RA*xs[q],v=RA;for(let t=0;t<q;t++){const xm=(xs[t]+xs[t+1])/2,wm=(w[t]+w[t+1])/2;m-=wm*(L/ni)*(xs[q]-xm);v-=wm*(L/ni);}Mx.push(m);Vx.push(v);}return{xs,Mx,Vx};};
   const m0c={},m0=t=>{const ky=Ls[t]+'|'+grp[t].map(o=>o.c+':'+o.G+':'+o.Q).join(',');return m0c[ky]||(m0c[ky]={on:M0(t,true),off:M0(t,false)});};
   const env={Mmax:new Array(n).fill(-Infinity),Mmin:new Array(n+1).fill(0),Vmax:new Array(n).fill(0),Vg:new Array(n+1).fill(0),Vd:new Array(n+1).fill(0),cas:{},Vp:[...Array(n)].map(()=>new Array(ni+1).fill(0)),Vn:[...Array(n)].map(()=>new Array(ni+1).fill(0)),Mlo:[...Array(n)].map(()=>new Array(ni+1).fill(Infinity)),xs:m0(0).on.xs,xst:[...Array(n)].map((_,t)=>m0(t).on.xs)};
-  const tot=pats||1;for(let m=0;m<tot;m++){const on=[...Array(n)].map((_,t)=>pats?!!(m>>t&1):true),w=on.map((o,t)=>gGt[t]+(o?qQt[t]:0)),Ms=troisMomentsV(Ls,w);
+  const tot=pats||1;for(let m=0;m<tot;m++){const on=[...Array(n)].map((_,t)=>pats?!!(m>>t&1):true),Ms=m2TM(self,on);
     for(let t=0;t<n;t++){const L=Ls[t],z=on[t]?m0(t).on:m0(t).off,Ml=Ms[t],Mr=Ms[t+1];let mx=-Infinity;
       const lo=env.Mlo[t];for(let q=0;q<z.xs.length;q++){const x=z.xs[q],M=z.Mx[q]+Ml*(1-x/L)+Mr*x/L;if(M>mx)mx=M;if(M<lo[q])lo[q]=M;}
       if(mx>env.Mmax[t]){env.Mmax[t]=mx;env.cas['M'+t]=on.slice();}
@@ -105,8 +115,19 @@ function poutre2(D,S,dir,k){const n=dir==='x'?D.nx:D.ny,Ls=(dir==='x'?D.lx:D.ly)
       {const vp=env.Vp[t],vn=env.Vn[t],dv=(Mr-Ml)/L;for(let q=0;q<z.Vx.length;q++){const v=z.Vx[q]+dv;if(v>vp[q])vp[q]=v;if(-v>vn[q])vn[q]=-v;}}
       if(VA>env.Vd[t]){env.Vd[t]=VA;}if(-VB>env.Vg[t+1]){env.Vg[t+1]=-VB;}env.Vmax[t]=Math.max(env.Vmax[t],VA,-VB);}
     for(let s=0;s<=n;s++)if(Ms[s]<env.Mmin[s]){env.Mmin[s]=Ms[s];env.cas['A'+s]=on.slice();}}
-  const X0=Ls.reduce((o,v)=>(o.push(o[o.length-1]+v),o),[0]);
-  return{dir,k,n,L,Ls,X0,c,b,h,cotes,own,wc,F,grp,gG,qQ,gGt,qQt,Gs,Qs,irr:Ls.some(v=>v!==Ls[0])||grp.some(g=>g.length>1),spec:wc>0||[...Array(n).keys()].some(t=>pan(t).some(([p])=>p.spec||p.trE)),env,rive:k===0||k===nside};}
+  const x00=(dir==='x'?D.X:D.Y)[t0]/1000,X0=sup.map(v=>v+x00);
+  /* réactions réelles sur chaque appui (moments d'appui et vraies charges), G et Q partout */
+  const rea=s=>{const f1=on=>{const Ms=m2TM(self,new Array(n).fill(on)),z=t=>on?m0(t).on:m0(t).off;let R=0;if(s>0){const v=z(s-1).Vx;R-=v[v.length-1]+(Ms[s]-Ms[s-1])/Ls[s-1];}if(s<n)R+=z(s).Vx[0]+(Ms[s+1]-Ms[s])/Ls[s];return R;},g=f1(false);return{G:g,Q:f1(true)-g};};
+  return{id:dir+k+(ru.r?'_'+(ru.r+1):''),t0,rr:ru.r,dcl,dcs,aG,aQ,rea,dir,k,n,L,Ls,X0,c,b,h,cotes,own,wc,F,grp,gG,qQ,gGt,qQt,Gs,Qs,irr:Ls.some(v=>v!==Ls[0])||grp.some(g=>g.length>1),spec:wc>0||[...Array(n).keys()].some(t=>pan(t).some(([p])=>p.spec||p.trE)),env,rive:ru.cot<2};}
+/* moments sur appuis, on[t] = 1 si la travée t porte Q ; charges qui ne sont pas symétriques dans la travée : bout gauche et bout droit séparés */
+function m2TM(p,on){const w=p.gGt.map((g,t)=>g+(on[t]?p.qQt[t]:0));if(!p.aG)return troisMomentsV(p.Ls,w);const Ls=p.Ls,n=Ls.length;if(n<2)return[0,0];const d=p.aG.map((g,t)=>g+(on[t]?p.aQ[t]:0)),m=n-1,A=Array.from({length:m},()=>new Array(m).fill(0)),b=new Array(m).fill(0);
+  for(let i=0;i<m;i++){const a=Ls[i],c=Ls[i+1];A[i][i]=2*(a+c);if(i>0)A[i][i-1]=a;if(i<m-1)A[i][i+1]=c;b[i]=-((w[i]-d[i])*a**3+(w[i+1]+d[i+1])*c**3)/4;}return[0,...solve(A,b),0];}
+/* poteau reculé : la dalle ne bouge pas, les travées de la poutre changent ; la poutre qui croise la file ne tombe plus sur le poteau, elle pèse sur la poutre.
+   Charges de chaque nouvelle travée : la vraie forme, et la réaction de la poutre qui croise, étalée sur une petite longueur */
+function m2Glisse(g0,bx,sup,dcs,cr){const n=g0.length;return g0.map((_,t)=>{const xa=sup[t],L=sup[t+1]-xa,pts=[];for(const s of[t,t+1]){if(!dcs[s]||!cr)continue;const x=bx[s]-xa;if(x>1e-9&&x<L-1e-9)pts.push([x,cr(s)]);}
+    const cs=Math.min(...g0[t].map(o=>o.c)),mk=k=>{const fn=x=>{const u=xa+x;let q=0;while(q<n-1&&u>=bx[q+1])q++;let v=0;const z=Math.max(0,Math.min(bx[q+1]-bx[q],u-bx[q]));for(const o of g0[q])if(o[k])v+=o.F.fn(z)*o[k];for(const[x0,R]of pts){const w=Math.min(L/24,x0,L-x0);v+=R[k]/w*Math.max(0,1-Math.abs(x-x0)/w);}return v;};
+      let ml=0,mr=0,mx=0;const N=960,dx=L/N;for(let i=0;i<N;i++){const x=(i+.5)*dx,v=fn(x);mx=Math.max(mx,v);ml+=v*dx*x*(L-x)**2/L/L;mr+=v*dx*x*x*(L-x)/L/L;}
+      return{c:cs,F:{p:mx,a:0,tri:false,al:0,eq:6*(ml+mr)/L/L,fn,tr:1},G:k==='G'?1:0,Q:k==='Q'?1:0,dl:2*(ml-mr)/L/L,tr:1};};return[mk('G'),mk('Q')];});}
 /* étriers en deux zones (GB 50010 §6.3.2) : V le long de la travée (enveloppe des cas de charge), x en mm depuis l’appui */
 const m2Vf=(arr,L,inv)=>x=>{const n=arr.length-1,u=Math.max(0,Math.min(n,(inv?L-x:x)/L*n)),i=Math.min(n-1,Math.floor(u)),r=u-i;return Math.max(0,arr[i]*(1-r)+arr[i+1]*r);};
 /* s1 au V de l’appui ; s2 plus large au milieu ; même longueur de zone serrée aux deux bouts (la plus longue) */
@@ -135,20 +156,30 @@ function ferPoutre2(D,list,nom){const p0=list[0],b=p0.b,h=p0.h,hd=D.h_dalle,n=p0
     return Object.assign({section:sn,M,b:bb,h0:hh,As_ret:As,prop:ch?ch.txt:'—',Apr:ch?ch.A:NaN,ap},f,ex||{});});
   const Vm=Math.max(...[...Array(n+1).keys()].map(Va)),Lh=(L-D.poteau)/2,fs=list.flatMap(l=>[...Array(n).keys()].flatMap(t=>[m2Vf(l.env.Vp[t],l.Ls[t]*1000),m2Vf(l.env.Vn[t],l.Ls[t]*1000,true)])),sh=m2EtrDesign([{V:Vm,Lh,fs}],D,b,h)[0];
   return{nom,dir:p0.dir,b,h,n,L,Ls:p0.Ls.map(v=>v*1000),bf,MT1,rows,V:Vm,sh,nb:list.length,list};}
-function calcul2(I,P){P=P||{};const D=m2Grid(derive(I)),S=dalle2(D),pbad={};m2PoseS(S,P,pbad);if(D.tre&&D.tre.length)trPan2(D,S);const PX=[],PY=[];for(let k=0;k<=D.ny;k++)PX.push(poutre2(D,S,'x',k));for(let k=0;k<=D.nx;k++)PY.push(poutre2(D,S,'y',k));
-  const grp=(L,dir)=>{const r=L.filter(p=>p.rive),m=L.filter(p=>!p.rive),o=[];if(r.length)o.push(ferPoutre2(D,r,dir==='x'?'KLx de rive':'KLy de rive'));if(m.length)o.push(ferPoutre2(D,m,dir==='x'?'KLx intérieure':'KLy intérieure'));return o;};
+function calcul2(I,P){P=P||{};const D=m2Grid(derive(I)),S=dalle2(D),pbad={};m2PoseS(S,P,pbad);if(D.tre&&D.tre.length)trPan2(D,S);const{PX,PY,lig}=m2Lignes2(D,S);
+  /* un type = même position (rive ou intérieure) et mêmes travées */
+  const grp=(L,dir)=>{const o=[];for(const rv of[true,false]){const G=[];for(const p of L.filter(p=>p.rive===rv)){const s=p.Ls.join();let g=G.find(x=>x.s===s);if(!g)G.push(g={s,l:[]});g.l.push(p);}G.forEach((g,i)=>o.push(ferPoutre2(D,g.l,`KL${dir} ${rv?'de rive':'intérieure'}${i?' '+(i+1):''}`)));}return o;};
   const B=[...grp(PX,'x'),...grp(PY,'y')];m2PoseB(B,P,pbad);
   /* poteaux : réactions des poutres sous g + q partout */
-  const reac=(p,s)=>{const Ls=p.Ls,n=p.n,w=p.gGt.map((g,t)=>g+p.qQt[t]),Ms=troisMomentsV(Ls,w);let R=0;if(s>0)R+=w[s-1]*Ls[s-1]/2+(Ms[s]-Ms[s-1])/Ls[s-1];if(s<n)R+=w[s]*Ls[s]/2+(Ms[s]-Ms[s+1])/Ls[s];return R;};
+  const reac=(p,s)=>{if(p.dcl){const r=p.rea(s);return r.G+r.Q;}const Ls=p.Ls,n=p.n,w=p.gGt.map((g,t)=>g+p.qQt[t]),Ms=troisMomentsV(Ls,w);let R=0;if(s>0)R+=w[s-1]*Ls[s-1]/2+(Ms[s]-Ms[s-1])/Ls[s-1];if(s<n)R+=w[s]*Ls[s]/2+(Ms[s]-Ms[s+1])/Ls[s];return R;};
   const c=D.poteau,pp=D.gG*D.gamma_ba*(c/1000)**2*D.H,cols=[];
-  for(let j=0;j<=D.ny;j++)for(let i=0;i<=D.nx;i++){const N1=reac(PX[j],i)+reac(PY[i],j)+pp,bx=i===0||i===D.nx,by=j===0||j===D.ny;cols.push({i,j,t:bx&&by?'coin':bx||by?'rive':'intérieur',N1,N:N1*D.n_niv});}
+  for(let j=0;j<=D.ny;j++)for(let i=0;i<=D.nx;i++){const nc=[[i-1,j-1],[i,j-1],[i-1,j],[i,j]].filter(c=>m2Has(D,c[0],c[1])).length;if(!nc)continue;const a=lig('x',i,j),b=lig('y',i,j),dc=D.dc&&D.dc[i+'_'+j],N1=(dc&&dc.d==='y'?0:reac(a.p,a.s))+(dc&&dc.d==='x'?0:reac(b.p,b.s))+pp;cols.push({i,j,x:D.X[i]+(dc&&dc.d==='x'?dc.v:0),y:D.Y[j]+(dc&&dc.d==='y'?dc.v:0),dc:dc||null,lx:a,ly:b,t:nc===1?'coin':nc<4?'rive':'intérieur',N1,N:N1*D.n_niv});}
   const Nmax=Math.max(...cols.map(x=>x.N)),A=c*c,l0=D.l0c*D.H*1000,phi=phiDe(l0/c),rmin=rhoMinPot(D.fy),Asreq=Math.max(0,(Nmax*1e3/(0.9*phi)-D.fc*A)/D.fy),Asret=Math.max(Asreq,rmin*A);
-  m2Noeuds(D,PX,PY,cols);const fcOk=(L,As,k,d)=>L.every(q=>m2PotFC(D,q,As,k*area(d),d).q<=1+1e-9);
+  m2Noeuds(D,cols);const fcOk=(L,As,k,d)=>L.every(q=>m2PotFC(D,q,As,k*area(d),d).q<=1+1e-9);
   let prop=null;for(const nbar of[4,8,12,16])for(const d of[12,14,16,18,20,22,25,28,32]){const As=nbar*area(d),k=nbar/4+1,spc=(c-2*(20+8+d/2))/(k-1);if(As>=Asret&&spc<=300&&spc-d>=50&&k*area(d)/A>=0.002-1e-9&&(!prop||As<prop.As)&&fcOk(cols,As,k,d))prop={nbar,d,As};}
   const Nu=prop?0.9*phi*(D.fc*A+D.fy*prop.As)/1e3:NaN;
   const pot={cols,Nmax,A,l0,phi,rmin,Asreq,Asret,prop:prop?`${prop.nbar}Φ${prop.d}`:'—',Apr:prop?prop.As:NaN,pn:prop?prop.nbar:0,pd:prop?prop.d:0,Nu,pp,
     rows:['coin','rive','intérieur'].map(t=>{const L=cols.filter(x=>x.t===t);return L.length?Object.assign({t,nb:L.length},L.reduce((a,b)=>b.N>a.N?b:a)):null;}).filter(Boolean)};
-  m2PoseP(pot,P,D,pbad);m2PotFCf(D,pot);const R2={D,S,PX,PY,B,pot,P,pbad};trFin2(R2);R2.checks=checks2(R2);R2.det=detail2(R2);return R2;}
+  m2PoseP(pot,P,D,pbad);m2PotFCf(D,pot);const R2={D,S,PX,PY,lig,B,pot,P,pbad};trFin2(R2);R2.checks=checks2(R2);R2.det=detail2(R2);return R2;}
+/* toutes les files, morceau par morceau ; lig(dir, i, j) : la poutre qui passe au nœud (i, j) et son numéro d'appui */
+function m2Lignes2(D,S){const M={x:[],y:[]},mk=(dir,k,ru)=>poutre2(D,S,dir,k,ru,s=>{const i=dir==='x'?ru.t0+s:k,j=dir==='x'?k:ru.t0+s,z=lig(dir==='x'?'y':'x',i,j);return z?z.p.rea(z.s):{G:0,Q:0};});
+  const lig=(dir,i,j)=>{const k=dir==='x'?j:i,s=dir==='x'?i:j,p=M[dir].find(p=>p.k===k&&s>=p.t0&&s<=p.t0+p.n);return p?{p,s:s-p.t0}:null;};
+  const dcl=(dir,k,ru)=>[...Array(ru.n+1).keys()].some(s=>{const q=D.dc[dir==='x'?`${ru.t0+s}_${k}`:`${k}_${ru.t0+s}`];return q&&q.d===dir;}),R=[];
+  for(const[dir,n]of[['x',D.ny],['y',D.nx]])for(let k=0;k<=n;k++)for(const ru of m2Runs(D,dir,k))R.push([dir,k,ru]);
+  if(D.dc){const d0=D.dc;D.dc=null;for(const r of R)M[r[0]].push(poutre2(D,S,...r));D.dc=d0;/* les poutres dont un poteau a reculé : deux passages, trois si elles se croisent */
+    const Z=R.map((r,q)=>[r,q]).filter(([r])=>dcl(...r));for(let u=0;u<(Z.length>1?4:1);u++)for(const[r]of Z){const p=mk(...r),A=M[r[0]];A[A.findIndex(x=>x.id===p.id)]=p;}}
+  else for(const r of R)M[r[0]].push(poutre2(D,S,...r));
+  return{PX:M.x,PY:M.y,lig};}
 /* ---------- élément par élément : chaque file de poutres (travée par travée, appui par appui), chaque poteau, chaque panneau ----------
    même méthode que les types : flexion de chaque section, étriers de chaque travée ; les éléments au ferraillage identique reçoivent le même nom */
 function filePoutre2(D,p){const b=p.b,h=p.h,hd=D.h_dalle,n=p.n,L=p.L*1000,h0t=h-40-D.dCb,h0a=h-(p.dir==='x'?65:40)-D.dCb;
@@ -157,8 +188,8 @@ function filePoutre2(D,p){const b=p.b,h=p.h,hd=D.h_dalle,n=p.n,L=p.L*1000,h0t=h-
   const EG=[...Array(n).keys()].map(t=>{const Lt=p.Ls[t]*1000;return{V:Math.max(p.env.Vd[t],p.env.Vg[t+1]),Lh:(Lt-D.poteau)/2,fs:[m2Vf(p.env.Vp[t],Lt),m2Vf(p.env.Vn[t],Lt,true)]};}),SH=m2EtrDesign(EG,D,b,h);
   const tr=[],ap=[];for(let t=0;t<n;t++){const V=EG[t].V,sh=SH[t];tr.push(Object.assign(sec(p.env.Mmax[t],false,t),{t,V,sh}));}
   for(let s=1;s<n;s++){const V0=Math.max(p.env.Vg[s],p.env.Vd[s]),Mnu=Math.max(0,-p.env.Mmin[s]-V0*D.poteau/1000/2);ap.push(Object.assign(sec(-Mnu,true),{s,Mc:p.env.Mmin[s]}));}
-  const sig=[p.dir,b,h,n,...tr.map(x=>x.prop+'/'+m2EtrLab(x.sh)),...ap.map(x=>x.prop)].join('|');
-  return{p,dir:p.dir,k:p.k,axe:p.dir==='x'?'ABCDEFGHIJK'[p.k]:String(p.k+1),b,h,n,L,Ls:p.Ls.map(v=>v*1000),X0:p.X0.map(v=>v*1000),bf,tr,ap,sig,rive:p.rive};}
+  const sig=[p.dir,b,h,n,...(D.vd||D.dc?[p.Ls.join()]:[]),...tr.map(x=>x.prop+'/'+m2EtrLab(x.sh)),...ap.map(x=>x.prop)].join('|');
+  return{p,id:p.id,t0:p.t0,dir:p.dir,k:p.k,axe:(p.dir==='x'?'ABCDEFGHIJK'[p.k]:String(p.k+1))+(p.rr?`.${p.rr+1}`:''),b,h,n,L,Ls:p.Ls.map(v=>v*1000),X0:p.X0.map(v=>v*1000),bf,tr,ap,sig,rive:p.rive};}
 function poteauDet2(D,pot){const c=D.poteau,A=c*c,phi=pot.phi,rmin=pot.rmin;
   return pot.cols.map(q=>{const Asreq=Math.max(0,(q.N*1e3/(0.9*phi)-D.fc*A)/D.fy),Asret=Math.max(Asreq,rmin*A);let pr=null;
     if(pot.mine){const Nu=0.9*phi*(D.fc*A+D.fy*pot.Apr)/1e3,fc=m2PotFC(D,q,pot.Apr,(pot.pn/4+1)*area(pot.pd),pot.pd);return Object.assign({},q,{pos:'ABCDEFGHIJK'[q.j]+(q.i+1),Asreq,Asret,prop:pot.prop,Apr:pot.Apr,Nu,fc,mine:1,ok:pot.prules&&pot.Apr>=Asret-1e-6&&Nu>=q.N&&fc.q<=1+1e-9});}
@@ -230,7 +261,7 @@ function m2PoseF(fl,R2){const P=R2.P||{},tp=R2.B.find(b=>b.list.includes(fl.p));
   for(const r of fl.tr){const k=`kl:${tp.nom}:${m2SecT(r.t,n)}`;if(P[k]){const v=m2VFlex(r,P[k],fl.b);if(!v.bad){m2Mine(r,v);ch=true;}}
     if(P[kV]){const v=m2VEtr(r.sh,P[kV]);if(!v.bad){r.sh=m2MineSh(r.sh,v);ch=true;}}}
   for(const a of fl.ap){const k=`kl:${tp.nom}:${m2SecA(a.s,n)}`;if(P[k]){const v=m2VFlex(a,P[k],fl.b);if(!v.bad){m2Mine(a,v);ch=true;}}}
-  if(ch)fl.sig=[fl.dir,fl.b,fl.h,n,...fl.tr.map(x=>x.prop+'/'+m2EtrLab(x.sh)),...fl.ap.map(x=>x.prop)].join('|');return fl;}
+  if(ch)fl.sig=[fl.dir,fl.b,fl.h,n,...(R2.D.vd||R2.D.dc?[fl.p.Ls.join()]:[]),...fl.tr.map(x=>x.prop+'/'+m2EtrLab(x.sh)),...fl.ap.map(x=>x.prop)].join('|');return fl;}
 /* ---------- épure d'arrêt des chapeaux d'un type de poutre KL (GB 50010 §9.2.3), sur l'enveloppe des moments négatifs de ses files ----------
    le 2e lit est arrêté le premier, puis le 1er lit ; les 2Φ12 continues restent. Longueur requise depuis le nu, comparée à ln/3 (1er lit) et ln/4 (2e lit) de 22G101 ;
    la longueur retenue est la plus grande des deux */
@@ -259,11 +290,11 @@ function m2ArrFile(R2,fl,a){const B=R2.B.find(b=>b.list.includes(fl.p)),ln=Math.
    Q d’un seul côté pour le plus grand écart. Le nœud partage ΔM selon la raideur 4EI/l des barres qui s’y rencontrent : poutres avec la dalle, I = 2 I0
    (1,5 I0 en rive) ; poteau sous le plancher, pied encastré ; poteau au-dessus (s’il y a plusieurs niveaux) compté à 0,9 (méthode des étages).
    Le poteau sous le plancher reçoit μ ΔM en tête et la moitié en pied ; e0 = M / N, puis 2e ordre, ea et flexion déviée comme au Modèle 1. */
-function m2Noeuds(D,PX,PY,cols){const c=D.poteau,kc=4*(c**4/12)/(D.H*1000),ka=D.n_niv>1?0.9*kc:0,kb=(p,t)=>4*((p.rive?1.5:2)*p.b*p.h**3/12)/(p.Ls[t]*1000);
+function m2Noeuds(D,cols){const c=D.poteau,kc=4*(c**4/12)/(D.H*1000),ka=D.n_niv>1?0.9*kc:0,kb=(p,t)=>4*((p.rive?1.5:2)*p.b*p.h**3/12)/(p.Ls[t]*1000);
   const nd=(p,s)=>{const n=p.n,fem=(t,q)=>t<0||t>=n?0:(p.gGt[t]+(q?p.qQt[t]:0))*p.Ls[t]*p.Ls[t]/12,a=[fem(s-1,true),fem(s,false)],b=[fem(s-1,false),fem(s,true)],
       g=Math.abs(a[0]-a[1])>=Math.abs(b[0]-b[1])?a:b,dM=Math.abs(g[0]-g[1]),nb=(s>0?1:0)+(s<n?1:0),kB=kb(p,Math.min(s,n-1)),kS=(s>0?kb(p,s-1):0)+(s<n?kb(p,s):0),Sk=(p.irr?kS:nb*kB)+kc+ka,mu=kc/Sk,Mt=mu*dM;
     return{Mg:g[0],Md:g[1],dM,nb,kB,kc,ka,mu,Mt,Mb:Mt/2};};
-  for(const q of cols){q.mx=nd(PX[q.j],q.i);q.my=nd(PY[q.i],q.j);}}
+  for(const q of cols){q.mx=nd(q.lx.p,q.lx.s);q.my=nd(q.ly.p,q.ly.s);}}
 function m2PotFC(D,q,As,As1,d){const c=D.poteau,as=28+d/2,Nu0=(D.fc*c*c+D.fy*As)/1e3,N=q.N,dy=excDir(N,q.mx.Mt,q.mx.Mb,c,as,D),dz=excDir(N,q.my.Mt,q.my.Mb,c,as,D);
   const Nux=nuExc(c,as,As1,dy.ei,D),Nuy=nuExc(c,as,As1,dz.ei,D),Nu=1/(1/Nux+1/Nuy-1/Nu0);return{N,dy,dz,Nux,Nuy,Nu0,Nu,q:N/Nu,as};}
 /* le poteau le plus sollicité de chaque type, avec le ferraillage retenu (ou « mes barres ») */

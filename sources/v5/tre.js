@@ -9,7 +9,7 @@ const TRTY={e:['Escalier',5000,2600,1],a:['Ascenseur',2000,2000,8],g:['Gaine',60
 const trQ=D=>D.usg==='log'||D.usg==='elo'?2:3.5;
 /* géométrie : position dans le panneau, côtés posés sur une poutre du plancher, classe du trou */
 function trGeo(D,m){const o=[],bv=m===1?D.b_pp:D.b_y,bh=m===1?D.b_sec:D.b_x,big={};
-  (D.tre||[]).forEach((T,n)=>{const i=+T.i,j=+T.j;if(!(i>=0&&i<D.nx&&j>=0&&j<D.ny&&T.a>0&&T.b>0))return;const lx=D.lx[i],ly=D.ly[j],a=Math.min(+T.a,lx),b=Math.min(+T.b,ly);
+  (D.tre||[]).forEach((T,n)=>{const i=+T.i,j=+T.j;if(!(i>=0&&i<D.nx&&j>=0&&j<D.ny&&T.a>0&&T.b>0))return;if(m===2&&!m2Has(D,i,j))return;const lx=D.lx[i],ly=D.ly[j],a=Math.min(+T.a,lx),b=Math.min(+T.b,ly);
     let x0=Math.max(0,Math.min(lx-a,+T.x||0)),y0=Math.max(0,Math.min(ly-b,+T.y||0)),x1=x0+a,y1=y0+b;const c=Math.max(a,b),cl=c<300?0:c<=1000?1:2,on={},tv=bv/2+60,th=bh/2+60;
     const L=m===1?[...Array(D.n_sec+1)].map((_,k)=>k*ly/D.n_sec):[0,ly];
     if(x0<=tv){x0=0;on.g=1;}if(lx-x1<=tv){x1=lx;on.d=1;}for(const v of L){if(Math.abs(y0-v)<=th){y0=v;on.b=1;}if(Math.abs(y1-v)<=th){y1=v;on.h=1;}}
@@ -60,7 +60,7 @@ function trCadre2(D,o,g,q){const K=v=>v/1000,ux=o.a>=o.b,Lu=K(ux?o.lx:o.ly),Lv=K
   /* étriers en plus là où une poutre s'appuie */
   for(const B of o.B)B.sus=[trSus(B.r.VA,D),trSus(B.r.VB,D)];
   /* morceaux de dalle autour du trou : chacun est un petit panneau, continu du côté des files */
-  o.P=[];const pc=(w,l,cw,cl,nm,dirw)=>{if(w<.25||l<.25)return;o.P.push({w,l,cw,cl,nm,dirw});},ex={g:o.i>0,d:o.i<D.nx-1,b:o.j>0,h:o.j<D.ny-1},eU0=ux?ex.g:ex.b,eU1=ux?ex.d:ex.h,eV0=ux?ex.b:ex.g,eV1=ux?ex.h:ex.d,dv=ux?'y':'x';
+  o.P=[];const pc=(w,l,cw,cl,nm,dirw)=>{if(w<.25||l<.25)return;o.P.push({w,l,cw,cl,nm,dirw});},ex=o.p.E,eU0=ux?ex.g:ex.b,eU1=ux?ex.d:ex.h,eV0=ux?ex.b:ex.g,eV1=ux?ex.h:ex.d,dv=ux?'y':'x';
   if(!V0)pc(v0,Lu,eV0?1:0,(eU0?1:0)+(eU1?1:0),'le long',dv);if(!V1)pc(Lv-v1,Lu,eV1?1:0,(eU0?1:0)+(eU1?1:0),'le long',dv);
   const cV=(V0&&eV0?1:0)+(V1&&eV1?1:0);if(!U0)pc(u0,vv,eU0?1:0,cV,'au bout',ux?'x':'y');if(!U1)pc(Lu-u1,vv,eU1?1:0,cV,'au bout',ux?'x':'y');return o;}
 /* moments d'un morceau de dalle w × l (w : distance entre une file et la poutre de bord) */
@@ -68,7 +68,7 @@ function trDal(D,P,g,q){const G=D.gG*g,Q=D.gQ*q,ls=Math.min(P.w,P.l),ll=Math.max
   let Ms,Ml;if(r>2){Ms=(un[cs?P.cw:P.cl]*(G+Q/2)+.125*Q/2)*l2;Ml=.2*Ms;}else{const c=coef2(key,r),c0=coef2('0-0',r),nu=D.nu==null?.2:D.nu;Ms=((c.mxmax+nu*c.mymax)*(G+Q/2)+(c0.mxmax+nu*c0.mymax)*Q/2)*l2;Ml=((c.mymax+nu*c.mxmax)*(G+Q/2)+(c0.mymax+nu*c0.mxmax)*Q/2)*l2;}
   return{Mw:cs?Ms:Ml,Mn:cs?Ml:Ms,r,cs};}
 /* Modèle 2, avant le calcul des poutres : les panneaux percés portent leurs charges réelles sur leurs quatre bords */
-function trPan2(D,S){const TR=trGeo(D,2);for(const o of TR){const p=S.P[o.j*D.nx+o.i];o.p=p;if(o.cl<2||o.err)continue;trCadre2(D,o,p.g,p.q);p.trE=o.E;}trNoms(TR,0);S.TR=TR;return TR;}
+function trPan2(D,S){const TR=trGeo(D,2);for(const o of TR){const p=S.at(o.i,o.j);o.p=p;if(o.cl<2||o.err)continue;trCadre2(D,o,p.g,p.q);p.trE=o.E;}trNoms(TR,0);S.TR=TR;return TR;}
 /* groupes de charge d'un bord de panneau percé, pour la poutre KL ; une charge concentrée est étalée sur un douzième de travée, sans changer ni sa valeur ni sa place */
 function trBord(E,L,c,D){const w=L/24,mk=(k)=>{const P=E.pts.map(p=>[Math.max(w,Math.min(L-w,p[0])),p[k-1]]),fn=x=>{let v=0;for(const u of E.uni)if(x>=u[0]&&x<=u[1])v+=u[k];for(const s of E.sh)if(s[1]>1e-6&&s[2]>1e-6){const y=x-s[0];if(y>0&&y<s[1])v+=s[k+1]*forme2(s[1],s[2],1).fn(y);}for(const[x0,f]of P)v+=f/w*Math.max(0,1-Math.abs(x-x0)/w);return v;};
     let ml=0,mr=0,mx=0;const n=240,dx=L/n;for(let i=0;i<n;i++){const x=(i+.5)*dx,v=fn(x);mx=Math.max(mx,v);ml+=v*dx*x*(L-x)**2/L/L;mr+=v*dx*x*x*(L-x)/L/L;}return{p:mx,a:0,tri:false,al:0,eq:6*(ml+mr)/L/L,fn,tr:1};};

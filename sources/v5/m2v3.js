@@ -1,7 +1,7 @@
 /* ================= Modèle 2 : vues 3D (béton, armatures, efforts, déformée) et seuils ================= */
 const M2V={mode:'beton',load:1,amp:60,part:'pp',eff:'M',grp:null,def:null,sel:null};
 /* --- poutres : moments et efforts le long d’une file, toutes travées chargées (charge réelle et moments d’appui) --- */
-function m2Ligne(p,lf){const n=p.n,w=p.gGt.map((g,t)=>g+p.qQt[t]),Ms=troisMomentsV(p.Ls,w),ni=48,out=[];
+function m2Ligne(p,lf){const n=p.n,Ms=m2TM(p,new Array(p.n).fill(1)),ni=48,out=[];
   const own=R2own(p),fn=(t,x)=>own+p.grp[t].reduce((a,o)=>a+o.F.fn(x)*(o.G+o.Q),0);
   for(let t=0;t<n;t++){const L=p.Ls[t];let RA=0;const xs=[...Array(ni+1)].map((_,q)=>L*q/ni),ws=xs.map(x=>fn(t,x));for(let q=0;q<ni;q++){const xm=(xs[q]+xs[q+1])/2;RA+=(ws[q]+ws[q+1])/2*(L-xm)/L*(L/ni);}
     let m0=0,v0=RA;const pts=[];for(let q=0;q<=ni;q++){if(q){const xm=(xs[q-1]+xs[q])/2,wm=(ws[q-1]+ws[q])/2;m0=RA*xs[q];let mm=0,vv=0;for(let u=0;u<q;u++){const xu=(xs[u]+xs[u+1])/2,wu=(ws[u]+ws[u+1])/2;mm+=wu*(L/ni)*(xs[q]-xu);vv+=wu*(L/ni);}m0-=mm;v0=RA-vv;}
@@ -13,14 +13,15 @@ const R2own=p=>M2.R.D.gG*(p.wc?p.own+p.wc:p.own);
 function m2Wfile(p){const D=M2.R.D,hd=D.h_dalle,bf=Math.min(Math.min(...p.Ls)*1000/3,p.b+12*hd*(p.cotes)),EI=D.Ec*1e3*inertieT(p.b,p.h,bf,hd)*1e-12;
   const r=femV(p.Ls,12,EI,null,p.gGt.map((g,t)=>g+p.qQt[t]));return{w:r.w,le:r.le,xn:r.xn,EI};}
 function m2W(){const R2=M2.R,D=R2.D,S=R2.S;if(M2V.wk===R2)return M2V.W;
-  const WX=R2.PX.map(m2Wfile),WY=R2.PY.map(m2Wfile),Dp=D.Ec*1e3*(D.h_dalle/1000)**3/12;
-  const lin=(o,v)=>{if(o.le){const i=Math.max(0,Math.min(o.w.length-2,Math.floor(v/o.le))),u=v/o.le-i;return o.w[i]*(1-u)+o.w[i+1]*u;}
+  const W0=new Map([...R2.PX,...R2.PY].map(p=>[p,Object.assign(m2Wfile(p),{x0:p.X0[0]})])),WX=R2.PX.map(p=>W0.get(p)),WY=R2.PY.map(p=>W0.get(p)),Dp=D.Ec*1e3*(D.h_dalle/1000)**3/12;
+  const lin=(o,v)=>{v-=o.x0;if(o.le){const i=Math.max(0,Math.min(o.w.length-2,Math.floor(v/o.le))),u=v/o.le-i;return o.w[i]*(1-u)+o.w[i+1]*u;}
     const xn=o.xn;let i=0;while(i<xn.length-2&&xn[i+1]<v)i++;const u=Math.max(0,Math.min(1,(v-xn[i])/(xn[i+1]-xn[i])));return o.w[i]*(1-u)+o.w[i+1]*u;};
   const XX=D.X.map(v=>v/1000),YY=D.Y.map(v=>v/1000),idx=(A,v)=>{let i=0;while(i<A.length-2&&A[i+1]<=v)i++;return i;};
   const wPan=p=>p.c.f*(p.G+p.Q)*(p.ls/1000)**4/Dp;
-  const field=(x,y)=>{const i=idx(XX,x),j=idx(YY,y),u=Math.max(0,Math.min(1,(x-XX[i])/(XX[i+1]-XX[i]))),v=Math.max(0,Math.min(1,(y-YY[j])/(YY[j+1]-YY[j]))),p=S.P[j*D.nx+i];
-    return(1-v)*lin(WX[j],x)+v*lin(WX[j+1],x)+(1-u)*lin(WY[i],y)+u*lin(WY[i+1],y)+wPan(p)*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);};
-  M2V.wk=R2;M2V.W={WX,WY,field,lin,wPan,Dp,XX,YY};return M2V.W;}
+  const lg=(d,i,j)=>{const z=R2.lig(d,i,j);return z?W0.get(z.p):null;},bord=D.vd?(x,y)=>{/* bord d'une case enlevée : la case voisine */const e=1e-6;for(const[a,b]of[[0,0],[-e,0],[0,-e],[-e,-e]]){const i=idx(XX,x+a),j=idx(YY,y+b);if(S.at(i,j)&&(a||b||true))return[i,j];}return null;}:null;
+  const field=(x,y)=>{let i=idx(XX,x),j=idx(YY,y);if(bord){const z=bord(x,y);if(!z)return 0;[i,j]=z;}const u=Math.max(0,Math.min(1,(x-XX[i])/(XX[i+1]-XX[i]))),v=Math.max(0,Math.min(1,(y-YY[j])/(YY[j+1]-YY[j]))),p=S.at(i,j);
+    return(1-v)*lin(lg('x',i,j),x)+v*lin(lg('x',i,j+1),x)+(1-u)*lin(lg('y',i,j),y)+u*lin(lg('y',i+1,j),y)+wPan(p)*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);};
+  M2V.wk=R2;M2V.W={of:p=>W0.get(p),WX,WY,field,lin,wPan,Dp,XX,YY};return M2V.W;}
 /* --- seuils (mêmes règles que le Modèle 1 : GB 50010 §7.2 et tableau 3.4.3) --- */
 function m2SgCore(o,D0){const D=D0||M2.R.D,ftk=FTK[D.beton]||1.4*D.ft,Es=D.Es,Ec=D.Ec,aE=Es/Ec,th=2,G=sgGross(o.b,o.h,o.bf,o.hf),EcI=Ec*G.I;
   const Mcr=(o.hf?1.50:1.55)*ftk*G.I/(o.h-G.yc)/1e6,rho=o.As/(o.b*o.h0),gf=o.hf?(o.bf-o.b)*Math.min(o.hf,0.2*o.h0)/(o.b*o.h0):0,rte=Math.max(0.01,o.As/(0.5*o.b*o.h)),Bun=0.85*EcI;
@@ -70,9 +71,9 @@ function m2Build(mode){const R2=M2.R,D=R2.D,S=R2.S,XX=D.X.map(v=>v/1000),YY=D.Y.
     for(const[x0,x1,y0,y1]of trRects(XX[p.i],XX[p.i+1],YY[p.j],YY[p.j+1],HT)){const m=m2Box(x0,x1,y0,y1,-hd,0,mat,[vc?16:1,vc?16:1,1],{k:'lb',p,el:`p:${p.i}_${p.j}`});G.add(m);mem.push(m);}}
   if(!vc)for(const o of R2.TR||[])if(!o.err)for(const B of o.B){const r=trRect(o,B),m=m2Box(r.x0/1000,r.x1/1000,r.y0/1000,r.y1/1000,-B.h/1000,-hd+.001,mat0,[1,1,1],{k:'tr',o,B,el:'t:'+o.n});G.add(m);mem.push(m);}
   for(const[L,dir]of[[R2.PX,'x'],[R2.PY,'y']])for(const p of L){const b=(dir==='x'?D.b_x:D.b_y)/1000,h=(dir==='x'?D.h_x:D.h_y)/1000,B=R2.B.find(q=>q.list.includes(p));
-    const mat=vc?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}):mat0,info={k:'kl',p,B,el:`f:${dir}${p.k}`};
-    const m=dir==='x'?m2Box(0,X,YY[p.k]-b/2,YY[p.k]+b/2,-h,-hd+0.001,mat,[vc?p.n*12:1,1,vc?4:1],info):m2Box(XX[p.k]-b/2,XX[p.k]+b/2,0,Y,-h,-hd+0.001,mat,[1,vc?p.n*12:1,vc?4:1],info);G.add(m);mem.push(m);}
-  const c=D.poteau/1000;for(const q of R2.pot.cols){const m=m2Box(XX[q.i]-c/2,XX[q.i]+c/2,YY[q.j]-c/2,YY[q.j]+c/2,-H,-Math.max(D.h_x,D.h_y)/1000,vc?m2Mat('#6d7882',1):mat0,[1,1,1],{k:'kz',q,el:`c:${q.i}_${q.j}`});G.add(m);mem.push(m);}
+    const mat=vc?new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7}):mat0,info={k:'kl',p,B,el:`f:${p.id}`};
+    const m=dir==='x'?m2Box(p.X0[0],p.X0[p.n],YY[p.k]-b/2,YY[p.k]+b/2,-h,-hd+0.001,mat,[vc?p.n*12:1,1,vc?4:1],info):m2Box(XX[p.k]-b/2,XX[p.k]+b/2,p.X0[0],p.X0[p.n],-h,-hd+0.001,mat,[1,vc?p.n*12:1,vc?4:1],info);G.add(m);mem.push(m);}
+  const c=D.poteau/1000;for(const q of R2.pot.cols){const m=m2Box(q.x/1000-c/2,q.x/1000+c/2,q.y/1000-c/2,q.y/1000+c/2,-H,-Math.max(D.h_x,D.h_y)/1000,vc?m2Mat('#6d7882',1):mat0,[1,1,1],{k:'kz',q,el:`c:${q.i}_${q.j}`});G.add(m);mem.push(m);}
   V3.mem=mem;sol10(XX.map((x,i)=>[String(i+1),x]),YY.map((y,j)=>[m2Lt(j),y]),-H);
   if(mode==='eff')m2EffBuild(G);
   if(mode==='def'){M2V.def=mem;m2Deform(M2V.load);}
@@ -94,18 +95,18 @@ function m2FerSegs(){const R2=M2.R;if(M2V.fsk===R2)return M2V.fsegs;const D=R2.D
     if(r.dir==='x'){const x=XX[r.i];for(let y=YY[r.j]+.1;y<YY[r.j+1]-.05;y+=ps.s/1000){add([x-r.sg*b,y,-cov],[x+r.sg*e,y,-cov],ps.d,COUL.dsup);add([x-r.sg*b,y,z1],[x-r.sg*b,y,-cov],ps.d,COUL.dsup);}}
     else{const y=YY[r.j];for(let x=XX[r.i]+.1;x<XX[r.i+1]-.05;x+=ps.s/1000){add([x,y-r.sg*b,-cov],[x,y+r.sg*e,-cov],ps.d,COUL.dsup);add([x,y-r.sg*b,z1],[x,y-r.sg*b,-cov],ps.d,COUL.dsup);}}}
   /* poutres : chaque file avec ses propres barres, travée par travée et appui par appui */
-  for(const fl of R2.det.files){EL=`f:${fl.dir}${fl.k}`;LY='long';const p=fl.p,b=fl.b/1000,h=fl.h/1000,X0=p.X0,Ls=p.Ls,n=p.n,dir=p.dir,P=(u,v,z)=>dir==='x'?[u,YY[p.k]+v,z]:[XX[p.k]+v,u,z],zs=-0.035-(dir==='x'?0.025:0);
+  for(const fl of R2.det.files){EL=`f:${fl.id}`;LY='long';const p=fl.p,b=fl.b/1000,h=fl.h/1000,X0=p.X0,Ls=p.Ls,n=p.n,dir=p.dir,P=(u,v,z)=>dir==='x'?[u,YY[p.k]+v,z]:[XX[p.k]+v,u,z],zs=-0.035-(dir==='x'?0.025:0);
     const lay=(k,N)=>-b/2+0.035+(b-0.07)*(N>1?k/(N-1):0.5);
     for(const tr of fl.tr){const bi=bars(tr.prop),nb=bi.reduce((s,x)=>s+x[0],0);let k=0;for(const[cnt,d]of bi)for(let q=0;q<cnt;q++,k++)add(P(X0[tr.t]+0.05,lay(k,nb),-h+0.035),P(X0[tr.t+1]-0.05,lay(k,nb),-h+0.035),d,COUL.inf);
       LY='etr';const st=lireZ(tr.sh.txt),zz=tr.sh.z;if(st){const z0=-h+0.025,z1=-0.025,y0=-b/2+0.025,y1=b/2-0.025,cc=R2.D.poteau/2000,ua=X0[tr.t]+cc+0.05,ub=X0[tr.t+1]-cc-0.05,hl=(ub-ua)/2*1000;
         const cad=u=>{add(P(u,y0,z0),P(u,y1,z0),st.d,COUL.etr);add(P(u,y0,z1),P(u,y1,z1),st.d,COUL.etr);add(P(u,y0,z0),P(u,y0,z1),st.d,COUL.etr);add(P(u,y1,z0),P(u,y1,z1),st.d,COUL.etr);};
         for(const[sg,u0]of[[1,ua],[-1,ub]])etrOffs(hl,st.s1,zz?st.s2:null,zz?zz.n1:0,sg<0).forEach(([o])=>cad(u0+sg*o/1000));}LY='long';}
     for(const a of fl.ap){const bs=bars(a.prop),ns=bs.reduce((s,x)=>s+x[0],0);let k2=0;for(const[cnt,d]of bs)for(let q=0;q<cnt;q++,k2++)add(P(X0[a.s]-Ls[a.s-1]/3,lay(k2,ns),zs),P(X0[a.s]+Ls[a.s]/3,lay(k2,ns),zs),d,COUL.sup);}
-    for(const e of[0,1])add(P(0.05,lay(e,2),-0.035),P(X0[n]-0.05,lay(e,2),-0.035),12,COUL.mont);
+    for(const e of[0,1])add(P(X0[0]+0.05,lay(e,2),-0.035),P(X0[n]-0.05,lay(e,2),-0.035),12,COUL.mont);
     s316(R2.D,fl,X0,P,add,g=>{LY='etr';g();LY='long';});}
   /* poteaux */
   const P0=R2.pot,c=D.poteau/1000,pb=/(\d+)Φ(\d+)/.exec(P0.prop)||[0,8,16],nbar=+pb[1],dd=+pb[2],kk=nbar/4+1,e=c/2-0.04;
-  LY='pot';for(const q of P0.cols){EL=`c:${q.i}_${q.j}`;const x=XX[q.i],y=YY[q.j],pts=[];for(let i=0;i<kk;i++){const u=-e+2*e*i/(kk-1);pts.push([u,-e],[u,e]);if(i>0&&i<kk-1)pts.push([-e,u],[e,u]);}
+  LY='pot';for(const q of P0.cols){EL=`c:${q.i}_${q.j}`;const x=q.x/1000,y=q.y/1000,pts=[];for(let i=0;i<kk;i++){const u=-e+2*e*i/(kk-1);pts.push([u,-e],[u,e]);if(i>0&&i<kk-1)pts.push([-e,u],[e,u]);}
     for(const[u,v]of pts)add([x+u,y+v,-D.H],[x+u,y+v,-0.03],dd,COUL.pot);}
   M2V.fsk=R2;return M2V.fsegs=TRH.seg2&&R2.TR&&R2.TR.length?TRH.seg2(R2,segs):segs;}
 /* barres affichées : élément choisi et calques cochés */
@@ -122,7 +123,7 @@ function m2Deform(lf){const W=m2W(),R2=M2.R,D=R2.D,Lx=D.Lx/1000,Ly=D.Ly/1000;let
   const amp=(M2V.amp/100)*0.12*Math.max(V3.X,V3.Y)/wm;M2V.ampK=amp;
   for(const m of M2V.def||[]){const u=m.userData;if(u.k==='kz'){continue;}const g=m.geometry,pos=g.attributes.position,b=u.base,n=pos.count;let col=g.attributes.color;if(!col){col=new THREE.BufferAttribute(new Float32Array(n*3),3);g.setAttribute('color',col);}
     const c3=T3(0,0,0);for(let i=0;i<n;i++){const lx=b[3*i]+m.position.x,lz=b[3*i+2]+m.position.z,x=lx+V3.X/2,y=-lz+V3.Y/2;let w=0;
-      if(u.k==='lb')w=W.field(Math.max(0,Math.min(V3.X,x)),Math.max(0,Math.min(V3.Y,y)));else{const p=u.p;w=W.lin(p.dir==='x'?W.WX[p.k]:W.WY[p.k],p.dir==='x'?Math.max(0,Math.min(V3.X,x)):Math.max(0,Math.min(V3.Y,y)));}
+      if(u.k==='lb')w=W.field(Math.max(0,Math.min(V3.X,x)),Math.max(0,Math.min(V3.Y,y)));else{const p=u.p;w=W.lin(W.of(p),p.dir==='x'?Math.max(0,Math.min(V3.X,x)):Math.max(0,Math.min(V3.Y,y)));}
       pos.array[3*i]=b[3*i];pos.array[3*i+2]=b[3*i+2];pos.array[3*i+1]=b[3*i+1]-w*lf*amp;const k=cmap(w*lf/wm);col.array[3*i]=k[0];col.array[3*i+1]=k[1];col.array[3*i+2]=k[2];}
     pos.needsUpdate=true;col.needsUpdate=true;g.computeVertexNormals();}}
 /* efforts : diagrammes des moments (ou tranchants) sur les poutres, dalles colorées selon Ms */

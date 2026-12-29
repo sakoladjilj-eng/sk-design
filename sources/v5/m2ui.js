@@ -32,11 +32,12 @@ function m2Plan(W,H,mode){if(mode==='pf')return m2Pf(W,H,'kl');if(mode==='pflb')
       if(r.dir==='x'){const x=X(D.X[r.i]),y=Y(D.Y[r.j])-D.ly[r.j]*s*.3;o+=`<path d="M${x},${y+4}v-4H${x+e}v4" fill="none" stroke="${R0}" stroke-width="1.4"/><text x="${x+r.sg*(r.b/2*s+3)}" y="${y-3}" ${h0.replace('middle',r.sg>0?'start':'end')}>${r.prop}</text>`;}
       else{const y=Y(D.Y[r.j]),x=X(D.X[r.i])+D.lx[r.i]*s*.28;o+=`<path d="M${x+4},${y}h-4V${y-e}h4" fill="none" stroke="${R0}" stroke-width="1.4"/><text x="${x-3}" y="${y-r.sg*(r.b/2*s+3)}" ${h0.replace('middle',r.sg>0?'start':'end')} transform="rotate(-90 ${x-3} ${y-r.sg*(r.b/2*s+3)})">${r.prop}</text>`;}}}
   /* poutres et poteaux */
-  const bt=(dir,k)=>{const n=R2.B.find(b=>b.dir===dir&&b.list.some(l=>l.k===k));return n;};
-  for(let j=0;j<=D.ny;j++){const b=bt('x',j),sel=M2.pick&&M2.pick.t==='kl'&&b&&M2.pick.k===b.nom;o+=`<path d="M${X(0)},${Y(D.Y[j])}H${X(X0)}" stroke="${sel?'#ef9f1f':'#5f7f8c'}" stroke-width="${Math.max(3,D.b_x*s)}" data-m2pk="kl:${b?b.nom:''}" style="cursor:pointer"/>`;}
-  for(let i=0;i<=D.nx;i++){const b=bt('y',i),sel=M2.pick&&M2.pick.t==='kl'&&b&&M2.pick.k===b.nom;o+=`<path d="M${X(D.X[i])},${Y(0)}V${Y(Y0)}" stroke="${sel?'#ef9f1f':'#5f7f8c'}" stroke-width="${Math.max(3,D.b_y*s)}" data-m2pk="kl:${b?b.nom:''}" style="cursor:pointer"/>`;}
-  const cs=Math.max(7,D.poteau*s);for(const c of R2.pot.cols){o+=`<rect x="${X(D.X[c.i])-cs/2}" y="${Y(D.Y[c.j])-cs/2}" width="${cs}" height="${cs}" fill="#15323e"/>`;if(mode==='pot'&&!m2Cache())o+=`<text x="${X(D.X[c.i])+cs/2+3}" y="${Y(D.Y[c.j])-cs/2-2}" font-size="9.5" fill="#15323e">${f(c.N,0)}</text>`;}
-  if(mode!=='fer')for(const c of(S.CP?S.CP.C:[])){if(c.d==='x'){const yy=Y(D.Y[c.k]);o+=`<line x1="${X(0)}" x2="${X(X0)}" y1="${yy}" y2="${yy}" class="clo" style="stroke:#d35400;stroke-width:5;stroke-dasharray:10 6;opacity:1" pointer-events="none"/>`;}else{const xx=X(D.X[c.k]);o+=`<line x1="${xx}" x2="${xx}" y1="${Y(0)}" y2="${Y(Y0)}" class="clo" style="stroke:#d35400;stroke-width:5;stroke-dasharray:10 6;opacity:1" pointer-events="none"/>`;}}
+  const bt=p=>R2.B.find(b=>b.list.includes(p));if(D.vd){for(let i=0;i<=D.nx;i++)o+=`<path d="M${X(D.X[i])},${Y(0)}V${Y(Y0)}" class="axv"/>`;for(let j=0;j<=D.ny;j++)o+=`<path d="M${X(0)},${Y(D.Y[j])}H${X(X0)}" class="axv"/>`;}
+  for(const p of R2.PX){const b=bt(p),sel=M2.pick&&M2.pick.t==='kl'&&b&&M2.pick.k===b.nom;o+=`<path d="M${X(p.X0[0]*1000)},${Y(D.Y[p.k])}H${X(p.X0[p.n]*1000)}" stroke="${sel?'#ef9f1f':'#5f7f8c'}" stroke-width="${Math.max(3,D.b_x*s)}" data-m2pk="kl:${b?b.nom:''}" style="cursor:pointer"/>`;}
+  for(const p of R2.PY){const b=bt(p),sel=M2.pick&&M2.pick.t==='kl'&&b&&M2.pick.k===b.nom;o+=`<path d="M${X(D.X[p.k])},${Y(p.X0[0]*1000)}V${Y(p.X0[p.n]*1000)}" stroke="${sel?'#ef9f1f':'#5f7f8c'}" stroke-width="${Math.max(3,D.b_y*s)}" data-m2pk="kl:${b?b.nom:''}" style="cursor:pointer"/>`;}
+  const cs=Math.max(7,D.poteau*s);for(const c of R2.pot.cols){o+=`<rect x="${X(c.x)-cs/2}" y="${Y(c.y)-cs/2}" width="${cs}" height="${cs}" fill="#15323e"/>`;if(mode==='pot'&&!m2Cache())o+=`<text x="${X(c.x)+cs/2+3}" y="${Y(c.y)-cs/2-2}" font-size="9.5" fill="#15323e">${f(c.N,0)}</text>`;}
+  o+=m2DecSvg(D,R2.pot.cols,X,Y,cs);
+  if(mode!=='fer')for(const c of(S.CP?S.CP.C:[])){for(const p of c.d==='x'?R2.PX:R2.PY){if(p.k!==c.k)continue;const p0=p.X0[0]*1000,p1=p.X0[p.n]*1000;if(c.d==='x'){const yy=Y(D.Y[c.k]);o+=`<line x1="${X(p0)}" x2="${X(p1)}" y1="${yy}" y2="${yy}" class="clo" style="stroke:#d35400;stroke-width:5;stroke-dasharray:10 6;opacity:1" pointer-events="none"/>`;}else{const xx=X(D.X[c.k]);o+=`<line x1="${xx}" x2="${xx}" y1="${Y(p0)}" y2="${Y(p1)}" class="clo" style="stroke:#d35400;stroke-width:5;stroke-dasharray:10 6;opacity:1" pointer-events="none"/>`;}}}
   if(S.CP&&S.CP.actif)o=`<defs><pattern id="m2hchg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#0b4f66" stroke-width="1.2" opacity=".35"/></pattern></defs>`+o;
   o+=trSvg(R2.TR,X,Y,s,{fer:mode==='fer',nu:mode!=='fer',fs:11.5});
   /* axes et cotes */
@@ -190,7 +191,7 @@ function m2InspEff(){const R2=M2.R,lf=M2V.load,B=R2.B.find(b=>b.nom===M2V.sel)||
   <h3>${t('Paliers de chargement')}</h3><p class="mut stx">${t('Les valeurs de calcul de la poutre choisie à chaque palier de 10 %. Le palier en gras est celui affiché.')}</p>
   ${lignes([[t('Palier')],[t('Charge'),1],...B.rows.map((r,i)=>[(r.ap?'A':'T')+(B.rows.slice(0,i+1).filter(q=>!!q.ap===!!r.ap).length),1]),['|V|',1]],rows)}<p class="mut stx">${B.rows.map((r,i)=>`${(r.ap?'A':'T')+(B.rows.slice(0,i+1).filter(q=>!!q.ap===!!r.ap).length)} : ${esc(t(r.section))}`).join(' · ')} · ${t('kN·m et kN.')}</p>
   <h3>${t('Dalles')}</h3>${lignes([[t('Panneau')],['Ms',1],['Ml',1]],R2.S.T.map((x,i)=>[m2Nom(i),f(x.p.Ms*lf,2),f(x.p.Ml*lf,2)]))}`;}
-function m2EffSVG(B){const p=B.list[0],L=m2Ligne(p,M2V.load).flat(),W=400,m=24,sx=(W-2*m)/p.X0[p.n],X=x=>(m+x*sx).toFixed(1);
+function m2EffSVG(B){const p=B.list[0],L=m2Ligne(p,M2V.load).flat(),W=400,m=24,sx=(W-2*m)/(p.X0[p.n]-p.X0[0]),X=x=>(m+(x-p.X0[0])*sx).toFixed(1);
   const mk=(vi,H,y0,col1,col2,lab)=>{const mx=Math.max(1e-9,...L.map(q=>Math.abs(q[vi]))),a=(H/2-14)/mx,Y=v=>(y0+(vi===1?v:-v)*a).toFixed(1);
     let d=L.map((q,i)=>`${i?'L':'M'}${X(q[0])},${Y(q[vi])}`).join('');let tx='';const n=p.n;
     for(let s=0;s<=n;s++){const q=L.find(z=>Math.abs(z[0]-p.X0[s])<1e-6);if(q&&vi===1&&Math.abs(q[1])>mx*.05)tx+=`<text x="${X(q[0])}" y="${(+Y(q[1])-5)}" text-anchor="middle" font-size="10">${f(q[1],0)}</text>`;}
@@ -223,10 +224,12 @@ function m2Click(e){if(!M2.on)return;if(m2PoseClick(e))return;const g=(a)=>e.tar
   if((b=g('m2z'))){const z=+b.dataset.m2z;if(z===0){M2Z.s=1;M2Z.x=380;M2Z.y=280;m2Zoom(1);}else m2Zoom(z>0?1.4:1/1.4,M2Z.x,M2Z.y);return;}
   if(g('m2play')){m2Play();return;}
   
+  if((b=g('fo17'))){fo17Clic(b.dataset.fo17);return;}
   if((b=g('m2ch'))){m2ChAdd(b.dataset.m2ch);return;}
   if((b=g('m2chr'))){const[k,n]=b.dataset.m2chr.split('_'),fd={p:'chP',e:'equ',c:'cloi'}[k];m2Push();M2.I[fd]=(M2.I[fd]||[]).filter((_,q)=>q!==+n);M2.pick=null;m2Calc();m2Render();m2Save();return;}
   if((b=g('m2pfm'))){M2PFM=+b.dataset.m2pfm;m2Render();return;}if((b=g('m2nf'))){M2NF=b.dataset.m2nf;m2Render();return;}if(g('m2csv')){dl9('m2fer','csv');return;}}
 function m2Change(e){if(!M2.on)return;{const c=e.target.closest('[data-m2chs]');if(c){m2Voir(c.value);return;}}if(m2PoseChange(e))return;if(m2ToolChange(e))return;const q=e.target.closest('[data-sel="psiq"]');if(q){m2Push();M2.I.psiq=+q.value;m2Calc();M2V.sc=null;m2Render();m2Save();return;}const i=e.target.closest('[data-m2i]');if(!i)return;const k=i.dataset.m2i;let v=i.type==='number'?+uIn(i):i.value;
+  if(k==='fo17L'){fo17Port(uIn(i));return;}
   if(k==='Lxs'||k==='Lys'){m2LstIn(k,i.value);return;}
   if(i.type==='number'){if(!Number.isFinite(v))return;const[a,b]=M2LIM[k]||[-1e9,1e9];v=Math.max(a,Math.min(b,v));if(['nx','ny','n_niv'].includes(k))v=Math.round(v);}
   if(M2.I[k]!==v)m2Push();M2.I[k]=v;

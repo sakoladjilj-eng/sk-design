@@ -5,7 +5,7 @@ const M2LAY=[['long','Barres des poutres'],['etr','Étriers et cadres'],['pot','
 /* l’élément ou le groupe montré : tout, g:KLn, kz, lb, e:<élément> */
 function m2Zcur(){return M2.tab==='iso'?'e:'+M2I.n:M2T.z;}
 function m2InZ(el){const z=m2Zcur();if(z==='tout')return true;const d=M2.R.det;
-  if(z.startsWith('g:')){if(!el.startsWith('f:'))return false;const f=d.files.find(x=>`f:${x.dir}${x.k}`===el);return!!f&&f.nom===z.slice(2);}
+  if(z.startsWith('g:')){if(!el.startsWith('f:'))return false;const f=d.files.find(x=>`f:${x.id}`===el);return!!f&&f.nom===z.slice(2);}
   if(z==='tr')return el.startsWith('t:');if(z==='kz')return el.startsWith('c:');if(z==='lb')return el.startsWith('p:')||el.startsWith('s:');
   const e=z.slice(2);if(el===e)return true;
   if(e.startsWith('p:')&&el.startsWith('s:')){const[i,j]=e.slice(2).split('_').map(Number),[,dir,a,b]=el.split(':'),ai=+a,aj=+b;return dir==='x'?aj===j&&(ai===i||ai===i+1):ai===i&&(aj===j||aj===j+1);}
@@ -25,7 +25,7 @@ function m2Fit(bx){if(!V3.c||bx.isEmpty())return;const c=bx.getCenter(new THREE.
   const d=r/(Math.tan(V3.c.fov*Math.PI/360)*Math.min(1,V3.c.aspect||1))*1.35;V3.ctl.target.copy(c);V3.c.position.copy(c.clone().addScaledVector(dir,d));V3.ctl.update();}
 /* ---------- panneau d’outils, comme au Modèle 1 ---------- */
 function m2ZList(){const d=M2.R.det,L=[['tout',t('Plancher entier')]];for(const g of d.KL)L.push(['g:'+g.nom,t('Toutes les poutres {0}',g.nom)]);L.push(['kz',t('Tous les poteaux')],['lb',t('Toutes les dalles')]);if((M2.R.TR||[]).length)L.push(['tr',t('Trémies')]);return L;}
-function m2OneList(){const d=M2.R.det,L=[];for(const f of d.files)L.push([`e:f:${f.dir}${f.k}`,t('{0} · file {1}',f.nom,f.axe)]);for(const q of d.P)L.push([`e:c:${q.i}_${q.j}`,`${q.nom} · ${q.pos}`]);for(const l of d.LB)L.push([`e:p:${l.p.i}_${l.p.j}`,`${l.nom} · ${l.pos}`]);return L;}
+function m2OneList(){const d=M2.R.det,L=[];for(const f of d.files)L.push([`e:f:${f.id}`,t('{0} · file {1}',f.nom,f.axe)]);for(const q of d.P)L.push([`e:c:${q.i}_${q.j}`,`${q.nom} · ${q.pos}`]);for(const l of d.LB)L.push([`e:p:${l.p.i}_${l.p.j}`,`${l.nom} · ${l.pos}`]);return L;}
 const segM2c=(a,cur,L,raw)=>`<div class="seg col">${L.map(([k,l])=>`<button data-${a}="${esc(k)}" aria-pressed="${String(cur)===String(k)}">${esc(raw?l:t(l))}</button>`).join('')}</div>`;
 function m2ToolsHTML(){const one=m2OneList(),z=M2T.z;
   return`<h4>${t('Affichage')}</h4>${segM2c('m2aff',M2T.aff,[['fer','Cages d’armatures'],['beton','Bâti en béton']])}
@@ -62,12 +62,12 @@ function m2Pick(e,click){const o=document.getElementById('hov');if(!V3.mem)retur
   if(click&&h&&M2.tab==='3d'){M2T.z='e:'+h.object.userData.el;m2Apply3D(true);m2ToolsRefresh();}}
 /* ---------- élément isolé : 3D en haut, 2D en bas ---------- */
 const M2ISG=[['kl','Poutre KL'],['kz','Poteau KZ'],['lb','Panneau LB']];
-function m2IsoListe(g){const d=M2.R.det;if(g==='kl')return d.files.map(f=>[`f:${f.dir}${f.k}`,t('{0} · file {1}',f.nom,f.axe)]);if(g==='kz')return d.P.map(q=>[`c:${q.i}_${q.j}`,`${q.nom} · ${q.pos} · ${t({coin:'angle',rive:'rive','intérieur':'intérieur'}[q.t])}`]);return d.LB.map(l=>[`p:${l.p.i}_${l.p.j}`,`${l.nom} · ${l.pos}`]);}
+function m2IsoListe(g){const d=M2.R.det;if(g==='kl')return d.files.map(f=>[`f:${f.id}`,t('{0} · file {1}',f.nom,f.axe)]);if(g==='kz')return d.P.map(q=>[`c:${q.i}_${q.j}`,`${q.nom} · ${q.pos} · ${t({coin:'angle',rive:'rive','intérieur':'intérieur'}[q.t])}`]);return d.LB.map(l=>[`p:${l.p.i}_${l.p.j}`,`${l.nom} · ${l.pos}`]);}
 function m2IsoNorm(){const L=m2IsoListe(M2I.g);if(!L.some(x=>x[0]===M2I.n))M2I.n=(L[Math.min(1,L.length-1)]||L[0])[0];}
-function m2IsoObj(){const d=M2.R.det,n=M2I.n;if(n.startsWith('f:'))return{g:'kl',f:d.files.find(x=>`f:${x.dir}${x.k}`===n)};if(n.startsWith('c:'))return{g:'kz',q:d.P.find(x=>`c:${x.i}_${x.j}`===n)};return{g:'lb',l:d.LB.find(x=>`p:${x.p.i}_${x.p.j}`===n)};}
+function m2IsoObj(){const d=M2.R.det,n=M2I.n;if(n.startsWith('f:'))return{g:'kl',f:d.files.find(x=>`f:${x.id}`===n)};if(n.startsWith('c:'))return{g:'kz',q:d.P.find(x=>`c:${x.i}_${x.j}`===n)};return{g:'lb',l:d.LB.find(x=>`p:${x.p.i}_${x.p.j}`===n)};}
 function m2IsoRg(){const D=M2.R.D,XX=D.X.map(v=>v/1000),YY=D.Y.map(v=>v/1000),X=XX[D.nx],Y=YY[D.ny],c=D.poteau/1000,o=m2IsoObj(),a=M2I.sp==='all'?null:+M2I.sp;
-  if(o.g==='kl'){const f=o.f,X0=f.p.X0;if(f.dir==='x'){const y=YY[f.k];return a==null?[-c/2-.1,X+c/2+.1,y-.5,y+.5]:[X0[a]-.7,X0[a+1]+.7,y-.5,y+.5];}const x=XX[f.k];return a==null?[x-.5,x+.5,-c/2-.1,Y+c/2+.1]:[x-.5,x+.5,X0[a]-.7,X0[a+1]+.7];}
-  if(o.g==='kz'){const x=XX[o.q.i],y=YY[o.q.j];return[x-.75,x+.75,y-.75,y+.75];}const p=o.l.p;return[XX[p.i]-.35,XX[p.i+1]+.35,YY[p.j]-.35,YY[p.j+1]+.35];}
+  if(o.g==='kl'){const f=o.f,X0=f.p.X0;if(f.dir==='x'){const y=YY[f.k];return a==null?[X0[0]-c/2-.1,X0[f.n]+c/2+.1,y-.5,y+.5]:[X0[a]-.7,X0[a+1]+.7,y-.5,y+.5];}const x=XX[f.k];return a==null?[x-.5,x+.5,X0[0]-c/2-.1,X0[f.n]+c/2+.1]:[x-.5,x+.5,X0[a]-.7,X0[a+1]+.7];}
+  if(o.g==='kz'){const x=o.q.x/1000,y=o.q.y/1000;return[x-.75,x+.75,y-.75,y+.75];}const p=o.l.p;return[XX[p.i]-.35,XX[p.i+1]+.35,YY[p.j]-.35,YY[p.j+1]+.35];}
 function m2IsoClip(){if(!V3.r)return;const rg=m2IsoRg(),X=V3.X,Y=V3.Y,P=THREE.Plane,V=THREE.Vector3;V3.r.clippingPlanes=[new P(new V(1,0,0),X/2-rg[0]),new P(new V(-1,0,0),rg[1]-X/2),new P(new V(0,0,-1),Y/2-rg[2]),new P(new V(0,0,1),rg[3]-Y/2)];}
 function m2IsoVue(k){if(!V3.c||!V3.ctl)return;M2I.vw=k;VW=k;const D=M2.R.D,rg=m2IsoRg(),o=m2IsoObj(),hd=D.h_dalle/1000,z0=o.g==='kz'?-D.H:o.g==='kl'?-o.f.h/1000:-Math.max(D.h_x,D.h_y)/1000,Vv=THREE.Vector3;
   const bx=new THREE.Box3();bx.expandByPoint(T3(rg[0],rg[2],z0));bx.expandByPoint(T3(rg[1],rg[3],.02));const c=bx.getCenter(new Vv()),sz=bx.getSize(new Vv()),lx=o.g==='kz'?true:sz.x>=sz.z;
@@ -95,7 +95,7 @@ function m2Iso2D(){const o=m2IsoObj();if(o.g==='kl')return`<p class="icap"><b>${
   if(o.g==='kz'){const g=M2.R.det.KZ.find(x=>x.nom===o.q.nom);return`<p class="icap"><b>${t('Coupe 2D')}</b> · ${esc(o.q.nom)} · ${esc(o.q.pos)}</p><div class="m2kzw">${m2KZsvg(g)}<p class="mut stx">${esc(t('{0} × {0} mm · {1} · N = {2} kN · Nu = {3} kN',M2.R.D.poteau,o.q.prop,f(o.q.N,0),f(o.q.Nu,0)))}</p></div>`;}
   return`<p class="icap"><b>${t('Plan 2D')}</b> · ${esc(o.l.nom)} · ${esc(o.l.pos)}</p>`+m2LBsvg(o.l);}
 function m2ArmHTML(o){let arm='';
-  if(o.g==='kl'){const fl=o.f,ax=i=>fl.dir==='x'?String(i+1):m2Lt(i);arm=`<ul class="isleg">${fl.tr.map(tr=>`<li><i style="background:${COUL.inf}"></i><span><b>${tx(tr.prop)}</b> ${esc(t('barres inférieures, travée {0}',`${ax(tr.t)}–${ax(tr.t+1)}`))}</span></li><li><i style="background:${COUL.etr}"></i><span><b>${m2EtrLab(tr.sh)}</b> ${esc(t('étriers, travée {0}',`${ax(tr.t)}–${ax(tr.t+1)}`))}${tr.sh.z?' · '+esc(t('serrés sur {0} mm depuis chaque appui',f(tr.sh.z.xc,0))):''}</span></li>`).join('')}${fl.ap.map(a=>`<li><i style="background:${COUL.sup}"></i><span><b>${tx(a.prop)}</b> ${esc(t('chapeaux, appui {0}',ax(a.s)))}</span></li>`).join('')}<li><i style="background:${COUL.mont}"></i><span><b>2Φ12</b> ${esc(t('de montage, filantes'))}</span></li>${lp16(fl)}</ul>`;}
+  if(o.g==='kl'){const fl=o.f,ax=i=>fl.dir==='x'?String(i+fl.t0+1):m2Lt(i+fl.t0);arm=`<ul class="isleg">${fl.tr.map(tr=>`<li><i style="background:${COUL.inf}"></i><span><b>${tx(tr.prop)}</b> ${esc(t('barres inférieures, travée {0}',`${ax(tr.t)}–${ax(tr.t+1)}`))}</span></li><li><i style="background:${COUL.etr}"></i><span><b>${m2EtrLab(tr.sh)}</b> ${esc(t('étriers, travée {0}',`${ax(tr.t)}–${ax(tr.t+1)}`))}${tr.sh.z?' · '+esc(t('serrés sur {0} mm depuis chaque appui',f(tr.sh.z.xc,0))):''}</span></li>`).join('')}${fl.ap.map(a=>`<li><i style="background:${COUL.sup}"></i><span><b>${tx(a.prop)}</b> ${esc(t('chapeaux, appui {0}',ax(a.s)))}</span></li>`).join('')}<li><i style="background:${COUL.mont}"></i><span><b>2Φ12</b> ${esc(t('de montage, filantes'))}</span></li>${lp16(fl)}</ul>`;}
   else if(o.g==='kz')arm=`<ul class="isleg"><li><i style="background:${COUL.pot}"></i><span><b>${o.q.prop}</b> ${esc(t('barres longitudinales'))} · N = ${f(o.q.N,0)} kN</span></li></ul>`;
   else{const l=o.l,bd=l.bords,E=[['g','bord gauche'],['d','bord droit'],['b','bord bas'],['h','bord haut']];arm=`<ul class="isleg"><li><i style="background:${COUL.dinf}"></i><span><b>${l.bx.prop}</b> ${esc(t('barres inférieures en x'))}</span></li><li><i style="background:${COUL.drep}"></i><span><b>${l.by.prop}</b> ${esc(t('barres inférieures en y'))}</span></li>${E.filter(([k])=>bd[k]).map(([k,n])=>`<li><i style="background:${COUL.dsup}"></i><span><b>${bd[k].fe.prop}</b> ${esc(t('chapeaux, {0}',t(n)))}</span></li>`).join('')}</ul>`;}
   return arm;}

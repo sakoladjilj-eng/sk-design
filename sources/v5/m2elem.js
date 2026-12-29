@@ -14,12 +14,12 @@ function m2PlanElem(W,H){const R2=M2.R,D=R2.D,S=R2.S,d=R2.det,m=46,X0=D.X[D.nx],
     o+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${on?'#d9ecf2':M2COL[p.typ]}" opacity="${on?1:0.55}" data-m2el="lb:${l.nom}" style="cursor:pointer"/>`;
     const[xq,yq,wq,hq]=trBoite(R2.TR,p,D,X,Y,s);o+=`<text x="${xq+wq/2}" y="${yq+hq/2+4}" font-size="12.5" font-weight="700" text-anchor="middle" fill="${on?'#0b4f66':'#555'}" data-m2el="lb:${l.nom}" style="cursor:pointer">${l.nom}</text>`;}
   d.KL.forEach((g,gi)=>{const col=M2KLC[gi%M2KLC.length],on=sel('kl',g.nom);for(const fl of g.files){const p=fl.p,wd=Math.max(4,(p.dir==='x'?D.b_x:D.b_y)*s)+(on?3:0);
-    if(p.dir==='x'){const y=Y(D.Y[p.k]);o+=`<path d="M${X(0)},${y}H${X(X0)}" stroke="${col}" stroke-width="${wd}" opacity="${on||M2E.cat!=='kl'?1:0.45}" data-m2el="kl:${g.nom}" style="cursor:pointer"/>`;
-      o+=`<text x="${X((D.X[0]+D.X[1])/2)}" y="${y-wd/2-4}" font-size="${on?13:11.5}" font-weight="700" text-anchor="middle" fill="${col}" ${hl} data-m2el="kl:${g.nom}" style="cursor:pointer">${g.nom}</text>`;}
-    else{const x=X(D.X[p.k]),yc=Y((D.Y[0]+D.Y[1])/2);o+=`<path d="M${x},${Y(0)}V${Y(Y0)}" stroke="${col}" stroke-width="${wd}" opacity="${on||M2E.cat!=='kl'?1:0.45}" data-m2el="kl:${g.nom}" style="cursor:pointer"/>`;
+    if(p.dir==='x'){const y=Y(D.Y[p.k]);o+=`<path d="M${X(p.X0[0]*1000)},${y}H${X(p.X0[p.n]*1000)}" stroke="${col}" stroke-width="${wd}" opacity="${on||M2E.cat!=='kl'?1:0.45}" data-m2el="kl:${g.nom}" style="cursor:pointer"/>`;
+      o+=`<text x="${X((p.X0[0]+p.X0[1])*500)}" y="${y-wd/2-4}" font-size="${on?13:11.5}" font-weight="700" text-anchor="middle" fill="${col}" ${hl} data-m2el="kl:${g.nom}" style="cursor:pointer">${g.nom}</text>`;}
+    else{const x=X(D.X[p.k]),yc=Y((p.X0[0]+p.X0[1])*500);o+=`<path d="M${x},${Y(p.X0[0]*1000)}V${Y(p.X0[p.n]*1000)}" stroke="${col}" stroke-width="${wd}" opacity="${on||M2E.cat!=='kl'?1:0.45}" data-m2el="kl:${g.nom}" style="cursor:pointer"/>`;
       o+=`<text x="${x+wd/2+4}" y="${yc}" font-size="${on?13:11.5}" font-weight="700" text-anchor="middle" fill="${col}" ${hl} transform="rotate(-90 ${x+wd/2+4} ${yc})" dy="0.8em" data-m2el="kl:${g.nom}" style="cursor:pointer">${g.nom}</text>`;}}});
   o+=trSvg(R2.TR,X,Y,s,{nu:1});
-  const cs=Math.max(8,D.poteau*s);for(const g of d.KZ){const on=sel('kz',g.nom);for(const q of g.cols){const x=X(D.X[q.i]),y=Y(D.Y[q.j]);
+  const cs=Math.max(8,D.poteau*s);for(const g of d.KZ){const on=sel('kz',g.nom);for(const q of g.cols){const x=X(q.x),y=Y(q.y);
     o+=`<rect x="${x-cs/2-(on?2:0)}" y="${y-cs/2-(on?2:0)}" width="${cs+(on?4:0)}" height="${cs+(on?4:0)}" fill="${on?'#0b4f66':'#15323e'}" data-m2el="kz:${g.nom}" style="cursor:pointer"/>`;
     if(M2E.cat==='kz'||on)o+=`<text x="${x+cs/2+3}" y="${y+cs/2+11}" font-size="10" font-weight="${on?700:500}" fill="${on?'#0b4f66':'#15323e'}" ${hl} data-m2el="kz:${g.nom}" style="cursor:pointer">${g.nom}</text>`;}}
   for(let i=0;i<=D.nx;i++)o+=`<circle cx="${X(D.X[i])}" cy="${Y(0)+26}" r="11" fill="#fff" stroke="#0b4f66" stroke-width="1.2"/><text x="${X(D.X[i])}" y="${Y(0)+30}" font-size="12" font-weight="600" text-anchor="middle" fill="#0b4f66">${i+1}</text>`;
@@ -27,7 +27,7 @@ function m2PlanElem(W,H){const R2=M2.R,D=R2.D,S=R2.S,d=R2.det,m=46,X0=D.X[D.nx],
   return o;}
 /* ---------- élévation d’une poutre : barres de chaque travée et de chaque appui ---------- */
 function m2KLsvg(g){const fl=g.f,n=fl.n,ml=34,mr=34,zw=fl.tr.some(tr=>tr.sh.z)?122:92,W=ml+mr+n*Math.max(zw,M2DOC?Math.min(170,700/n):zw),sx=(W-ml-mr)/n,X=i=>ml+i*sx,yb=96,hb=34,R0='#c0392b',B0='#1f5fa8',G0='#666';
-  const lab=i=>fl.dir==='x'?String(i+1):m2Lt(i),T=(x,y,s,c,a)=>`<text x="${x.toFixed(1)}" y="${y}" font-size="${a||10.5}" text-anchor="middle" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="3">${s}</text>`;
+  const lab=i=>fl.dir==='x'?String(i+fl.t0+1):m2Lt(i+fl.t0),T=(x,y,s,c,a)=>`<text x="${x.toFixed(1)}" y="${y}" font-size="${a||10.5}" text-anchor="middle" fill="${c}" paint-order="stroke" stroke="#fff" stroke-width="3">${s}</text>`;
   let o=`<rect x="${ml}" y="${yb}" width="${W-ml-mr}" height="${hb}" fill="#eef0f2" stroke="#55606b"/>`;
   for(let i=0;i<=n;i++){o+=`<rect x="${X(i)-7}" y="${yb+hb}" width="14" height="30" fill="#55606b"/><circle cx="${X(i)}" cy="${yb+hb+48}" r="11" fill="#fff" stroke="#0b4f66" stroke-width="1.2"/>`+T(X(i),yb+hb+52,lab(i),'#0b4f66',12);}
   o+=`<path d="M${ml+3},${yb+6}H${W-mr-3}" stroke="${G0}" stroke-width="1.4" stroke-dasharray="5 3"/>`+T(ml+40,yb+18,['2Φ12',tm16(mi16(M2.R.D,fl.b,fl.h))].filter(Boolean).join(' · '),G0,9.5);
@@ -49,7 +49,7 @@ function m2ElemListe(){const R2=M2.R,D=R2.D,d=R2.det;
   if(M2E.cat==='kz')return lignes([[t('Nom')],[t('Type')],['Nb',1],[t('Barres')]],d.KZ.map(g=>[m2Btn('kz',g.nom),esc(t({coin:'Poteaux d’angle',rive:'Poteaux de rive','intérieur':'Poteaux intérieurs'}[g.t])),g.cols.length,g.prop]));
   return lignes([[t('Nom')],[t('Type')],['Nb',1],[t('B en x')],[t('B en y')]],m2LBg().map(g=>{const p=g.T.p;return[m2Btn('lb',g.nom),esc(t(M2TYP[g.T.typ])),g.pans.length,p.sx?g.T.s.prop:g.T.l.prop,p.sx?g.T.l.prop:g.T.s.prop];}));}
 function m2ElemDet(g,doc){const R2=M2.R,D=R2.D,c=M2E.cat;
-  if(doc?g.files:c==='kl'){const fl=g.f,ax=i=>fl.dir==='x'?String(i+1):m2Lt(i),rows=[];
+  if(doc?g.files:c==='kl'){const fl=g.f,ax=i=>fl.dir==='x'?String(i+fl.t0+1):m2Lt(i+fl.t0),rows=[];
     for(const tr of fl.tr){rows.push([t('Travée {0} ({1}–{2})',tr.t+1,ax(tr.t),ax(tr.t+1)),f(tr.M,1),f(tr.As_ret,0),`<b>${tx(tr.prop)}</b>`,f(tr.Apr,0)]);const a=fl.ap.find(x=>x.s===tr.t+1);if(a)rows.push([t('Appui {0} (nu)',ax(a.s)),f(a.M,1),f(a.As_ret,0),`<b>${tx(a.prop)}</b>`,f(a.Apr,0)]);}
     return`<h3>${esc(g.nom)} · ${t(fl.dir==='x'?'files {0} (sens x)':'files {0} (sens y)',esc(m2Axes(g.files.map(f=>f.axe))))}</h3>
     <div class="facts">${fact('b × h',`${fl.b} × ${fl.h}`,'mm')}${fact(t('Travées'),fl.Ls.every(v=>v===fl.Ls[0])?`${fl.n} × ${f(fl.L,0)}`:fl.Ls.map(v=>f(v,0)).join(' + '),'mm')}${fact(t('Calcul'),esc(t(g.type)),'')}</div>${m2KLsvg(g)}
@@ -68,7 +68,7 @@ function m2ElemDet(g,doc){const R2=M2.R,D=R2.D,c=M2E.cat;
 function m2InspElem(){const g=m2ElSel();
   return`<div class="ih"><div><h1>${t('Éléments un par un')}</h1><p class="sub">${t('Chaque poutre, chaque poteau et chaque panneau a un nom. Les éléments qui ont exactement le même ferraillage portent le même nom. Clique un nom, ici ou sur le plan, pour voir son ferraillage en détail.')}</p></div></div>
   ${m2ElemTabs()}${m2ElemListe()}${m2ElemDet(g)}<div class="insa"><button class="go" data-m2isv="${esc(m2IsoKey(g))}">${t('Voir cet élément seul, en 3D')} →</button></div>`;}
-function m2IsoKey(g){const c=M2E.cat;if(c==='kl'){const f=g.files[0];return`kl|f:${f.dir}${f.k}`;}if(c==='kz'){const q=g.cols[0];return`kz|c:${q.i}_${q.j}`;}const l=(g.pans||[])[0];return l?`lb|p:${l.p.i}_${l.p.j}`:'lb|';}
+function m2IsoKey(g){const c=M2E.cat;if(c==='kl'){const f=g.files[0];return`kl|f:${f.id}`;}if(c==='kz'){const q=g.cols[0];return`kz|c:${q.i}_${q.j}`;}const l=(g.pans||[])[0];return l?`lb|p:${l.p.i}_${l.p.j}`:'lb|';}
 /* ---------- fiche : tous les éléments ---------- */
 function m2ElemDoc(){const d=M2.R.det,c0=M2E.cat,s0=M2E.sel,o=[];
   try{M2E.cat='kl';o.push(`<h3>${t('Poutres KL')}</h3>`+m2ElemListe());for(const g of d.KL){M2E.sel=g.nom;o.push(m2ElemDet(g,true));}

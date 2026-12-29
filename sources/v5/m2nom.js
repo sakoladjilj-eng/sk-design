@@ -34,7 +34,7 @@ function m2Nomenc(R2){R2=R2||M2.R;if(R2._nom)return R2._nom;const D=R2.D,S=R2.S,
     const aInt=d=>Math.max(laDe(d,D).la,0.5*hc+5*d),aEnd=d=>[hc-cB-10,15*d];
     for(const tr of fl.tr)for(const gr of groupes(tr.prop)){const d=gr.d,sL=tr.t===0?aEnd(d).reverse():[aInt(d)],sR=tr.t===n-1?aEnd(d):[aInt(d)];add('inf',d,[...sL,lnT(tr.t),...sR],gr.n);}
     for(const ap of fl.ap){const Ls=lits(ap.prop,b,true),ar=m2ArrFile(R2,fl,ap);(Ls[0]||[]).forEach(d=>{const[g0,d0]=ar(0);add('sup',d,[g0,hc,d0],1);});(Ls[1]||[]).forEach(d=>{const[g0,d0]=ar(1);add('sup2',d,[g0,hc,d0],1);});}
-    {const d=12,e=aEnd(d),Lm=fl.X0[n]-hc,nl=Math.max(0,Math.ceil((Lm+2*(e[0]+e[1]))/lcom)-1),ll=r10(1.2*laDe(d,D).la);add('mont',d,[e[1],e[0]+Lm+e[0]+nl*ll,e[1]],2);}
+    {const d=12,e=aEnd(d),Lm=fl.X0[n]-fl.X0[0]-hc,nl=Math.max(0,Math.ceil((Lm+2*(e[0]+e[1]))/lcom)-1),ll=r10(1.2*laDe(d,D).la);add('mont',d,[e[1],e[0]+Lm+e[0]+nl*ll,e[1]],2);}
     nk16(D,fl,add);
     for(const tr of fl.tr){const st=lireZ(tr.sh.txt),z=tr.sh.z;if(!st)continue;const hl=(lnT(tr.t)-100)/2,k=etrOffs(hl,st.s1,z?st.s2:null,z?z.n1:0,false).length+etrOffs(hl,st.s1,z?st.s2:null,z?z.n1:0,true).length;
       add('etr',st.d,[2*(b-2*cB)+2*(h-2*cB),2*cro16(st.d)],k);}
@@ -48,7 +48,7 @@ function m2Nomenc(R2){R2=R2||M2.R;if(R2._nom)return R2._nom;const D=R2.D,S=R2.S,
   /* repères, masses par diamètre et par famille, béton */
   let no=0,cur='';for(const g of L){if(g.el!==cur){cur=g.el;no=0;}g.no=++no;}
   const byD={},byF={lb:0,kl:0,kz:0};if(L.some(g=>g.f==='tr'))byF.tr=0;for(const g of L){(byD[g.d]=byD[g.d]||{Lt:0,kg:0}).Lt+=g.L/1000*g.n*g.ne;byD[g.d].kg+=g.kg;byF[g.f]+=g.kg;}
-  const A=D.X[D.nx]*D.Y[D.ny]/1e6,vT=trVol(R2.TR,D),Vd=A*hd/1000-vT.d,Vk=det.files.reduce((a,x)=>a+x.b/1000*(x.h-hd)/1000*x.Ls.reduce((s,v)=>s+(v-hc),0)/1000,0),Vz=R2.pot.cols.length*(hc/1000)**2*(D.H-hd/1000);
+  const A=D.vd?S.P.reduce((a,p)=>a+p.a*p.b,0)/1e6:D.X[D.nx]*D.Y[D.ny]/1e6,vT=trVol(R2.TR,D),Vd=A*hd/1000-vT.d,Vk=det.files.reduce((a,x)=>a+x.b/1000*(x.h-hd)/1000*x.Ls.reduce((s,v)=>s+(v-hc),0)/1000,0),Vz=R2.pot.cols.length*(hc/1000)**2*(D.H-hd/1000);
   const tot=L.reduce((a,g)=>a+g.kg,0);R2._nom={L,byD,byF,tot,A,ratio:tot/A,V:{dalle:Vd,kl:Vk,kz:Vz,tr:vT.p,tot:Vd+Vk+Vz+vT.p}};return R2._nom;}
 const M2FAM={lb:'Dalles LB',kl:'Poutres KL',tr:'Trémies',kz:'Poteaux KZ'};
 const m2Fac=g=>g.c==='etr'||g.c==='cad'?`${t('cadre')} ${g.cb}×${g.ch}`+(g.s?` · s = ${g.s}`:''):g.seg.join(' + ')+(g.s?` · s = ${g.s}`:'');

@@ -26,26 +26,26 @@ function m2Pf(W,H,kd){kd=kd||'kl';const R2=M2.R,D=R2.D,S=R2.S,det=R2.det,m=kd===
     else{const y=Y(D.Y[r.j]),x=X(D.X[r.i])+D.lx[r.i]*s*.25;o+=`<path d="M${x+4},${y}h-4V${y-es}h4" fill="none" stroke="${R0}" stroke-width="1.2"/>`+T(x-3,y-r.sg*(r.b/2*s+4),r.prop,R0,fs-1,true).replace('"middle"',`"${r.sg>0?'start':'end'}"`)+T(x+fs,y-es/2-r.sg*r.b/4*s,String(r.ln),R0,fs-1.5,true);}}
   /* poutres */
   const cs0=Math.max(6,D.poteau*s);
-  for(const fl of det.files){const bw=Math.max(3,fl.b*s);if(fl.dir==='x'){const y=Y(D.Y[fl.k]);o+=`<path d="M${X(0)},${y}H${X(X0)}" stroke="#55606b" stroke-width="${bw}" opacity=".55"/>`;}
-    else{const x=X(D.X[fl.k]);o+=`<path d="M${x},${Y(0)}V${Y(Y0)}" stroke="#55606b" stroke-width="${bw}" opacity=".55"/>`;}}
+  for(const fl of det.files){const bw=Math.max(3,fl.b*s);if(fl.dir==='x'){const y=Y(D.Y[fl.k]);o+=`<path d="M${X(fl.X0[0])},${y}H${X(fl.X0[fl.n])}" stroke="#55606b" stroke-width="${bw}" opacity=".55"/>`;}
+    else{const x=X(D.X[fl.k]);o+=`<path d="M${x},${Y(fl.X0[0])}V${Y(fl.X0[fl.n])}" stroke="#55606b" stroke-width="${bw}" opacity=".55"/>`;}}
   for(const g of kd==='lb'?[]:det.KL){const rep=g.f,el=g.nom,n=rep.n,L=rep.L,bwh=Math.max(3,rep.b*s)/2;
     const et0=m2PfEtr(rep.tr[0]&&rep.tr[0].sh),mi=mi16(D,rep.b,rep.h),cen=[`${el}(${n}) ${rep.b}×${rep.h}`,`${et0} 2Φ12`,...(mi?[tm16(mi)]:[])];
     for(const fl of g.files){const isR=fl===rep;
       const X0=fl.X0,mid=t=>(X0[t]+X0[t+1])/2;
-      if(fl.dir==='x'){const y=Y(D.Y[fl.k]),xa=X(fl.Ls[0]*0.15);
+      if(fl.dir==='x'){const y=Y(D.Y[fl.k]),xa=X(X0[0]+fl.Ls[0]*0.15);
         if(!isR){o+=T(xa,y-bwh-3,el,K,fs,false,'start');continue;}
         cen.forEach((tx0,i)=>{o+=T(xa,y-bwh-3-(cen.length-1-i)*pl,tx0,i?B0:K,fs,false,'start');});
         for(const a of fl.ap)o+=T(X(X0[a.s])+cs0/2+2,y-bwh-3,m2PfLits(a.prop)+m2PfArr(fl,a),R0,fs,false,'start');
         for(const tr of fl.tr){o+=T(X(mid(tr.t)),y+bwh+fs+1,m2PfLits(tr.prop,1),B0);const e=m2PfEtr(tr.sh);if(e!==et0)o+=T(X(mid(tr.t)),y+bwh+2*fs+3,e,B0,fs-1);}}
-      else{const x=X(D.X[fl.k]),ya=Y(fl.Ls[0]*0.3);
+      else{const x=X(D.X[fl.k]),ya=Y(X0[0]+fl.Ls[0]*0.3);
         if(!isR){o+=T(x-bwh-3,ya,el,K,fs,true,'start');continue;}
         cen.forEach((tx0,i)=>{o+=T(x-bwh-3-(cen.length-i)*pl,ya,tx0,i?B0:K,fs,true,'start');});
         for(const a of fl.ap)o+=T(x-bwh-3,Y(X0[a.s])+cs0/2+2,m2PfLits(a.prop)+m2PfArr(fl,a),R0,fs,true,'end');
         for(const tr of fl.tr){o+=T(x+bwh+fs+1,Y(mid(tr.t)),m2PfLits(tr.prop,1),B0,fs,true);const e=m2PfEtr(tr.sh);if(e!==et0)o+=T(x+bwh+2*fs+3,Y(mid(tr.t)),e,B0,fs-1,true);}}}}
-  if(kd==='lb')for(const g of det.KL)for(const fl of g.files){if(fl.dir==='x')o+=T(X(fl.Ls[0]*0.5),Y(D.Y[fl.k])-Math.max(3,fl.b*s)/2-3,g.nom,'#9aa3ab',fs-1);else o+=T(X(D.X[fl.k])-Math.max(3,fl.b*s)/2-3,Y(fl.Ls[0]*0.5),g.nom,'#9aa3ab',fs-1,true);}
+  if(kd==='lb')for(const g of det.KL)for(const fl of g.files){if(fl.dir==='x')o+=T(X(fl.X0[0]+fl.Ls[0]*0.5),Y(D.Y[fl.k])-Math.max(3,fl.b*s)/2-3,g.nom,'#9aa3ab',fs-1);else o+=T(X(D.X[fl.k])-Math.max(3,fl.b*s)/2-3,Y(fl.X0[0]+fl.Ls[0]*0.5),g.nom,'#9aa3ab',fs-1,true);}
   /* poteaux et leurs noms */
-  const cs=Math.max(6,D.poteau*s);for(const q of det.P){const x=X(D.X[q.i]),y=Y(D.Y[q.j]);o+=`<rect x="${x-cs/2}" y="${y-cs/2}" width="${cs}" height="${cs}" fill="#1c252e"/>`+T(x+cs/2+2,y+cs/2+fs,q.nom,'#555',fs-1.5,false,'start');}
-  o+=trSvg(R2.TR,X,Y,s,{pf:1,fer:1,fs:Math.max(10,fs)});
+  const cs=Math.max(6,D.poteau*s);for(const q of det.P){const x=X(q.x),y=Y(q.y);o+=`<rect x="${x-cs/2}" y="${y-cs/2}" width="${cs}" height="${cs}" fill="#1c252e"/>`+T(x+cs/2+2,y+cs/2+fs,q.nom,'#555',fs-1.5,false,'start');}
+  o+=m2DecSvg(D,det.P,X,Y,cs);o+=trSvg(R2.TR,X,Y,s,{pf:1,fer:1,fs:Math.max(10,fs)});
   /* axes et cotes */
   for(let i=0;i<=D.nx;i++)o+=`<circle cx="${X(D.X[i])}" cy="${Y(0)+28}" r="9" fill="#fff" stroke="#0b4f66"/><text x="${X(D.X[i])}" y="${Y(0)+31.5}" font-size="10" text-anchor="middle" fill="#0b4f66">${i+1}</text>`;
   for(let j=0;j<=D.ny;j++)o+=`<circle cx="${X(0)-28}" cy="${Y(D.Y[j])}" r="9" fill="#fff" stroke="#0b4f66"/><text x="${X(0)-28}" y="${Y(D.Y[j])+3.5}" font-size="10" text-anchor="middle" fill="#0b4f66">${m2Lt(j)}</text>`;
