@@ -31,7 +31,7 @@ function batNouveau(nom,L){prjGarde();const b={id:'b'+prjId().slice(1),nom:nom11
   /* un projet de départ jamais rempli laisse sa place */
   const p0=prjCur(),v=PRJ.list.find(p=>p.bat===b.id);if(v&&p0&&!p0.mod&&!p0.nom&&!p0.ex&&!p0.bat){PRJ.list=PRJ.list.filter(p=>p!==p0);try{localStorage.removeItem(PPRE+p0.id);}catch(e){}PRJ.cur=v.id;prjApply(null);}
   prjSave();showBat(b.id);toast(t('Bâtiment créé : ouvre chaque partie et mets tes valeurs.'));return b;}
-function batSupprimer(id){const L=batParts(id),b=PRJ.bats.find(x=>x.id===id);if(!b)return;L.forEach(p=>{try{localStorage.removeItem(PPRE+p.id);}catch(e){}});PRJ.list=PRJ.list.filter(p=>p.bat!==id);PRJ.bats=PRJ.bats.filter(x=>x!==b);if(!PRJ.list.length)PRJ.list=[{id:prjId(),nom:'',maj:Date.now()}];
+function batSupprimer(id){const L=batParts(id),b=PRJ.bats.find(x=>x.id===id);if(!b)return;L.forEach(p=>{try{localStorage.removeItem(PPRE+p.id);localStorage.removeItem(avCle(p.id));}catch(e){}});PRJ.list=PRJ.list.filter(p=>p.bat!==id);PRJ.bats=PRJ.bats.filter(x=>x!==b);if(!PRJ.list.length)PRJ.list=[{id:prjId(),nom:'',maj:Date.now()}];
   if(!prjCur()){PRJ.cur=PRJ.list[0].id;prjApply(donnees11(PRJ.list[0]).I?donnees11(PRJ.list[0]):null);}BATC=null;BATDEL=false;prjSave();showHome('home');toast(t('Bâtiment supprimé : {0}',b.nom));}
 function batDupliquer(id){prjGarde();const b=PRJ.bats.find(x=>x.id===id),q={id:'b'+prjId().slice(1),nom:nom11(t('{0} (copie)',b.nom)),maj:Date.now()};if(b.T)q.T=JSON.parse(JSON.stringify(b.T));const L=batParts(id);PRJ.bats.push(q);L.forEach((p,i)=>prjCopie(p,{bat:q.id,nom:p.nom,id:prjId()+i}));prjSave();showBat(q.id);toast(t('Bâtiment dupliqué'));}
 function batClic(e){const b=e.target,g=q=>b.closest(q);let x;if(HOMEV==='bat'&&bClic13(e))return true;

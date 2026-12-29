@@ -4,7 +4,7 @@
 const DX={meme:false,r:null},DXB={C20:'C20/25',C25:'C20/25',C30:'C25/30',C35:'C30/37',C40:'C30/37',C45:'C35/45',C50:'C40/50',C55:'C45/55',C60:'C50/60'},DXG={'C20/25':'C25','C25/30':'C30','C30/37':'C35','C35/45':'C45','C40/50':'C50','C45/55':'C50','C50/60':'C50'},
   DXU={log:'A',san:'A',cui:'A',bal:'A',bur:'B',cob:'B',reu:'C1',res:'C1',coe:'C3',the:'C2',tri:'C5',com:'D1',spo:'C5',dan:'C5',bib:'E1',ray:'E1',voi:'F'},DXCG={A:'log',B:'bur',C1:'reu',C2:'the',C3:'coe',C5:'dan',D1:'com',D2:'com',E1:'bib',F:'voi'},DXE={1:'XC1','2a':'XC3','2b':'XC4','3a':'XC4','3b':'XC4'},DXV={XC1:'1',XC3:'2a',XC4:'2b'},
   dxPeut=()=>[1,6,7,8].includes(usMod());
-const dxCarte=()=>dxPeut()?`<button class="mx9 dx9" data-dxo="1">${ic('swap')}<span><b>${t('Voir avec l’autre norme')}</b><small>${t(usMod()>6?'le même projet avec les normes chinoises, côte à côte':'le même projet avec l’Eurocode, côte à côte')}</small></span><em>${t('Comparer')}</em></button>`:'';
+const dxCarte=()=>dxPeut()?`<button class="mx9 dx9" data-dxo="1">${ic('swap')}<span><b>${t('Voir avec l’autre norme')}</b><small>${t([7,8].includes(usMod())?'le même projet avec les normes chinoises, côte à côte':'le même projet avec l’Eurocode, côte à côte')}</small></span><em>${t('Comparer')}</em></button>`:'';
 /* masse d'acier d'un modèle du cadre commun, sans toucher à l'écran */
 function dxHors(n,R,fn){const p=XM,m=XD[n],a=m.R,b=m.I;XM=m;m.R=R;if(!m.I)m.I=m.DEF;try{return fn(m);}finally{m.R=a;m.I=b;XM=p;}}
 const dxKg=(n,R,sauf)=>dxHors(n,R,()=>xNomT().L.filter(x=>x.cel!==sauf).reduce((a,x)=>a+x.kg,0));

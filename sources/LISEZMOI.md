@@ -10,7 +10,7 @@
 
 ## Assembler
 
-1. Une seule fois, dans `sources/` : `npm install three@0.128.0 html2canvas@1.4.1 jspdf@4.2.1 docx@9.16.2 pptxgenjs@4.0.1`
+1. Une seule fois, dans `sources/` : `npm install three@0.128.0 html2canvas@1.4.1 jspdf@4.2.1 docx@9.16.2 pptxgenjs@4.0.1 pdfjs-dist@3.11.174`
 2. `bash v5/build2.sh` : écrit `v5/index.html` et contrôle la syntaxe. L'ordre des modules est dans ce fichier.
 3. `python3 outils/mkstand.py sortie/autonome.html "sk7:"` : ajoute les bibliothèques. « sk7: » sépare les projets de ceux de l'ancienne version : ne pas le changer.
 4. `python3 outils/mkhost.py sortie/autonome.html ../nouveau` : écrit `index.html` et `sw.js`, avec le numéro de version calculé tout seul.
