@@ -1,0 +1,18 @@
+{
+  "id": "/sk-design/nouveau/",
+  "name": "SK DESIGN",
+  "short_name": "SK DESIGN",
+  "description": "Dimensionner une structure en béton armé selon GB 50010 : planchers, dalles, escaliers.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b2f3a",
+  "theme_color": "#0b2f3a",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

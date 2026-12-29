@@ -1,0 +1,25 @@
+# Sources de SK DESIGN
+
+`nouveau/index.html` est assemblé à partir de ces fichiers. Il ne se modifie pas à la main.
+
+| Dossier | Contenu |
+|---|---|
+| `v5/` | les modules (`*.js`), la page et les styles (`head4.html`), l'assemblage (`build2.sh`) |
+| `base/` | le premier dictionnaire de traduction |
+| `outils/` | fichier autonome (`mkstand.py`), version en ligne et installation (`mkhost.py`) |
+
+## Assembler
+
+1. Une seule fois, dans `sources/` : `npm install three@0.128.0 html2canvas@1.4.1 jspdf@4.2.1 docx@9.16.2 pptxgenjs@4.0.1`
+2. `bash v5/build2.sh` : écrit `v5/index.html` et contrôle la syntaxe. L'ordre des modules est dans ce fichier.
+3. `python3 outils/mkstand.py sortie/autonome.html "sk7:"` : ajoute les bibliothèques. « sk7: » sépare les projets de ceux de l'ancienne version : ne pas le changer.
+4. `python3 outils/mkhost.py sortie/autonome.html ../nouveau` : écrit `index.html` et `sw.js`, avec le numéro de version calculé tout seul.
+
+## Où trouver quoi
+
+- Modèle 1 : `engine.js`, `engine2.js`, `m1simple.js`, `flow.js`, `draw.js`. Modèle 2 : `m2*.js`. Modèle 3 : `m3*.js`. Escalier, caissons, semelle : `m4*.js`, `m5*.js`, `m6*.js`, cadre commun `mk.js`, `mk2.js`.
+- Eurocode : `ec.js`, `ec7.js`, `ec7ui.js`. Rien n'est partagé avec les calculs chinois.
+- Bâtiment entier : `tour.js`, `bat*.js`.
+- Règles 16G101-1 : `regles16.js`, dessins cotés `det16.js`. Les 120 retouches de `outils/regles-16g101/` sont déjà dans ces modules : ne pas relancer `appliquer.py`.
+- Seconde méthode et exemples publiés : `preuve.js`.
+- Traductions : `i18n_v2.js`, et la fin des modules récents.
