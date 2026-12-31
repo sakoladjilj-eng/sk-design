@@ -24,7 +24,7 @@ const prjId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5
 function prjNouveau(mod,nom,bat){if(!HOMEV)showHome('home');prjGarde();const p={id:prjId(),nom:nom11(nom)||t('Projet {0}',PRJ.list.length+1),maj:Date.now(),neuf:1};if(bat)p.bat=bat;PRJ.list.push(p);PRJ.cur=p.id;prjSave();prjApply(null);PRJED=null;renderAll();ouvreMod(mod);toast(t('Projet créé avec des valeurs d’exemple : remplace-les par les tiennes.'));}
 /* fenêtre « Nouveau projet » : un projet simple ou un bâtiment, puis le nom et le type (déjà connu si on part d'une carte de l'accueil) */
 const NP={mod:0,bat:null,et:0,nb:{},o:null};
-function npOuvrir(mod,bat){NP.mod=mod||0;NP.bat=bat||null;NP.et=bat?1:0;NP.nb=mod?{[mod]:1}:{};npHTML();}
+function npOuvrir(mod,bat){NP.mod=mod||0;NP.bat=bat||null;NP.et=bat||mod?1:0;NP.nb=mod?{[mod]:1}:{};npHTML();}
 function npFermer(){fenX('npd');}
 const npNom=()=>{const i=$('#npn');return i?i.value:'';};
 function npHTML(){const m=NP.mod,M=m&&MOD6[m-1],ici=M&&!NP.bat&&!prjCur().neuf&&!prjCur().bat&&aDon10(m),nom=v=>`<label class="npl">${t(NP.et>1?'Nom du bâtiment':NP.bat?'Nom de la partie':'Nom du projet')}<input id="npn" maxlength="60" autocomplete="off" value="${esc(v)}"></label>`,op=(k,im,l,d)=>`<button data-npe="${k}"><span class="i${im.length}">${im.map(n=>`<img src="${IMG10[n]}" alt="">`).join('')}</span><b>${esc(t(l))}</b><small>${esc(t(d))}</small></button>`;let h='',ti='Nouveau projet';
@@ -35,7 +35,7 @@ function npHTML(){const m=NP.mod,M=m&&MOD6[m-1],ici=M&&!NP.bat&&!prjCur().neuf&&
     +(S.length?`<h3>${t('Ou un projet déjà fait')}</h3><div class="np3">${S.slice(0,12).map(p=>`<button data-npr="${esc(p.id)}"><b>${esc(projNom(p))}</b><small>${esc(t(MOD6[(p.mod||1)-1][1]))}</small></button>`).join('')}</div>`:'')+`<p class="mut stx">${t('Le projet s’ouvre avec des valeurs d’exemple. Tu les remplaces par les tiennes dans Données.')}</p>`;}
   const d=fen11('npd',t(ti),h,'np10',NP.et&&!NP.bat);if(!d.dataset.ok){d.dataset.ok='1';d.addEventListener('click',npClic);}const b=d.querySelector(NP.et===2?'#npn':'.pfc [data-npe],.pfc [data-np],.pfc [data-npq$="|1"]');if(b)b.focus({preventScroll:true});}
 function npClic(e){const g=q=>e.target.closest(q);let b;
-  if(g('[data-fp]')){NP.et=NP.et===3?2:0;if(!NP.et)NP.nom='';npHTML();return;}
+  if(g('[data-fp]')){NP.et=NP.et===3?2:0;if(!NP.et){NP.nom='';NP.mod=0;}npHTML();return;}
   if((b=g('[data-npe]'))){if(NP.et===2){nqLire();NP.nom=npNom();}NP.et=+b.dataset.npe;npHTML();return;}
   if((b=g('[data-nqn]'))){const o=nqLire();NP.nom=npNom();o.nb=Math.max(1,Math.min(30,o.nb+ +b.dataset.nqn));npHTML();const q=document.querySelector(`[data-nqn="${b.dataset.nqn}"]`);if(q&&!q.disabled)q.focus({preventScroll:true});return;}
   if((b=g('[data-nqm]'))){const o=nqLire();NP.nom=npNom();o.mod=+b.dataset.nqm;nqLim(o);npHTML();return;}
