@@ -5,7 +5,7 @@ const LTER={0:[.003,1,'0 · bord de mer'],I:[.01,1,'I · lac, terrain plat sans 
 /* spectres recommandés, tableaux 3.2 et 3.3 : S, TB, TC, TD */
 const LSOL={A:'A · rocher',B:'B · sable dense, gravier, argile raide',C:'C · sable moyen, argile ferme',D:'D · sol lâche ou mou',E:'E · alluvions sur du rocher'},LSPC={1:{A:[1,.15,.4,2],B:[1.2,.15,.5,2],C:[1.15,.2,.6,2],D:[1.35,.2,.8,2],E:[1.4,.15,.5,2]},2:{A:[1,.05,.25,1.2],B:[1.35,.05,.25,1.2],C:[1.5,.1,.25,1.2],D:[1.8,.1,.3,1.2],E:[1.6,.05,.25,1.2]}},LQ=1.5;
 const lt7On=I=>I&&String(I.lat)==='1';
-function lt7Sd(S,ag,T){const[s,TB,TC,TD]=S,g=ag*9.81,a=2.5/LQ;return T<=TB?g*s*(2/3+T/TB*(a-2/3)):T<=TC?g*s*a:T<=TD?Math.max(.2*g,g*s*a*TC/T):Math.max(.2*g,g*s*a*TC*TD/T/T);}
+function lt7Sd(S,ag,T,q){const[s,TB,TC,TD]=S,g=ag*9.81,a=2.5/(q||LQ);return T<=TB?g*s*(2/3+T/TB*(a-2/3)):T<=TC?g*s*a:T<=TD?Math.max(.2*g,g*s*a*TC/T):Math.max(.2*g,g*s*a*TC*TD/T/T);}
 /* pression dynamique de pointe (§4.5), kN/m² */
 function lt7Qp(D,z){const[z0,zm]=LTER[D.ter]||LTER.III,y=Math.max(z,zm),kr=.19*Math.pow(z0/.05,.07),cr=kr*Math.log(y/z0),vm=cr*D.vb,Iv=1/Math.log(y/z0);return{qp:(1+7*Iv)*.5*1.25*vm*vm/1e3,cr,vm,Iv,kr};}
 const lt7Ip=(x,L)=>{if(x<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(x<=L[i][0])return L[i-1][1]+(L[i][1]-L[i-1][1])*(x-L[i-1][0])/(L[i][0]-L[i-1][0]);return L[L.length-1][1];};
@@ -66,7 +66,7 @@ function lt7Chk(R,add){const L=R.lat,D=R.D,ok=u=>u<=1+1e-9,c=(a,b,u,d)=>`${f(a,d
   add('la','pn',()=>t('Poteaux avec vent et séisme (EN 1992-1-1 §5.8.9)'),!!w&&ok(w.u),w?c(w.u*100,100,'%'):'—',{geo:1,u:w?w.u:9,msg:w&&ok(w.u)?'':gp});
   add('la','th',()=>t('Le bâtiment ne se dérobe pas sous son poids'),th<=.2+1e-9,`θ = ${c(th,.2,'',3)}`,{geo:1,u:th/.2,msg:th<=.2+1e-9?'':gp});
   if(D.ag>0){const dn=Math.max(L.dir.x.dn,L.dir.y.dn);add('la','dr',()=>t('Glissement d’un étage pendant un séisme (EN 1998-1 §4.4.3.2)'),dn<=.005+1e-9,`${f(dn*100,2)} ${dn<=.005+1e-9?'≤':'>'} ${f(.5,2)} %`,{geo:1,u:dn/.005,msg:dn<=.005+1e-9?'':gp});
-    add('la','ag',()=>t('Zone de faible sismicité (EN 1998-1 §3.2.1)'),L.se.agS<=.1+1e-9,`ag S = ${c(L.se.agS,.1,'g',3)}`,{msg:L.se.agS<=.1+1e-9?'':'Ici le séisme est trop fort pour ce calcul simple (classe DCL). Il faut une ossature ductile (classe DCM), avec des règles de ferraillage en plus, que ce modèle ne traite pas.'});
+    add('la','ag',()=>t('Zone de faible sismicité (EN 1998-1 §3.2.1)'),L.se.agS<=.1+1e-9,`ag S = ${c(L.se.agS,.1,'g',3)}`,{msg:L.se.agS<=.1+1e-9?'':'Ici le séisme est trop fort pour ce calcul simple (classe DCL). Crée un bâtiment : il est alors calculé avec une ossature ductile (classe DCM).'});
     add('la','t1',()=>t('Méthode des forces latérales permise (EN 1998-1 §4.3.3.2)'),L.se.reg,`T1 = ${f(L.se.T1,2)} s`,{msg:L.se.reg?'':'Bâtiment trop haut pour cette méthode : il faut une analyse modale.'});}
   const F=R.F,z=L.ft.map(k=>lt7Sem(D,F.D.l,F.D.h,F.D.df,k)),q=Math.max(...z.map(s=>s.q)),re=Math.max(...z.map(s=>s.re));add('la','sq',()=>t('Sol sous les semelles, avec vent et séisme'),q<=D.qRd+1e-6,q>1e8?t('la semelle bascule'):`q = ${c(q,+D.qRd,'kPa')}`,{geo:1,u:q/D.qRd,msg:q<=D.qRd+1e-6?'':'Agrandir la semelle.'});add('la','se',()=>t('La charge reste dans le tiers central élargi (EN 1997-1 §6.5.4)'),re<=1/3+1e-9,`e / l = ${c(re,1/3,'',2)}`,{geo:1,u:re*3,msg:re<=1/3+1e-9?'':'Agrandir la semelle.'});L.sem={q,re};
   /* tranchant des poteaux : cadres posés, cot θ = 2,5 au plus */

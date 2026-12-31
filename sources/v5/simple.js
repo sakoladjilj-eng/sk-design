@@ -8,7 +8,9 @@ const OP={};
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.op)OP[d.dataset.op]=d.open;},true);
 const opA=id=>`data-op="${id}"${OP[id]?' open':''}`;
 const f6=(id,titre,sub,corps,cls)=>`<details class="f6${cls?' '+cls:''}" ${opA(id)}><summary><b>${titre}</b>${sub?`<span>${sub}</span>`:''}</summary><div class="b6">${corps}</div></details>`;
-const l6=(id,n,titre,sub,val,corps,etat)=>`<details class="l6" ${opA(id)}><summary><i class="n">${n}</i><span class="tx"><b>${titre}</b><small>${sub}</small></span><span class="v ${etat||''}">${etat==='ok'?'✓ ':etat==='ko'?'! ':''}${val}</span></summary><div class="b6">${corps}</div></details>`;
+/* hors français, les nombres écrits dans les formules prennent un point */
+const nPt=h=>LANG==='fr'?h:('>'+h).replace(/>[^<]+/g,s=>s.replace(/(^|[^\d.,])(\d+),(\d{1,2})(?![\d,])/g,(m,a,b,c)=>a+b+'.'+c).replace(/(^|[^\d.,])0,(\d{3})(?!\d)/g,(m,a,c)=>a+'0.'+c)).slice(1);
+const l6=(id,n,titre,sub,val,corps,etat)=>nPt(l6b(id,n,titre,sub,val,corps,etat)),l6b=(id,n,titre,sub,val,corps,etat)=>`<details class="l6" ${opA(id)}><summary><i class="n">${n}</i><span class="tx"><b>${titre}</b><small>${sub}</small></span><span class="v ${etat||''}">${etat==='ok'?'✓ ':etat==='ko'?'! ':''}${val}</span></summary><div class="b6">${corps}</div></details>`;
 const b6=(id,titre,corps,sub)=>`<details class="f6 bt6" ${opA(id)}><summary><b>${titre}</b>${sub?`<span>${sub}</span>`:''}</summary><div class="b6">${corps}</div></details>`;
 /* ---------- textes longs : une phrase, la suite derrière un « ? » ---------- */
 function cut6(el){if(!el)return;el.querySelectorAll('.ih .sub,p.mut.stx,p.nt,.say>div').forEach(p=>{if(p.dataset.c6||p.children.length||p.closest('.b6 .cor'))return;p.dataset.c6=1;const s=p.textContent.trim(),m=/^([\s\S]*?(?:[.!?](?=\s)|[。！？]))\s*([\s\S]+)$/.exec(s);if(!m||s.length<(LANG==='zh'?45:110))return;
