@@ -28,8 +28,19 @@ function dxFeuille(svg,u,ox,oy,O){const h=document.createElement('div');h.style.
 function dxPlans(m){const o=[];if(m===1){const p0=PFS;try{for(const[k]of PFSH){PFS=k;const s=pfSVG(1100,760);o.push([`<svg class="pf2" viewBox="0 0 1100 760" width="1100" height="760">${s}</svg>`,1/PFD.sc]);}}finally{PFS=p0;pfSVG(10,10);}return o;}
   if(m===2){const d0=M2DOC,D=M2.R.D,u=1/Math.min((760-92)/D.X[D.nx],(560-92)/D.Y[D.ny]);M2DOC=true;try{o.push([feuille10(2,560,m2Plan(760,560,'fer'),t('Plan de ferraillage'),1,3),u],[feuille10(2,560,m2Pf(760,560,'kl'),t('Plan 平法 des poutres'),2,3),u],[feuille10(2,560,m2Pf(760,560,'lb'),t('Plan 平法 des dalles'),3,3),u]);}finally{M2DOC=d0;}return o;}
   if(m===3)return m3Dox(()=>[[feuille10(3,400,m3Hatch()+m3GPl(760,30,330,'pf').o,t('Plan 平法 de la dalle'),1,1),1/m3Sc(760).s]]);
+  if(mEc(m))return dxPlansE(m);
   return xDox(`m${m}fer`,()=>{const R=XM.R,D=R.D;if(m===9)return[[feuille10(9,560,m9Pl(90,66,580,425,{bars:1,pf:1}),t('Plan de la fondation'),1,2),1/Math.min(580/R.g.l,425/(D.ty==='fil'?Math.min(R.g.b,Math.max(2500,1.1*R.g.l)):R.g.b))],[feuille10(9,360,m3Hatch()+m9Co(8,0,744,346,{bars:1}),t('Coupe de la fondation'),2,2),1/Math.min(624/(R.g.l+500),320/(D.df+Math.max(420,R.g.l/14)+110+(D.ty==='pie'?Math.min(+D.lp,Math.max(1800,.9*R.g.l)):0)))]];if(m===6)return[[feuille10(6,560,m6Pl(120,46,520,440,{bars:1,pf:1}),t('Plan de la semelle'),1,2),1/Math.min(520/D.l,440/D.b)],[feuille10(6,330,m3Hatch()+m6Co(8,0,744,322,{bars:1}),t('Coupe de la semelle'),2,2),1/Math.min(634/(D.l+500),296/(D.df+530))]];
     const e=m===5?R.off*2000:0,u=1/(m===5?Math.min(700/(D.Lx+e),512/(D.Ly+e)):Math.min(690/R.G.X,520/R.G.Y));return[[feuille10(m,560,m3Hatch()+(m===5?m5GPl(6,4,740,552,'pf'):m4GPl(16,14,690,520,true)),'Plan 平法',1,1),u]];});}
+/* Eurocode : chaque plan à sa vraie échelle, puis la semelle en plan et en coupe */
+function dxPlansE(m){const S=(h,g,ti,i,n,u)=>[feuille10(m,h,m3Hatch()+g,t(ti),i,n),u],sem=(i,n)=>eF(F=>{const D=F.D;return[S(560,m6Pl(120,46,520,440,{bars:1}),'Plan de la semelle',i,n,1/Math.min(520/D.l,440/D.b)),S(330,m6Co(8,0,744,322,{bars:1}),'Coupe de la semelle',i+1,n,1/Math.min(634/(D.l+500),296/(D.df+530)))];});
+  return xDox(`m${m}fer`,()=>{const R=XM.R,D=R.D,P='Plan de ferraillage';XM.pfm=0;
+    if(m===8)return sem(1,2);
+    if(m===7)return[S(560,e7Pl(0,0,760,556,{fer:2,sem:1}),P,1,3,1/Math.min(690/(D.nx*D.Lx+D.sl),512/(D.ny*D.Ly+D.sl))),...sem(2,3)];
+    if(m===10)return[S(560,pl10(0,0,760,556,{fer:1}),P,1,3,1/Math.min(686/(D.X[D.nx]+D.poteau),510/(D.Y[D.ny]+D.poteau))),...sem(2,3)];
+    if(m===11)return av3(R,()=>[S(400,m3GPl(760,30,330,'fer').o,P,1,1,1/m3Sc(760).s)]);
+    if(m===13){const e=R.off*2000;return[S(560,m5GPl(6,4,740,552,'fer'),P,1,1,1/Math.min(700/(D.Lx+e),520/(D.Ly+e)))];}
+    if(m===14){const g=R.g;return[S(560,m9Pl(90,66,580,425,{bars:1}),'Plan de la fondation',1,2,1/Math.min(580/g.l,425/(D.ty==='fil'?Math.min(g.b,Math.max(2500,1.1*g.l)):g.b))),S(360,m9Co(8,0,744,346,{bars:1}),'Coupe de la fondation',2,2,1/Math.min(624/(g.l+500),320/(D.df+Math.max(420,g.l/14)+110+(D.ty==='pie'?Math.min(+D.lp,Math.max(1800,.9*g.l)):0))))];}
+    return[S(560,m4GPl(16,14,690,520,false),P,1,1,1/Math.min(690/R.G.X,520/R.G.Y))];});}
 /* plan des semelles du bâtiment */
 function dxSemelles(b,W){const w=1000,e=Math.max(...W.sem.map(s=>s.R.D.l))/2,p=bPlanS(W,w),h=+/viewBox="0 0 \d+ (\d+)"/.exec(p)[1],s=W.sem[0].R.D,I=[[t('Projet'),b.nom,1.2],[t('Feuille'),t('Plan des semelles'),1.5],[t('Béton · acier'),`${s.beton} · ${s.acier}`,.95],[t('Date'),new Date().toLocaleDateString(LOC[LANG]),.75],['N°','S-01 / 1',.6]];
   return[`<svg viewBox="-30 -30 ${w+60} ${h+114}" width="${w}">${p.replace(/^<svg[^>]*>|<\/svg>$/g,'')}${cart10(-20,-20,w+40,h+94,I,1.2)}</svg>`,(W.X[W.nx]+2*e)/(w-34)];}

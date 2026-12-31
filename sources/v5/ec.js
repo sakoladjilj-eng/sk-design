@@ -3,7 +3,7 @@
    Unités : longueurs mm, sections mm², efforts kN et kN·m, contraintes N/mm². */
 const EBET={'C20/25':20,'C25/30':25,'C30/37':30,'C35/45':35,'C40/50':40,'C45/55':45,'C50/60':50},EACI={B500A:500,B500B:500,B500C:500,B450C:450,B400B:400};
 /* catégorie d'usage : nom, qk (EN 1991-1-1 tableaux 6.2 à 6.8), ψ2 (EN 1990 tableau A1.1) */
-const ECAT=[['A','Logement',2,.3],['B','Bureaux',3,.3],['C1','Salle avec tables, école',3,.6],['C2','Salle avec sièges fixes',4,.6],['C3','Musée, hall, accès public',5,.6],['C5','Foule, salle de concert',5,.6],['D1','Boutique',4,.6],['D2','Grand magasin',5,.6],['E1','Stockage, bibliothèque',7.5,.8],['F','Parking, voitures',2.5,.6]],ecat=k=>ECAT.find(x=>x[0]===k);
+const ECAT=[['A','Logement',2,.3],['B','Bureaux',3,.3],['C1','Salle avec tables, école',3,.6],['C2','Salle avec sièges fixes',4,.6],['C3','Musée, hall, accès public',5,.6],['C5','Foule, salle de concert',5,.6],['D1','Boutique',4,.6],['D2','Grand magasin',5,.6],['E1','Stockage, bibliothèque',7.5,.8],['F','Parking, voitures',2.5,.6],['H','Toit, entretien seulement',1,0]],ecat=k=>ECAT.find(x=>x[0]===k);
 /* classe d'exposition : enrobage nominal des dalles et des poutres (S4, + 10 mm de tolérance), fissures (tableau 7.1N) */
 const EEXP={XC1:['XC1 · intérieur sec',25,.4],XC3:['XC2 / XC3 · intérieur humide, extérieur abrité',35,.3],XC4:['XC4 · extérieur exposé à la pluie',40,.3]};
 const EPH=2,EFI=[8,10,12,14,16,20,25,32],epi=d=>Math.PI*d*d/4;

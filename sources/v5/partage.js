@@ -25,7 +25,7 @@ function ecrit11(p){const m=p.mod||1,{I:J,pose:P}=mod11(donnees11(p),m),D0=defs1
   let q=0;if(P){q={};if(m===1){const a=PK11.map(k=>P[k]||'');while(a.length&&!a[a.length-1])a.pop();q.a=a;for(const k in P)if(!PK11.includes(k)&&P[k])(q.o=q.o||{})[k]=P[k];}else if(Object.keys(P).length)q.o=P;else q=0;}
   return p.rl?[projNom(p),m,p.nb>1?p.nb:1,d,q,p.rl]:[projNom(p),m,p.nb>1?p.nb:1,d,q];}
 /* c : { p } un projet, { b } un bâtiment */
-const paquet11=c=>c.b?Object.assign({v:1,b:c.b.nom,p:batParts(c.b.id).map(ecrit11)},c.b.T?{T:(L=>ordMap20(c.b.T,v=>L.findIndex(p=>p.id===v)))(batParts(c.b.id))}:{}):{v:1,p:[ecrit11(c.p)]};
+const paquet11=c=>c.b?Object.assign({v:1,b:c.b.nom,...(c.b.nrm==='ec'?{n:'ec'}:{}),p:batParts(c.b.id).map(ecrit11)},c.b.T?{T:(L=>ordMap20(c.b.T,v=>L.findIndex(p=>p.id===v)))(batParts(c.b.id))}:{}):{v:1,p:[ecrit11(c.p)]};
 /* réglages du bâtiment entier : chaque valeur est contrôlée */
 const TN13={H1:[0,9],w0:[0,2],fak:[40,3000],df:[600,8000],eb:[0,4],ed:[0,5],red:[0,1]},TS13={vil:()=>['',...VIL12.map(v=>v[0])],ter:()=>Object.keys(TER12),si:()=>Object.keys(TG12[1]),sol:()=>SOL6.map(s=>s[0]),bs:()=>['C25','C30','C35','C40']};
 function litT(o){if(!o||typeof o!=='object'||Array.isArray(o))return null;const r=Object.assign({},DEFT);delete r.nb;for(const k in TN13){const v=o[k],[a,b]=TN13[k];if(typeof v==='number'&&v>=a&&v<=b)r[k]=v;}for(const k in TS13)if(TS13[k]().includes(o[k]))r[k]=o[k];if(Array.isArray(o.cs)&&o.cs.length<=30)r.cs=o.cs.map(v=>typeof v==='number'&&v>=250&&v<=1200?Math.round(v/50)*50:0);
@@ -46,10 +46,10 @@ function lit11(z){if(!Array.isArray(z))throw new Error('partie');const m=z[1];if
     if(/^L[xy]?s$/.test(k)&&!(Array.isArray(v)&&v.length<=14&&v.every(x=>typeof x==='number'&&x>=500&&x<=20000)))throw new Error(k);if(/^[qg]s$/.test(k)&&mB(m)!==9&&!(m===11&&Array.isArray(v)&&v.length<=8&&v.every(x=>typeof x==='number'&&x>=0&&x<=30)))throw new Error(k);if(m===11&&/^(rive|inter)$/.test(k)&&!a11(M11APP,v))throw new Error(k);if(m===12&&({type:Object.keys(M4TY),loin:Object.keys(M4LO)}[k]||[v]).indexOf(v)<0)throw new Error(k);J[k]=v;}
   let P=null;if(z[4]&&typeof z[4]==='object'){const q=propre11(z[4],0);P={};(Array.isArray(q.a)?q.a:[]).forEach((x,i)=>{if(x&&typeof x==='string'&&PK11[i])P[PK11[i]]=x;});if(q.o)for(const k in q.o)if(typeof q.o[k]==='string')P[k]=q.o[k];}
   const nb=Number.isInteger(z[2])?Math.max(1,Math.min(60,z[2])):1;return{nom:nom11(z[0]),mod:m,nb,rl:['cour','toit','esc','niv'].includes(z[5])?z[5]:'',I:Object.assign({},D0,J),pose:P};}
-function verif11(o){if(!o||typeof o!=='object'||o.v!==1||!Array.isArray(o.p)||(!o.p.length&&!o.b)||o.p.length>60)throw new Error('format');return{b:o.b!=null?nom11(o.b)||t('Bâtiment'):'',T:litT(o.T),p:o.p.map(lit11)};}
+function verif11(o){if(!o||typeof o!=='object'||o.v!==1||!Array.isArray(o.p)||(!o.p.length&&!o.b)||o.p.length>60)throw new Error('format');return{b:o.b!=null?nom11(o.b)||t('Bâtiment'):'',n:o.n==='ec'?'ec':'',T:o.n==='ec'?litTE(o.T):litT(o.T),p:o.p.map(lit11)};}
 async function lire11(h){h=h.split('~')[0];const m=/^#?p=([zj])([\w-]{4,60000})$/.exec(h);if(!m)throw new Error('lien');let a=u64b(m[2]);if(m[1]==='z')a=await flux11(a,new DecompressionStream('deflate-raw'),6e5);return verif11(JSON.parse(new TextDecoder().decode(a)));}
 /* ---------- ranger ce qui arrive : toujours en plus, jamais à la place ---------- */
-function range11(L,rx){prjGarde();const B=[],S=[];for(const o of L){let b=null;if(o.b){b={id:'b'+prjId().slice(1),nom:o.b,maj:Date.now()};if(rx)b.rx=rx;if(o.T)b.T=o.T;PRJ.bats.push(b);B.push(b);}
+function range11(L,rx){prjGarde();const B=[],S=[];for(const o of L){let b=null;if(o.b){b={id:'b'+prjId().slice(1),nom:o.b,maj:Date.now()};if(o.n==='ec')b.nrm='ec';if(rx)b.rx=rx;if(o.T)b.T=o.T;PRJ.bats.push(b);B.push(b);}
     o.p.forEach((q,i)=>{const p={id:prjId()+i,nom:q.nom||t('Projet {0}',PRJ.list.length+1),maj:Date.now()-i,mod:q.mod};if(b){p.bat=b.id;if(q.nb>1)p.nb=q.nb;if(q.rl)p.rl=q.rl;}else if(rx)p.rx=rx;const x={I:q.I,pose:q.pose||(q.mod===1?POSE_NOTE:{})};
       try{localStorage.setItem(PPRE+p.id,JSON.stringify(q.mod===1?Object.assign({ez:1},x):{ez:1,['m'+q.mod]:x}));}catch(e){}PRJ.list.push(p);S.push(p);(o.ids=o.ids||[]).push(p.id);});if(b&&b.T)b.T=ordMap20(b.T,v=>o.ids[v]);}
   prjSave();return{B,S};}

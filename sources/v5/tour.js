@@ -12,7 +12,7 @@ const TER12={A:[1.284,.24,1.09],B:[1,.3,1],C:[.544,.44,.65],D:[.262,.6,.51]};
 const DEFT={nb:5,H1:0,vil:'',w0:0,ter:'C',si:'II',sol:'arg',fak:180,eb:.3,ed:1.6,df:1800,bs:'C30',gt:1.5,red:0,cs:0};
 /* ---------- un étage vu par le bâtiment : trame, poutres, charges de chaque poteau (valeurs caractéristiques) ---------- */
 const memT=new Map();
-function etgDe(p){const m=p.mod||1;if(m!==1&&m!==2)return null;const z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z));if(memT.has(p.id)&&memT.get(p.id).k===k)return memT.get(p.id).v;let v=null;
+function etgDe(p){const m=p.mod||1;if(m===7||m===10)return etgE(p);if(m!==1&&m!==2)return null;const z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z));if(memT.has(p.id)&&memT.get(p.id).k===k)return memT.get(p.id).v;let v=null;
   try{if(m===1){const R1=calculComplet(Object.assign({},DEF,z.I||{})),D=R1.D,dc=descente(R1),A0=R1.pot.A0,P=z.pose||{},ns=D.n_sec,ty=k=>k===0||k===D.ny;
       v={m,D,R:R1,X:[...Array(D.nx+1).keys()].map(i=>m1X(D,i)),Y:[...Array(D.ny+1).keys()].map(k=>m1Y(D,k)),hd:D.h_dalle,bx:D.b_sec,hx:D.h_sec,by:D.b_pp,hy:D.h_pp,c0:D.poteau,H:D.H*1000,
         cols:dc.rows.map((r,j)=>{const q=A0.colR[j];return{i:r.i,k:r.k,t:r.t,G:r.Gf,Q:r.Q1,mx:[Math.abs(q.Myt),Math.abs(q.Myb)],my:[Math.abs(q.Mzt),Math.abs(q.Mzb)]};})};
@@ -37,10 +37,11 @@ const D0vd=v=>!!v.D.vd,D0us=J=>J&&J.usg||'';
 function m2Hors(R2,fn){const a=M2.R,K=['wk','W','sgk','sgc','fsk','fsegs'],z=K.map(k=>M2V[k]);M2.R=R2;M2V.wk=M2V.sgk=M2V.fsk=null;try{return fn();}finally{M2.R=a;K.forEach((k,i)=>{M2V[k]=z[i];});}}
 /* ---------- portique : rotation des nœuds et glissement de chaque étage (méthode des déplacements) ----------
    Deux familles de files (rive, intérieure) liées par les planchers, rigides dans leur plan. Poutres avec la dalle : I × 1,5 en rive, × 2 à l'intérieur. */
+const qC=(v,c)=>Array.isArray(v)?v[c]:v;/* une charge par file, ou une par travée */
 function ossature(S,F,qv){/* S : { n, h[m], EIc[], L[] portées, EIb:[rive, int], mu:[2, N−2] } ; F : force à chaque plancher (kN) ; qv[j][f] : charge verticale répartie sur les poutres (kN/m) */
   const n=S.n,q=S.L.length+1,T=[0,1].filter(f=>S.mu[f]>0),nt=T.length,w=nt*q+1,N=n*w,bw=2*w,K=[...Array(N)].map(()=>new Float64Array(bw)),B=new Float64Array(N),id=(j,f,c)=>j*w+f*q+c,ds=j=>j*w+w-1,add=(a,b,v)=>{if(a>b)[a,b]=[b,a];K[a][b-a]+=v;};
   for(let j=0;j<n;j++){const h=S.h[j],k=S.EIc[j]/h;for(let f=0;f<nt;f++){const m=S.mu[T[f]];for(let c=0;c<q;c++){const a=id(j,f,c);add(a,a,4*k*m);add(a,ds(j),-6*k/h*m);add(ds(j),ds(j),12*k/h/h*m);if(j){const b=id(j-1,f,c);add(b,b,4*k*m);add(b,a,2*k*m);add(b,ds(j),-6*k/h*m);}}
-      for(let c=0;c<q-1;c++){const kb=S.EIb[j][T[f]]/S.L[c],a=id(j,f,c),b=id(j,f,c+1);add(a,a,4*kb*m);add(b,b,4*kb*m);add(a,b,2*kb*m);if(qv){const q0=qv[j][T[f]]*S.L[c]**2/12*m;B[a]+=q0;B[b]-=q0;}}}
+      for(let c=0;c<q-1;c++){const kb=S.EIb[j][T[f]]/S.L[c],a=id(j,f,c),b=id(j,f,c+1);add(a,a,4*kb*m);add(b,b,4*kb*m);add(a,b,2*kb*m);if(qv){const q0=qC(qv[j][T[f]],c)*S.L[c]**2/12*m;B[a]+=q0;B[b]-=q0;}}}
     let V=0;for(let i=j;i<n;i++)V+=F[i];B[ds(j)]=V;}
   /* LDLᵀ en bande */
   for(let i=0;i<N;i++){const p=K[i][0];for(let r=1;r<bw&&i+r<N;r++){const v=K[i][r];if(!v)continue;const c=v/p;for(let s=r;s<bw&&i+s<N;s++)K[i+r][s-r]-=c*K[i][s];B[i+r]-=c*B[i];}}
@@ -48,7 +49,7 @@ function ossature(S,F,qv){/* S : { n, h[m], EIc[], L[] portées, EIb:[rive, int]
   const R={d:[],u:[],V:[],col:[],bm:[],N:[]};let u=0;
   for(let j=0;j<n;j++){R.d.push(B[ds(j)]);u+=B[ds(j)];R.u.push(u);let V=0;for(let i=j;i<n;i++)V+=F[i];R.V.push(V);}
   for(let j=0;j<n;j++){const h=S.h[j],k=S.EIc[j]/h,D=R.d[j],Cf=[],Bf=[];for(const F0 of[0,1]){const f=T.indexOf(F0);if(f<0){Cf.push(null);Bf.push(null);continue;}const C=[],L=[];for(let c=0;c<q;c++){const tt=B[id(j,f,c)],tb=j?B[id(j-1,f,c)]:0,Mb=k*(4*tb+2*tt-6*D/h),Mt=k*(2*tb+4*tt-6*D/h);C.push({Mt:-Mt,Mb:-Mb,V:-(Mt+Mb)/h});}
-      for(let c=0;c<q-1;c++){const kb=S.EIb[j][F0]/S.L[c],a=B[id(j,f,c)],b=B[id(j,f,c+1)],q0=qv?qv[j][F0]*S.L[c]**2/12:0,Ml=kb*(4*a+2*b)-q0,Mr=kb*(2*a+4*b)+q0;L.push({Ml,Mr,V:(Ml+Mr)/S.L[c]});}Cf.push(C);Bf.push(L);}R.col.push(Cf);R.bm.push(Bf);}
+      for(let c=0;c<q-1;c++){const kb=S.EIb[j][F0]/S.L[c],a=B[id(j,f,c)],b=B[id(j,f,c+1)],q0=qv?qC(qv[j][F0],c)*S.L[c]**2/12:0,Ml=kb*(4*a+2*b)-q0,Mr=kb*(2*a+4*b)+q0;L.push({Ml,Mr,V:(Ml+Mr)/S.L[c]});}Cf.push(C);Bf.push(L);}R.col.push(Cf);R.bm.push(Bf);}
   /* effort normal : somme des tranchants des poutres au-dessus */
   for(let j=0;j<n;j++)R.N.push([0,1].map(f=>R.bm[j][f]?[...Array(q).keys()].map(c=>{let s=0;for(let i=j;i<n;i++){const L=R.bm[i][f];s+=(c?L[c-1].V:0)-(c<q-1?L[c].V:0);}return s;}):null));
   return R;}
@@ -76,7 +77,7 @@ function potCad(c,D,gr,nb,d,mu,V,N,hn,base){const k=Math.min(4,nb/4+1),bc=c-2*28
   return{txt:'—',ok:false,V,lim,mu,rv,k,VR:0,p:0,s:0,s2:0,rr:0,Lv};}
 /* ---------- le bâtiment : tout le calcul ---------- */
 const partsT=b=>{const L=batParts(b.id).map(p=>[p,etgDe(p)]).filter(x=>x[1]);if(!L.length)return null;const c=L.find(x=>x[0].rl==='cour')||L[0],k=v=>v.X.join()+'|'+v.Y.join(),same=L.filter(x=>k(x[1])===k(c[1])),toit=same.find(x=>x[0].rl==='toit'),N=[];for(const x of same)if(x!==toit)for(let i=0;i<nb11(x[0]);i++)N.push(x);{const o=ordN20(b.T&&b.T.ord,N);if(o!==N)N.splice(0,N.length,...o);}if(toit)N.push(toit);return{N,autres:L.filter(x=>!same.includes(x)),toit:!!toit};};
-function tour(b){const T=Object.assign({},DEFT,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const n=P.N.length,key=JSON.stringify([T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]);if(memT.get('B'+b.id)&&memT.get('B'+b.id).k===key)return memT.get('B'+b.id).v;
+function tour(b){if(ecB(b))return tourE(b);const T=Object.assign({},DEFT,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const n=P.N.length,key=JSON.stringify([T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]);if(memT.get('B'+b.id)&&memT.get('B'+b.id).k===key)return memT.get('B'+b.id).v;
   let hf=700,W=null;for(let i=0;i<3;i++){W=tourUn(T,P,n,hf);const h=Math.max(...W.sem.map(s=>s.R.D.h));if(Math.abs(h-hf)<1)break;hf=h;}
   memT.set('B'+b.id,{k:key,v:W});return W;}
 function tourUn(T,P,n,hf){const E0=P.N.map(x=>x[1]),e=E0[0],D=e.D,vil=VIL12.find(v=>v[0]===T.vil),nx=e.nx,ny=e.ny,W={T,P,n,e,vil,D,nx,ny,X:e.X,Y:e.Y,E:E0,ko:[]};
@@ -173,13 +174,13 @@ function tourChk(W){const L=W.chk=[],add=(g,lab,ok,val,msg,u)=>L.push({g,lab,ok:
 const NT12={coin:'Poteau d’angle','rive':'Poteau de rive','intérieur':'Poteau intérieur'};
 /* quantités du bâtiment : poteaux de chaque étage et semelles, à la place des poteaux d'un seul étage.
    Barres d'un poteau : hauteur de l'étage et un recouvrement de 1,4 la (une barre sur deux) ; un cadre et ses épingles à chaque espacement. */
-function tourQte(W){const Q={pot:{kg:0,V:0,D:{}},sem:{kg:0,V:0,D:{}}};if(W.mur&&W.mur.length)Q.mur=qte17(W);const put=(q,d,kg,y)=>{q.kg+=kg;q.D[y+d]=(q.D[y+d]||0)+kg;};
+function tourQte(W){const Q={pot:{kg:0,V:0,D:{}},sem:{kg:0,V:0,D:{}}};/* mêmes formules, longueurs et cadres selon la norme du bâtiment */if(W.mur&&W.mur.length)Q.mur=qte17(W);const put=(q,d,kg,y)=>{q.kg+=kg;q.D[y+d]=(q.D[y+d]||0)+kg;};
   W.pot.forEach((r,j)=>W.typ.forEach(t0=>{const o=r.t[t0],x=W.E[j],D=x.D,m=nPot17(W,j,t0),h=W.h[j]*1000,c=r.c;Q.pot.V+=m*(c/1000)**2*(h-x.hd)/1000;if(!o.arm)return;
-    const a=o.arm,cB=D.cB||20;put(Q.pot,a.d,kgm(a.d)*(h+rc50(a.d,D))/1000*a.nb*m,sy16('l',D));if(!o.cad.p)return;const{p,s,s2,k}=o.cad,ns=nCad(W,j,c,s,s2,a.d,D),cr=2*cro16(p);put(Q.pot,p,kgm(p)*(4*(c-2*cB)+cr+2*Math.max(0,k-2)*(c-2*cB+cr))/1000*ns*m,sy16('e',D));}));
-  W.sem.forEach(s=>{const m=s.nb;Q.sem.V+=m*m6Vol(s.R).V;xWith6(s.R).forEach(g=>put(Q.sem,g.d,g.kg*m,sy16(cn16(6,g),s.R.D)));});return Q;}
+    const a=o.arm,cB=D.cB||D.cn||20;put(Q.pot,a.d,kgm(a.d)*(h+rc50(a.d,D))/1000*a.nb*m,sy16('l',D));if(!o.cad.p)return;const{p,s,s2,k}=o.cad,ns=nCad(W,j,c,s,s2,a.d,D),cr=2*cro16(p);put(Q.pot,p,kgm(p)*(4*(c-2*cB)+cr+2*Math.max(0,k-2)*(c-2*cB+cr))/1000*ns*m,sy16('e',D));}));
+  W.sem.forEach(s=>{const m=s.nb;Q.sem.V+=m*(W.ec?XD[8].vol(s.R):m6Vol(s.R)).V;xWith6(s.R).forEach(g=>put(Q.sem,g.d,g.kg*m,sy16(cn16(6,g),s.R.D)));});return Q;}
 /* cadres serrés près des nœuds : max(c, hn/6, 500), et hn/3 au pied du bâtiment (GB 50010 §11.4.12) */
 const zSer=(W,j,c)=>{const x=W.E[j],hn=W.h[j]*1000-Math.max(x.hx,x.hy);return{hn,lt:Math.max(c,hn/6,500),lb:j===0?Math.max(c,hn/3,500):Math.max(c,hn/6,500)};};
 /* dans la zone de recouvrement, cadres à min(100 ; 5d) au plus (16G101-1 p. 60) */
-function nCad(W,j,c,s,s2,db,D){const h=W.h[j]*1000,q=(H,s)=>{const sr=Math.min(100,5*db),z=db>25||s<=sr?0:Math.min(H,2.3*rc50(db,D));return Math.ceil((H-z)/s)+Math.ceil(z/sr);};if(s2===s)return q(h-50,s)+1;const z=zSer(W,j,c),d=Math.min(h,z.lt+z.lb+(h-z.hn));return Math.ceil(d/s)+q(h-d,s2);}
+function nCad(W,j,c,s,s2,db,D){if(W.ec)return nCadE(W,j,c,s,s2,db,D);const h=W.h[j]*1000,q=(H,s)=>{const sr=Math.min(100,5*db),z=db>25||s<=sr?0:Math.min(H,2.3*rc50(db,D));return Math.ceil((H-z)/s)+Math.ceil(z/sr);};if(s2===s)return q(h-50,s)+1;const z=zSer(W,j,c),d=Math.min(h,z.lt+z.lb+(h-z.hn));return Math.ceil(d/s)+q(h-d,s2);}
 /* barres d'une semelle calculée hors du projet ouvert */
-function xWith6(R){const L=[];m6Nom(R,(cel,ne,c,d,seg,n,ex)=>{seg=seg.map(r10);const l=seg.reduce((a,x)=>a+x,0);if(n>0&&l>0)L.push(Object.assign({cel,ne,c,d,seg,L:l,n,kg:kgm(d)*l/1000*n*ne},ex||{}));});return L;}
+function xWith6(R){if(R.ec)return xWithE(R);const L=[];m6Nom(R,(cel,ne,c,d,seg,n,ex)=>{seg=seg.map(r10);const l=seg.reduce((a,x)=>a+x,0);if(n>0&&l>0)L.push(Object.assign({cel,ne,c,d,seg,L:l,n,kg:kgm(d)*l/1000*n*ne},ex||{}));});return L;}

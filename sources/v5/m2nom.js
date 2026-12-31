@@ -5,7 +5,7 @@
    chapeaux : 1er lit ln/3, 2e lit ln/4 de chaque côté du poteau ; 2Φ12 continues en haut ; étriers comptés zone par zone, cadre fermé avec deux crochets 135° (2 × 11,9d) ;
    poteaux KZ : barres d'un niveau H + recouvrement 1,4 la, cadres resserrés sur le recouvrement ; cadres Φ8 à s ≤ min(400, c, 15d), épingles intérieures dès 3 barres par face */
 /* recouvrement des barres d'un poteau : la moitié des barres au même endroit, 1,4 la, 300 au moins (16G101-1 p. 60 et 63) */
-const rc50=(d,D)=>Math.max(300,Math.ceil(1.4*laDe(d,D).la/10)*10);
+const rc50=(d,D)=>D.fcd?rcE(d,D):Math.max(300,Math.ceil(1.4*laDe(d,D).la/10)*10);
 /* cadres d'un poteau : à min(100 ; 5d) sur les deux recouvrements décalés de 0,3 ll (16G101-1 p. 60-63), à s ailleurs */
 const nl50=(H,s,d,D)=>{const sr=Math.min(100,5*d);if(d>25||s<=sr)return Math.floor(H/s);const z=Math.min(H,2.3*rc50(d,D));return Math.floor((H-z)/s)+Math.ceil(z/sr);};
 const kgm=d=>area(d)*0.00785,r10=x=>Math.round(x/10)*10;
