@@ -71,7 +71,7 @@ const xAt=(A,u)=>{const n=A.length-1,v=Math.max(0,Math.min(n,u*n)),i=Math.min(n-
 const xMu=(o,D)=>sgMu(Math.max(0,o.Apr-(o.Atl||0)),o.b,o.h0,D,o.fy);
 function xLu(L){let lu=Infinity,gov='';for(const[v,g]of L)if(Number.isFinite(v)&&v>0&&v<lu){lu=v;gov=g;}return{lu,gov};}
 /* seuils et vérifications de service, gardés avec le résultat */
-function xSg(R,id){R._sg=R._sg||{};const k=id+'|'+R.D.psiq+'|'+LANG;if(!(k in R._sg)){let s=null;try{const o=R.sgOf(id);if(o&&o.wel>1e-6&&o.Md>1e-9&&o.As>0)s=m2SgCore(Object.assign({part:id,sec:o.nom},o),R.D);}catch(e){}R._sg[k]=s;}return R._sg[k];}
+function xSg(R,id){R._sg=R._sg||{};const k=id+'|'+R.D.psiq+'|'+LANG;if(!(k in R._sg)){let s=null;try{const o=R.sgOf(id);if(o&&o.wel>1e-6&&o.Md>1e-9&&o.As>0)s=(R.ec?eSgCore:m2SgCore)(Object.assign({part:id,sec:o.nom},o),R.D);}catch(e){}R._sg[k]=s;}return R._sg[k];}
 function xChk(R){const L=R.checks=[];return(el,id,lab,ok,val,o)=>L.push(Object.assign({el,id:el+'|'+id,lab,ok:!!ok,val,msg:''},o||{}));}
 /* contrôle standard d'une ligne de barres */
 function xChkB(add,R,el,o,lab){const u=o.un||'';if(o.ty==='etr'){const e=o,ok=e.V<=e.lim+1e-9&&Number.isFinite(e.Vcs)&&e.Vcs>=e.V-1e-6&&(!e.z||e.z.Vcs2>=e.z.Vxc-1e-6)&&e.pok!==false;add(el,o.key,lab,ok,`V = ${f(e.V,1)} ${e.Vcs>=e.V-1e-6?'≤':'>'} Vcs = ${f(e.Vcs,1)} kN`,{k:o.key,msg:e.pmsg?()=>tx(e.pmsg):ok?'':'Agrandir la section de la poutre.'});return;}
@@ -183,7 +183,7 @@ function xInspNom(){const N=xNomT(),F=Object.keys(N.byF);return xTete(t('Nomencl
   <div class="m2bl">${[['tout','Tout'],...F.map(k=>[k,XM.FAM[k]])].map(([k,l])=>`<button class="lnk" data-xnf="${k}" aria-pressed="${XM.nf===k}">${esc(t(l))}</button>`).join('')}</div>${m3Recap(N)}<p class="nt">${esc(t(XM.NOTN))}</p><div class="fdl"><button class="go big" data-xcsv="1">${ic('down')} ${t('Télécharger la nomenclature (tableur)')}</button></div>`;}
 function xCSVRows(){const N=xNomT(),num=(v,d)=>LANG==='fr'?v.toFixed(d).replace('.',','):v.toFixed(d);return[[t('Élément'),t('Nombre d’éléments'),t('Rep.'),'Φ (mm)',t('Acier'),t('Rôle'),t('Forme et façonnage (mm)'),t('L (m)'),t('Nb par élément'),t('Nb total'),'kg'],...N.L.map(g=>[g.el,g.ne,g.no,g.d,an16(XM.n,g),t(XM.ROLE[g.c]),xFac(g),num(g.L/1000,2),g.n,g.n*g.ne,num(g.kg,1)]),['',t('Total'),'','','','','','','','',num(N.tot,1)]];}
 const xLg=fn=>{const r=XM.R;if(r.lg!==LANG)xCalc();try{return fn();}finally{XM.R=r;}};
-const xKN=k=>+/^m(\d)/.exec(k)[1];
+const xKN=k=>+/^m(\d+)/.exec(k)[1];
 function xCSV(k){return xWith(xKN(k),()=>xLg(()=>{const q=v=>`"${String(v).replace(/"/g,'""')}"`,sep=LANG==='fr'?';':',';return'\ufeff'+xCSVRows().map(r=>r.map(q).join(sep)).join('\r\n');}));}
 function xCSVDoc(k){return xWith(xKN(k),()=>xLg(()=>{const L=xCSVRows();return`<!DOCTYPE html><html lang="${LANG==='zh'?'zh-CN':LANG}"><head><meta charset="utf-8">${FFONT}<style>${fStyle()}</style></head><body><div class="fw"><h1>${esc(t('Nomenclature'))} · ${esc(t('Modèle {0}',XM.n))}</h1>${lignes(L[0].map(h=>[esc(h)]),L.slice(1).map(r=>r.map(c=>esc(String(c)))))}</div></body></html>`;}));}
 /* longueurs et étriers d'une poutre pour la nomenclature */
