@@ -6,7 +6,7 @@
      le mur ou le garde-corps et l'escalier, et s'appuient sur les poutres du plancher.
    Modèle 2 : les poutres KL et les poteaux reprennent les charges exactes du panneau percé. Modèle 1 : les L1 et KL1 voisines reçoivent des barres en plus. */
 const TRTY={e:['Escalier',5000,2600,1],a:['Ascenseur',2000,2000,8],g:['Gaine',600,600,0]},TRG=7;/* TRG : poids moyen d'un escalier, kN/m² en plan */
-const trQ=D=>D.usg==='log'||D.usg==='elo'?2:3.5;
+const trQ=D=>D.ecT?(D.cat==='E1'?3:(ecat(D.cat)||[0,0,3])[2]):D.usg==='log'||D.usg==='elo'?2:3.5;
 /* géométrie : position dans le panneau, côtés posés sur une poutre du plancher, classe du trou */
 function trGeo(D,m){const o=[],bv=m===1?D.b_pp:D.b_y,bh=m===1?D.b_sec:D.b_x,big={};
   (D.tre||[]).forEach((T,n)=>{const i=+T.i,j=+T.j;if(!(i>=0&&i<D.nx&&j>=0&&j<D.ny&&T.a>0&&T.b>0))return;if(m===2&&!m2Has(D,i,j))return;const lx=D.lx[i],ly=D.ly[j],a=Math.min(+T.a,lx),b=Math.min(+T.b,ly);
@@ -31,14 +31,14 @@ function trBar(As,dm){for(const n of[2,3,4])for(const d of STD_D)if(d>=(dm||12)&
 /* barres du bas : 2Φ12 ou 2Φ14 suffisent pour une petite poutre, sinon le choix habituel des poutres */
 const trCh=(As,b)=>As<=2*area(14)+1e-6?trBar(As):choixPoutre(As,b,false);
 /* section d'une poutre de bord : flexion, effort tranchant, flèche et fissures ; la hauteur monte par pas de 50 mm */
-function trDes(D,B,hmax){const r=B.r,L=r.L*1000,hd=D.h_dalle,h0=Math.max(300,Math.ceil(L/15/50)*50,Math.ceil((hd+150)/50)*50),top=Math.max(h0,hmax);let der=null;
+function trDes(D,B,hmax){if(D.ecT)return trDesE(D,B,hmax);const r=B.r,L=r.L*1000,hd=D.h_dalle,h0=Math.max(300,Math.ceil(L/15/50)*50,Math.ceil((hd+150)/50)*50),top=Math.max(h0,hmax);let der=null;
   for(let h=Math.min(h0,top);h<=top;h+=50)for(const b of h<500?[200]:[250,300]){const hh=h-40-D.dCb,f=flexion(r.M,b,hh,D);if(!f.ok)continue;const e=etriers(r.V,b,hh,D,h);if(!Number.isFinite(e.Vcs)||r.V>e.lim)continue;
     const I=b*h**3/12,wel=5/48*r.M*(r.L)**2/(D.Ec*1e3*I*1e-12)*1000;for(let k=1;k<1.9;k+=.15){const As=Math.max(f.As,rhoMin(D)*b*h)*k,ch=trCh(As,b);if(!ch)break;
       const s=m2SgCore({part:'tr',nom:B.nom,b,h,bf:b,hf:0,As:ch.A,h0:hh,Md:Math.max(r.M,1e-3),fy:D.fy,prop:ch.txt,wel,l0:L,gk:Math.max(r.Mg,1e-3),qk:r.Mq,lu:9,gov:'',sec:''},D),fo=s.fser<=s.flim+1e-9,wo=!(s.wq>D.wlim+1e-9);
       const o={b,h,h0:hh,As0:f.As,As,xi:f.xi,prop:ch.txt,Apr:ch.A,sup:trBar(Math.max(f.As/4,226)).txt,e,fser:s.fser,flim:s.flim,wq:s.wq,ok:fo&&wo};if(o.ok)return Object.assign(B,o);if(!der||s.fser/s.flim<der.fser/der.flim)der=o;if(!wo)continue;break;}}
   return Object.assign(B,der||{b:200,h:top,h0:top-40-D.dCb,As0:NaN,As:NaN,prop:'—',Apr:NaN,sup:'2Φ12',e:etriers(r.V,200,top-40-D.dCb,D,top),ok:false});}
 /* étriers en plus dans la poutre qui porte, de chaque côté de l'appui (GB 50010 §9.2.11) */
-function trSus(F,D,d){const n=Math.max(2,Math.ceil(F*1e3/(2*2*area(d||8)*D.fyv)));return{n,d:d||8,F};}
+function trSus(F,D,d){const n=Math.max(2,Math.ceil(F*1e3/(2*2*area(d||8)*(D.fyv||D.fyd))));return{n,d:d||8,F};}
 /* noms : mêmes section, barres et longueur = même nom */
 function trNoms(TR,k0){let k=k0;const S={};for(const o of TR)for(const B of o.B){const s=[B.b,B.h,B.prop,B.sup,B.e.txt,Math.round(B.r.L*100)].join('|');B.nom=S[s]||(S[s]=`L${++k}`);}return TR;}
 /* charges d'escalier : portées par les deux petits côtés (kN/m), g et q */
@@ -74,7 +74,7 @@ function trBord(E,L,c,D){const w=L/24,mk=(k)=>{const P=E.pts.map(p=>[Math.max(w,
     let ml=0,mr=0,mx=0;const n=240,dx=L/n;for(let i=0;i<n;i++){const x=(i+.5)*dx,v=fn(x);mx=Math.max(mx,v);ml+=v*dx*x*(L-x)**2/L/L;mr+=v*dx*x*x*(L-x)/L/L;}return{p:mx,a:0,tri:false,al:0,eq:6*(ml+mr)/L/L,fn,tr:1};};
   return[{c,F:mk(2),G:D.gG,Q:0,tr:1},{c,F:mk(3),G:0,Q:D.gQ,tr:1}];}
 /* barres ajoutées d'un trou de 300 à 1000 mm : de chaque côté, en bas et en haut ; Ax, Ay : sections posées par mètre */
-function trAdd(D,o,Ax,Ay){const un=(A,l,L)=>{const cut=A*l/1000,b=trBar(Math.max(cut/2,226)),la=Math.max(200,Math.ceil(laDe(b.d,D,D.acier_dalle).la/10)*10);return Object.assign(b,{cut,la,L:L+2*la});};o.ax=un(Ax,o.b,o.a);o.ay=un(Ay,o.a,o.b);return o;}
+function trAdd(D,o,Ax,Ay){const un=(A,l,L)=>{const cut=A*l/1000,b=trBar(Math.max(cut/2,226)),la=Math.max(200,Math.ceil((D.ecT?eLb(D,b.d,D.fyd):laDe(b.d,D,D.acier_dalle).la)/10)*10);return Object.assign(b,{cut,la,L:L+2*la});};o.ax=un(Ax,o.b,o.a);o.ay=un(Ay,o.a,o.b);return o;}
 /* Modèle 2, à la fin du calcul : barres ajoutées, morceaux de dalle, vérifications */
 function trFin2(R2){const{D,S}=R2;if(!S.TR)return;R2.TR=S.TR;for(const o of S.TR){const T=S.T.find(x=>x.key===o.p.tk),bx=o.p.sx?T.s:T.l,by=o.p.sx?T.l:T.s;o.bx=bx;o.by=by;if(o.cl===1)trAdd(D,o,bx.Apr,by.Apr);
     if(o.cl===2&&!o.err)o.P=o.P.map(P=>{const M=trDal(D,P,o.p.g,o.p.q),q=(dir,M0)=>{const b=dir==='x'?bx:by,fx=flexion(M0,1000,b.h0,D,D.fy_dalle),As=Math.max(fx.As||0,S.Asmin),plus=As>b.Apr+1e-6?choixDalle(As-b.Apr>0?As:0):null;return{dir,M:M0,As,Apr:b.Apr,pose:b.prop,ok:fx.ok&&As<=b.Apr+1e-6,plus};},w=P.dirw,n=w==='x'?'y':'x';return Object.assign(P,M,{V:[q(w,M.Mw),q(n,M.Mn)]});});}}

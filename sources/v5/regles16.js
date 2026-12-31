@@ -257,6 +257,7 @@ function lx16(h,id){let L=null;try{L=rx16(id);}catch(e){}return L&&L.length?h+lr
 
 /* ---------- 6. traductions ---------- */
 Object.assign(TR,{
+"Eurocode, plancher à grands panneaux : trémies (escalier, ascenseur, gaine) et charges particulières. Dans un nouveau bâtiment, le trou de l’escalier est prévu à chaque étage.":["Eurocode, large-panel floor: openings (staircase, lift, duct) and special loads. In a new building, the staircase hole is included on every floor.","欧洲规范大板格楼盖：洞口（楼梯、电梯、管井）和特殊荷载。新建建筑时，每层自动预留楼梯洞口。"],
 "Eurocode : poteaux reculés du bord dans un plancher à grands panneaux.":["Eurocode: shifted columns in a two-way slab floor.","欧洲规范：双向板楼盖中的柱移位。"],
 "Eurocode : séisme fort (classe DCM), avec poteaux plus forts que les poutres, cadres serrés, murs ductiles, semelles et longrines.":["Eurocode: strong earthquakes (class DCM), with columns stronger than beams, tight links, ductile walls, footings and tie beams.","欧洲规范：强震设计（DCM 级），含强柱弱梁、箍筋加密、延性墙、基础和连系梁。"],
 "Bâtiment en Eurocode 2 : murs en béton, noyau d’ascenseur, plans en L, T, U ou avec une cour, étages en retrait. Les semelles filantes sous les murs, les plans et les documents suivent.":["Building in Eurocode 2: concrete walls, lift core, L, T, U or courtyard plans, setback storeys. The strip footings under the walls, the drawings and the documents follow.","欧洲规范 2 的整栋建筑：混凝土墙、电梯井筒、L 形、T 形、U 形或带内院的平面、上部退台。墙下条形基础、图纸和文件同步更新。"],

@@ -77,7 +77,7 @@ function potCad(c,D,gr,nb,d,mu,V,N,hn,base){const k=Math.min(4,nb/4+1),bc=c-2*28
   return{txt:'—',ok:false,V,lim,mu,rv,k,VR:0,p:0,s:0,s2:0,rr:0,Lv};}
 /* ---------- le bâtiment : tout le calcul ---------- */
 const partsT=b=>{const L=batParts(b.id).map(p=>[p,etgDe(p)]).filter(x=>x[1]);if(!L.length)return null;const c=L.find(x=>x[0].rl==='cour')||L[0],k=v=>v.X.join()+'|'+v.Y.join(),same=L.filter(x=>k(x[1])===k(c[1])),toit=same.find(x=>x[0].rl==='toit'),N=[];for(const x of same)if(x!==toit)for(let i=0;i<nb11(x[0]);i++)N.push(x);{const o=ordN20(b.T&&b.T.ord,N);if(o!==N)N.splice(0,N.length,...o);}if(toit)N.push(toit);return{N,autres:L.filter(x=>!same.includes(x)),toit:!!toit};};
-function tour(b){if(ecB(b))return tourE(b);const T=Object.assign({},DEFT,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const n=P.N.length,key=JSON.stringify([T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]);if(memT.get('B'+b.id)&&memT.get('B'+b.id).k===key)return memT.get('B'+b.id).v;
+function tour(b){if(ecB(b))return tourE(b);const T=Object.assign({},DEFT,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const n=P.N.length,key=JSON.stringify([LANG,T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]);if(memT.get('B'+b.id)&&memT.get('B'+b.id).k===key)return memT.get('B'+b.id).v;
   let hf=700,W=null;for(let i=0;i<3;i++){W=tourUn(T,P,n,hf);const h=Math.max(...W.sem.map(s=>s.R.D.h));if(Math.abs(h-hf)<1)break;hf=h;}
   memT.set('B'+b.id,{k:key,v:W});return W;}
 function tourUn(T,P,n,hf){const E0=P.N.map(x=>x[1]),e=E0[0],D=e.D,vil=VIL12.find(v=>v[0]===T.vil),nx=e.nx,ny=e.ny,W={T,P,n,e,vil,D,nx,ny,X:e.X,Y:e.Y,E:E0,ko:[]};

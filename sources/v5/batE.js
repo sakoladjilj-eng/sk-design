@@ -43,7 +43,7 @@ function ventE(W,d){const T=W.T,e=W.e,n=W.n,B=d==='x'?e.LY:e.LX,pr=d==='x'?e.LX:
   /* hauteur de référence devant : une bande de hauteur b en bas, une en haut, des tranches entre les deux */
   const zr=z=>H<=B?H:z<=B?B:z>H-B?H:z,L=W.z.map((z,j)=>{const lo=j?(W.z[j-1]+z)/2:z/2,hi=j<n-1?(z+W.z[j+1])/2:z,q=lt7Qp(D,zr(hi)),hh=hi-lo;return{z,zr:zr(hi),qp:q.qp,wk:(q.qp*cD+q0.qp*cE)*co,B,hh,F:(q.qp*cD+q0.qp*cE)*co*B*hh};});return{L,F:L.map(x=>x.F),cD,cE,co,hd,B,q0};}
 /* ---------- tout le calcul ---------- */
-function tourE(b){const T=Object.assign({},DEFTE,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const key=JSON.stringify(['ec',T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]),M0=memT.get('B'+b.id);if(M0&&M0.k===key)return M0.v;
+function tourE(b){const T=Object.assign({},DEFTE,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const key=JSON.stringify(['ec',LANG,T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]),M0=memT.get('B'+b.id);if(M0&&M0.k===key)return M0.v;
   let hf=500,df=+T.df,W=null;for(let i=0;i<4;i++){W=tourE1(Object.assign({},T,{df}),P,hf);const h=Math.max(...W.sem.map(s=>s.R.D.h),...W.semM.map(s=>s.h)),q=Math.max(+T.df,h+200);if(Math.abs(h-hf)<1&&q===df)break;hf=h;df=q;}
   memT.set('B'+b.id,{k:key,v:W});return W;}
 const LCB=['g','w','m','e'];
