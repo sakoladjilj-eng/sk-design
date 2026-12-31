@@ -3,7 +3,7 @@
 const RD16='#c0392b',BD16='#1f5fa8',GD16='#1e8a5a',KD='#55606b';
 /* petits outils de dessin */
 const D16={
-  t:(x,y,s,c,a,z)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="font-size:${z||12}px;fill:${c||'#26333b'};text-anchor:${a||'middle'};paint-order:stroke;stroke:#fff;stroke-width:3px"${c===GD16?' data-ac="e"':''}>${s}</text>`,
+  t:(x,y,s,c,a,z)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" style="font-size:${z||12}px;fill:${c||'#26333b'};text-anchor:${a||'middle'};paint-order:stroke;stroke:#fff;stroke-width:3px"${c===GD16?' data-ac="e"':''}>${dc6(s)}</text>`,
   p:(d,c,w,x)=>`<path d="${d}" fill="none" stroke="${c||KD}" stroke-width="${w||1.2}" stroke-linejoin="round" stroke-linecap="round" ${x||''}/>`,
   r:(x,y,w,h,x2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#eceff1" stroke="${KD}" stroke-width="1" ${x2||''}/>`,
   /* cote horizontale, puis verticale */
@@ -52,7 +52,7 @@ function dpo16(o){const{D,b,h,hc,ln,KL}=o,F=[],X=D16,dB=Math.max(...o.inf.map(dm
 function dre16(D,d,dal){const W=460,H=170,X=D16,l=lab16(d,D,dal?D.acier_dalle:0),ll=Math.max(300,1.2*l.la);let s='';
   if(d>25&&!dal){for(const[y,x]of[[56,150],[96,320]])s+=X.p(`M20,${y}H440`,BD16,3)+`<rect x="${x-20}" y="${y-8}" width="40" height="16" rx="3" fill="#dfe5e8" stroke="${KD}"/>`;s+=X.h(150,320,130,`≥ 35d = ${35*d}`,0,1);return fg16(t('Jonction par manchon, barre de {0}',d),pg16d('59','GB 50010 §8.4.2'),W,H,s,t('Au-delà de 25 mm, une barre tendue ne se recouvre pas.'));}
   s+=X.p('M20,50H190M110,56H440',BD16,2.6)+X.p('M20,104H360M280,110H440',BD16,2.6)+X.h(110,190,30,`ll = ${n16(ll)}`,BD16)+X.h(280,360,136,`ll = ${n16(ll)}`,BD16,1)+X.h(150,320,82,`≥ 1,3 ll = ${n16(1.3*ll)}`);
-  return fg16(t('Recouvrement, barre de {0}',d),pg16d('60-61','GB 50010 §8.4.3'),W,H,dc6(s),t('Un quart des barres au plus au même endroit. Dans cette zone, étriers à {0} mm au plus.',Math.min(100,5*d)));}
+  return fg16(t('Recouvrement, barre de {0}',d),pg16d('60-61','GB 50010 §8.4.3'),W,H,s,t('Un quart des barres au plus au même endroit. Dans cette zone, étriers à {0} mm au plus.',Math.min(100,5*d)));}
 /* ---------- poteau ---------- */
 function dkz16(o){const{D,c,prop,T}=o,X=D16,F=[],g=groupes(prop),n=nb16(prop),d=dm(prop),z=lirePas(T)||{d:8,s:200},k=n/4+1,ll=rc50(d,D),man=d>25,sr=Math.min(100,5*d);
   {const W=360,H=330,xa=130,xb=214,yf=286;let s=X.r(40,yf,270,26)+X.r(xa,24,xb-xa,yf-24)+X.p(`M${xa-6},24l${(xb-xa)/2+3},-5 6,10 ${(xb-xa)/2+3},-5`,KD,1);const y1=yf-92,g2=y1-28,y2=g2-92;
@@ -60,7 +60,7 @@ function dkz16(o){const{D,c,prop,T}=o,X=D16,F=[],g=groupes(prop),n=nb16(prop),d=
     else{s+=X.p(`M${xa+12},${yf+20}V${y1}M${xa+18},${yf-2}V26`,BD16,2.4)+X.p(`M${xb-12},${yf+20}V${y2}M${xb-18},${g2}V26`,BD16,2.4)+X.v(y1,yf,xa-16,`ll = ${n16(ll)}`,BD16)+X.v(y2,g2,xb+18,`ll = ${n16(ll)}`,BD16,1)+X.v(g2,y1,xb+18,`≥ 0,3 ll = ${n16(.3*ll)}`,0,1);}
     for(let y=yf-10;y>34;y-=(!man&&y>y2-4)?14:26)s+=X.p(`M${xa+5},${y}H${xb-5}`,GD16,1.1);
     s+=X.h(xa,xb,yf+38-(0),`${c}`,0,1).replace(/$/,'')+X.t(xa-16,50,tx(T),GD16,'end')+(man?'':X.t(xb+18,yf-16,`Φ${z.d}@${Math.min(z.s,sr)}`,GD16,'start'))+X.t(xb+18,50,tx(prop),BD16,'start');
-    F.push(fg16(t(man?'Jonction des barres du poteau':'Recouvrement des barres du poteau'),pg16d('60-63','GB 50010 §8.4.3, §8.4.4'),W,H+18,dc6(s),man?t('Une barre sur deux à chaque niveau.'):`ll = 1,4 la. ${t('Une barre sur deux à chaque niveau. Cadres à {0} mm au plus dans la zone de recouvrement.',sr)}`));}
+    F.push(fg16(t(man?'Jonction des barres du poteau':'Recouvrement des barres du poteau'),pg16d('60-63','GB 50010 §8.4.3, §8.4.4'),W,H+18,s,man?t('Une barre sur deux à chaque niveau.'):`ll = 1,4 la. ${t('Une barre sur deux à chaque niveau. Cadres à {0} mm au plus dans la zone de recouvrement.',sr)}`));}
   {const W=360,H=250,s0=170,x0=40,y0=30,K=s0/c,a=(D.cB+z.d/2)*K,r=Math.max(4,d*K/2);let s=X.r(x0,y0,s0,s0)+`<rect x="${x0+a}" y="${y0+a}" width="${s0-2*a}" height="${s0-2*a}" rx="5" fill="none" stroke="${GD16}" stroke-width="2"/>`;const u=i=>a+r+2+(s0-2*(a+r+2))*i/(k-1);
     for(let i=1;i<k-1;i++)s+=X.p(`M${x0+u(i)-r-1},${y0+a+3}V${y0+s0-a-3}`,GD16,1.3)+X.p(`M${x0+a+3},${y0+u(i)-r-1}H${x0+s0-a-3}`,GD16,1.3);
     for(let i=0;i<k;i++)for(const[p,q]of i&&i<k-1?[[i,0],[i,k-1],[0,i],[k-1,i]]:[[i,0],[i,k-1]])s+=`<circle cx="${(x0+u(p)).toFixed(1)}" cy="${(y0+u(q)).toFixed(1)}" r="${r}" fill="${BD16}"/>`;
