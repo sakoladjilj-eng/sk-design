@@ -5800,5 +5800,7 @@ Object.assign(TR,{
 "Cadres qui suspendent les poutres secondaires (EN 1992-1-1 §9.2.5)":["Links hanging the secondary beams (EN 1992-1-1 §9.2.5)", "悬吊次梁的附加箍筋（EN 1992-1-1 §9.2.5）"],
 "Appui de rive sur mur":["End support on a wall", "端支座（墙）"],
 "Détails cotés.":["Dimensioned details.", "构造详图。"],
-"À la fin de chaque page de « Calcul » : le bout des barres sur l’appui de rive, leur longueur sur les appuis, les crochets, les recouvrements, le pied du poteau et la semelle, dessinés avec les nombres du projet et l’article de l’Eurocode.":["At the end of each “Calculation” page: bar ends on the edge support, bar lengths over the supports, hooks, laps, column foot and footing, drawn with the project’s own numbers and the Eurocode clause.", "每个「计算」页末尾：边支座处钢筋端部、支座上钢筋长度、弯钩、搭接、柱脚与基础，用本项目的数值绘制，并注明欧洲规范条文。"]
+"À la fin de chaque page de « Calcul » : le bout des barres sur l’appui de rive, leur longueur sur les appuis, les crochets, les recouvrements, le pied du poteau et la semelle, dessinés avec les nombres du projet et l’article de l’Eurocode.":["At the end of each “Calculation” page: bar ends on the edge support, bar lengths over the supports, hooks, laps, column foot and footing, drawn with the project’s own numbers and the Eurocode clause.", "每个「计算」页末尾：边支座处钢筋端部、支座上钢筋长度、弯钩、搭接、柱脚与基础，用本项目的数值绘制，并注明欧洲规范条文。"],
+"moment en travée, sens court":["span moment, short way", "跨中弯矩（短向）"],
+"moment en travée, sens long":["span moment, long way", "跨中弯矩（长向）"]
 });
