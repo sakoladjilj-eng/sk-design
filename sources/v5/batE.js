@@ -2,17 +2,20 @@
    Les étages sont des planchers des Modèles 7 et 10. Rien ne vient des normes chinoises : seules la page et les écritures d'équilibre du portique sont communes.
    Séisme faible : ductilité basse (DCL), q = 1,5. Séisme fort : ossature ductile (DCM), dans ducE.js. */
 const DEFTE={H1:0,vb:24,ter:'III',ag:.05,site:'B',spc:'1',sol:'arg',qRd:200,df:1500,bs:'C25/30',red:0,cs:0},ecB=b=>!!(b&&b.nrm==='ec');
-const DIME={7:['hs','b_sec','h_sec','b_pp','h_pp'],10:['hs','b_x','h_x','b_y','h_y']},SYNE={7:['nx','ny','Lx','Ly','n_sec','H','beton','acier','expo','aac','gG','gQ','kl0'],10:['nx','ny','Lx','Ly','Lxs','Lys','H','beton','acier','expo','aac','gG','gQ','kl0']};
+const DIME={7:['hs','b_sec','h_sec','b_pp','h_pp'],10:['hs','b_x','h_x','b_y','h_y']},SYNE={7:['nx','ny','Lx','Ly','Lxs','Lys','n_sec','H','beton','acier','expo','aac','gG','gQ','kl0'],10:['nx','ny','Lx','Ly','Lxs','Lys','H','beton','acier','expo','aac','gG','gQ','kl0']};
 /* ψ0 selon la catégorie (EN 1990 tableau A1.1) */
 const psi0E=c=>c==='E1'?1:c==='H'?0:.7;
 /* réactions d'une poutre continue : charge répartie et forces de chaque travée */
-function reaE(L,W){const X=eTrois(L,W),R=new Array(L.length+1).fill(0);L.forEach((l,i)=>{let a=W[i].w*l/2,b=a;for(const[x,p]of W[i].P){a+=p*(l-x)/l;b+=p*x/l;}const d=(X[i+1]-X[i])/l;R[i]+=a+d;R[i+1]+=b-d;});return R;}
+function reaE(L,W){const X=eTrois(L,W),R=new Array(L.length+1).fill(0);L.forEach((l,i)=>{let a=W[i].w*l/2,b=a;for(const[x,p]of W[i].U?W[i].P.concat(eU3(W[i].U)):W[i].P){a+=p*(l-x)/l;b+=p*x/l;}const d=(X[i+1]-X[i])/l;R[i]+=a+d;R[i+1]+=b-d;});return R;}
 /* ---------- un étage : trame, charge de chaque poteau, poutres des files ---------- */
 function etgE(p){const m=p.mod,z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z)),M0=memT.get(p.id);if(M0&&M0.k===k)return M0.v;let v=null;
   try{const R=m===7?calcul7(Object.assign({},DEF7,z.I||{},{lat:'',n_niv:1}),z.pose||{}):calcul10(Object.assign({},DEF10,z.I||{},{n_niv:1}),z.pose||{}),D=R.D,cum=a=>a.reduce((o,x)=>(o.push(o[o.length-1]+x),o),[0]);
     {const Ec=D.Ecm*1e3;v={m,ec:1,D,R,hd:D.hs,H:D.H*1000,c0:D.poteau};
       const fam=(o,f,nm)=>({o,nm,b:o.b,h:o.h,hf:o.hf,sup:o.sup.Apr,bd:o.bd.Apr,inf:Math.min(o.rv.Apr,o.it?o.it.Apr:1e9),etr:o.etr,EI:Ec*lt7I(o.b,o.h,f,o.hf)});
-      if(m===7){Object.assign(v,{X:cum(Array(D.nx).fill(+D.Lx)),Y:cum(Array(D.ny).fill(+D.Ly)),bx:D.b_sec,hx:D.h_sec,by:D.b_pp,hy:D.h_pp});const ns=D.n_sec,n=D.ny*ns,s=D.Ly/ns/1000,LD=Array(n).fill(s),LS=Array(D.nx).fill(D.Lx/1000),LP=Array(D.ny).fill(D.Ly/1000),u=reaE(LD,LD.map(()=>({w:1,P:[]}))),rs=reaE(LS,LS.map(()=>({w:1,P:[]}))),oS=25*D.b_sec*(D.h_sec-D.hs)/1e6,oP=25*D.b_pp*(D.h_pp-D.hs)/1e6;
+      if(m===7&&(D.spe||D.irr)){const Z=des7(R),be=o=>o.b+(o.b1-o.b)/2;Object.assign(v,{X:D.X.slice(),Y:D.Y.slice(),ss:D.YS.slice(),bx:D.b_sec,hx:D.h_sec,by:D.b_pp,hy:D.h_pp});v.cols=[];for(let k=0;k<=D.ny;k++)for(let i=0;i<=D.nx;i++){const a=i===0||i===D.nx,b=k===0||k===D.ny,c=Z.cols.find(c=>c.i===i&&c.k===k);v.cols.push({i,k,t:a&&b?'coin':a||b?'rive':'intérieur',G:c.G,Q:c.Q});}
+        const mx=(L,n,q)=>[...Array(n).keys()].map(s=>Math.max(0,...L.map(z=>z[s]?z[s][q]:0))),F=(o,f,nm,L,n)=>L.length?Object.assign(fam(o,f?o.b1:be(o),nm),{g:mx(L,n,0),q:mx(L,n,1)}):null,lx=[...Array(D.ny+1).keys()].map(k=>Z.lig[k*D.n_sec]);
+        v.F={x:[F(R.ps,0,'Poutre secondaire',[lx[0],lx[D.ny]],D.nx),F(R.ps,1,'Poutre secondaire',lx.slice(1,-1),D.nx)],y:[F(R.pp,0,'Poutre principale',[Z.pr[0],Z.pr[D.nx]],D.ny),F(R.pp,1,'Poutre principale',Z.pr.slice(1,-1),D.ny)]};}
+      else if(m===7){Object.assign(v,{X:cum(Array(D.nx).fill(+D.Lx)),Y:cum(Array(D.ny).fill(+D.Ly)),bx:D.b_sec,hx:D.h_sec,by:D.b_pp,hy:D.h_pp});const ns=D.n_sec,n=D.ny*ns,s=D.Ly/ns/1000,LD=Array(n).fill(s),LS=Array(D.nx).fill(D.Lx/1000),LP=Array(D.ny).fill(D.Ly/1000),u=reaE(LD,LD.map(()=>({w:1,P:[]}))),rs=reaE(LS,LS.map(()=>({w:1,P:[]}))),oS=25*D.b_sec*(D.h_sec-D.hs)/1e6,oP=25*D.b_pp*(D.h_pp-D.hs)/1e6;
         v.ss=[...Array(n+1).keys()].map(i=>i*s*1000);const col=(w,ws,wp)=>rs.map(r=>{const P=u.map(a=>r*(a*w+ws)),W=LP.map((_,k)=>({w:wp,P:[...Array(ns-1).keys()].map(q=>[(q+1)*s,P[k*ns+q+1]])})),Z=reaE(LP,W);return{Z:Z.map((a,k)=>a+P[k*ns]),W};}),CG=col(R.da.g,oS,oP),CQ=col(+D.q_k,0,0);
         v.cols=[];for(let k=0;k<=D.ny;k++)for(let i=0;i<=D.nx;i++){const a=i===0||i===D.nx,b=k===0||k===D.ny;v.cols.push({i,k,t:a&&b?'coin':a||b?'rive':'intérieur',G:CG[i].Z[k],Q:CQ[i].Z[k]});}
         const eq=(z,l)=>z.w+z.P.reduce((s,[x,p])=>s+p*x*(l-x)/l*6/(l*l),0),li=(i,C)=>C[i].W.map((z,k)=>eq(z,LP[k])),mx=(A,n)=>[...Array(n).keys()].map(q=>Math.max(...A.map(a=>a[q]))),be=o=>o.b+(o.b1-o.b)/2,ki=[...Array(D.ny-1).keys()].map(k=>u[(k+1)*ns]),ii=[...Array(D.nx-1).keys()].map(i=>i+1);

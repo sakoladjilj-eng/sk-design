@@ -11,7 +11,7 @@ function lt7Qp(D,z){const[z0,zm]=LTER[D.ter]||LTER.III,y=Math.max(z,zm),kr=.19*M
 const lt7Ip=(x,L)=>{if(x<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(x<=L[i][0])return L[i-1][1]+(L[i][1]-L[i-1][1])*(x-L[i-1][0])/(L[i][0]-L[i-1][0]);return L[L.length-1][1];};
 /* inertie d'une poutre avec la dalle qui participe */
 function lt7I(b,h,bf,hf){const A1=(bf-b)*hf,A2=b*h,y=(A1*hf/2+A2*h/2)/(A1+A2);return((bf-b)*hf**3/12+A1*(y-hf/2)**2+b*h**3/12+A2*(y-h/2)**2)/1e12;}
-function lat7(R){const D=R.D,n=+D.n_niv,h=+D.H,Ht=n*h,X=D.nx*D.Lx/1e3,Y=D.ny*D.Ly/1e3,A=X*Y,a=D.poteau,nc=(D.nx+1)*(D.ny+1),nl=D.ny*D.n_sec+1,Ec=D.Ecm*1e3,hc=h-D.h_pp/1e3,psE=D.psi2,p0=psi0E(String(D.cat)),sc=[...Array(n).keys()];
+function lat7(R){const D=R.D,n=+D.n_niv,h=+D.H,Ht=n*h,X=D.X[D.nx]/1e3,Y=D.Y[D.ny]/1e3,A=X*Y,a=D.poteau,nc=(D.nx+1)*(D.ny+1),nl=D.ny*D.n_sec+1,Ec=D.Ecm*1e3,hc=h-D.h_pp/1e3,psE=D.psi2,p0=psi0E(String(D.cat)),sc=[...Array(n).keys()];
   /* poids d'un niveau */
   const pc=25*a*a/1e6*h,Gk=R.da.g*A+(nl*X*D.b_sec*(D.h_sec-D.hs)+(D.nx+1)*Y*D.b_pp*(D.h_pp-D.hs))/1e6*25+nc*pc,Qk=D.q_k*A,L={n,h,Ht,X,Y,Gk,Qk,dir:{},po:[],psE};
   /* imperfection : inclinaison de l'ensemble (§5.2) */

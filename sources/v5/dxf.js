@@ -35,7 +35,7 @@ function dxPlans(m){const o=[];if(m===1){const p0=PFS;try{for(const[k]of PFSH){P
 function dxPlansE(m){const S=(h,g,ti,i,n,u)=>[feuille10(m,h,m3Hatch()+g,t(ti),i,n),u],sem=(i,n)=>eF(F=>{const D=F.D;return[S(560,m6Pl(120,46,520,440,{bars:1}),'Plan de la semelle',i,n,1/Math.min(520/D.l,440/D.b)),S(330,m6Co(8,0,744,322,{bars:1}),'Coupe de la semelle',i+1,n,1/Math.min(634/(D.l+500),296/(D.df+530)))];});
   return xDox(`m${m}fer`,()=>{const R=XM.R,D=R.D,P='Plan de ferraillage';XM.pfm=0;
     if(m===8)return sem(1,2);
-    if(m===7)return[S(560,e7Pl(0,0,760,556,{fer:2,sem:1}),P,1,3,1/Math.min(690/(D.nx*D.Lx+D.sl),512/(D.ny*D.Ly+D.sl))),...sem(2,3)];
+    if(m===7)return[S(560,e7Pl(0,0,760,556,{fer:2,sem:1}),P,1,3,1/Math.min(690/(D.X[D.nx]+D.sl),512/(D.Y[D.ny]+D.sl))),...sem(2,3)];
     if(m===10)return[S(560,pl10(0,0,760,556,{fer:1}),P,1,3,1/Math.min(686/(D.X[D.nx]+D.poteau),510/(D.Y[D.ny]+D.poteau))),...sem(2,3)];
     if(m===11)return av3(R,()=>[S(400,m3GPl(760,30,330,'fer').o,P,1,1,1/m3Sc(760).s)]);
     if(m===13){const e=R.off*2000;return[S(560,m5GPl(6,4,740,552,'fer'),P,1,1,1/Math.min(700/(D.Lx+e),520/(D.Ly+e)))];}
