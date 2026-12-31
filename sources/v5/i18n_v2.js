@@ -5760,5 +5760,18 @@ Object.assign(TR,{
 "Une valeur par travée, séparées par des espaces.":["One value per span, separated by spaces.", "每跨一个数值，用空格隔开。"],
 "Portées différentes.":["Unequal spans.", "不等跨。"],
 "Dans « Autres réglages », donne une portée par travée, en longueur ou en largeur, dans les deux types de plancher. Chaque type de barre suit la travée la plus défavorable.":["In “Other settings”, give one span per bay, lengthwise or widthwise, for both types of floor. Each type of bar follows the worst span.", "在“其他设置”中，可为每一跨分别输入长向或短向跨度，两种楼面都可以。每类钢筋按最不利的一跨配置。"],
-"travées {0} à {1}":["spans {0} to {1}", "第 {0} 至 {1} 跨"]
+"travées {0} à {1}":["spans {0} to {1}", "第 {0} 至 {1} 跨"],
+"les poutres secondaires":["the secondary beams", "次梁"],
+"les poutres principales":["the primary beams", "主梁"],
+"les poutres en longueur":["the lengthwise beams", "长向梁"],
+"les poutres en largeur":["the widthwise beams", "短向梁"],
+"secondaires":["secondary", "次梁"],
+"principales":["primary", "主梁"],
+"Le logiciel essaie des dizaines de dalles, de poutres et de bétons. Il ne garde que les planchers où toutes les vérifications passent, flèche et fissures comprises.":["The software tries dozens of slabs, beams and concretes. It only keeps the floors where every check passes, including deflection and cracks.", "软件会尝试数十种板厚、梁尺寸和混凝土强度，只保留全部验算（包括挠度和裂缝）都通过的楼面。"],
+"CO₂ : béton C25/30 181 kg/m³, C45/55 273 kg/m³, acier 615 kg/t. Ce sont des moyennes allemandes (déclarations EN 15804, fabrication seule) : remplace-les par celles de ton fournisseur pour un vrai bilan.":["CO₂: concrete C25/30 181 kg/m³, C45/55 273 kg/m³, steel 615 kg/t. These are German averages (EN 15804 declarations, production only): use your supplier’s values for a real assessment.", "CO₂：C25/30 混凝土 181 kg/m³，C45/55 为 273 kg/m³，钢筋 615 kg/t。以上为德国平均值（EN 15804 声明，仅生产阶段）：正式评估请采用供应商的数据。"],
+"Contrôle sur le bâtiment entier : {0} / {1}":["Checking on the whole building: {0} / {1}", "在整栋建筑上校核：{0} / {1}"],
+"Ton bâtiment d’aujourd’hui ne passe pas partout. Les propositions passent.":["Your current building does not pass everywhere. The proposals do.", "目前的建筑并非全部通过，这些方案均通过。"],
+"Pour tous les planchers du bâtiment ensemble. Les totaux comptent aussi les poteaux et les semelles, recalculés.":["For all the floors of the building together. The totals also include the recalculated columns and footings.", "对建筑的所有楼面统一优化。总量也包括重新计算的柱和基础。"],
+"Trouve mieux.":["Find better.", "找更优方案。"],
+"Dans « Résultats », ou dans « Planchers » pour un bâtiment : le logiciel essaie d’autres dimensions et d’autres bétons, et propose moins d’acier, moins de CO₂ ou des poutres plus basses. Pour un bâtiment, chaque proposition est contrôlée avec les poteaux, les semelles, le vent et le séisme.":["In “Results”, or in “Floors” for a building: the software tries other dimensions and other concretes, and offers less steel, less CO₂ or shallower beams. For a building, each proposal is checked with the columns, the footings, the wind and the earthquake.", "在“结果”中（建筑则在“楼面”中）：软件尝试其他尺寸和混凝土强度，给出用钢更少、碳排放更少或梁高更小的方案。对于建筑，每个方案都会连同柱、基础、风和地震一起校核。"]
 });

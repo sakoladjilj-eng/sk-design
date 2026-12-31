@@ -257,6 +257,7 @@ function lx16(h,id){let L=null;try{L=rx16(id);}catch(e){}return L&&L.length?h+lr
 
 /* ---------- 6. traductions ---------- */
 Object.assign(TR,{
+"Eurocode : « Trouve mieux » cherche moins d’acier, moins de CO₂ ou des poutres plus basses, pour un plancher ou pour tout un bâtiment.":["Eurocode: “Find better” looks for less steel, less CO₂ or shallower beams, for one floor or a whole building.","欧洲规范：“找更优方案”可为单个楼面或整栋建筑寻找用钢更少、碳排放更少或梁高更小的方案。"],
 "Eurocode, plancher à poutres secondaires : trémies, charges particulières et portées différentes ; le trou de l’escalier est prévu dans les bâtiments. Correction : avec trois parties de dalle par travée, le moment en travée de la poutre principale était compté environ 1 % trop bas.":["Eurocode, floor with secondary beams: openings, special loads and unequal spans; the stair opening is included in buildings. Correction: with three slab parts per span, the span moment of the primary beam was about 1% too low.","欧洲规范次梁楼面：支持洞口、特殊荷载和不等跨；建筑中自动预留楼梯洞口。更正：每跨三块板时，主梁跨中弯矩此前约偏低 1%。"],
 "Eurocode, plancher à grands panneaux : trémies (escalier, ascenseur, gaine) et charges particulières. Dans un nouveau bâtiment, le trou de l’escalier est prévu à chaque étage.":["Eurocode, large-panel floor: openings (staircase, lift, duct) and special loads. In a new building, the staircase hole is included on every floor.","欧洲规范大板格楼盖：洞口（楼梯、电梯、管井）和特殊荷载。新建建筑时，每层自动预留楼梯洞口。"],
 "Eurocode : poteaux reculés du bord dans un plancher à grands panneaux.":["Eurocode: shifted columns in a two-way slab floor.","欧洲规范：双向板楼盖中的柱移位。"],
