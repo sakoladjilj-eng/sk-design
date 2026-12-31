@@ -48,14 +48,14 @@ function m1Res(){const els=elsListe(),n=m1Nv(),P=m1Pbs(),dis=m1Dis(),di=bilDispo
   const ecoH=eco.map(s=>{const c=s.c;return`<div class="bso eco"><div><b>${esc(t(NOMEL[grpOf(c)]))} · ${esc(nomK(c))}</b><small>${t('Posé {0} pour un taux de {1} %',esc(pose[c.k]),f(s.u*100,0))} → <b>${esc(s.txt)}</b></small><small class="dk">${t('−{0} kg sur le plancher',f(-s.dkg,0))}</small></div><button data-bfix="${esc(c.k)}" data-txt="${esc(s.txt)}">${t('Alléger')}</button></div>`;}).join('');
   return bk9(P.length,ban6(P.length,n,t('Ton plancher est conforme'))
   +(kos().length>1?`<div class="acts" style="margin:10px 0 0"><button class="go" data-a="tout">${t('Corriger toutes les barres en un clic')}</button></div>`:'')
-  +P.map((x,i)=>card(x,i)).join(''))+mxCarte()+dxCarte()+avCarte()+chgHTML()+m1Lignes()
+  +P.map((x,i)=>card(x,i)).join(''))+chgHTML()+m1Lignes()
   +(dis.length?f6('dis',`${t('À surveiller')} (${dis.length})`,t('dispositions constructives'),dis.map((x,i)=>card(x,P.length+i,'av')).join('')):'')
   +f6('ver',t('Voir les {0} vérifications',n),'',`<div class="m3wr">${m1TabV()}</div><div class="chips">${R.pre.map(p=>`<span class="${p.ok?'':'wn'}">${p.ok?'✓':'!'} ${esc(tx(p.lab))} · ${esc(tx(p.txt))}</span>`).join('')}</div>${dok.length?lignes([[t('Disposition')],[t('Constat')]],dok.map(x=>[esc(x.titre),esc(x.constat)])):''}`)
   +trPli(1)
   +(eco.length?f6('eco',`${t('Alléger')} (${eco.length})`,t('barres plus lourdes que nécessaire'),ecoH):'')
   +f6('var',t('Comparer des variantes'),t('enregistrer cet état et le comparer à un autre'),varHTML().replace(/^<h3>[\s\S]*?<\/h3>/,''))
   +f6('jrn',t('Journal de tes choix'),t('ce que tu as changé, et pourquoi'),jrHTML())
-  +(di.length?f6('inf',t('Bon à savoir'),'',di.map(x=>bilCard('bin',esc(x.titre),'',esc(x.constat),esc(x.pourquoi),null,null,x.ref)).join('')):'')
+  +(di.length?f6('inf',t('Bon à savoir'),'',di.map(x=>bilCard('bin',esc(x.titre),'',esc(x.constat),esc(x.pourquoi),null,null,x.ref)).join('')):'')+outs20(pqBouton(),mxCarte(),dxCarte(),avCarte())
   +f6('not',t('Données de la note de calcul'),t('comparer avec la note, ou y revenir'),(same()?lignes([[t('Grandeur')],[t('Logiciel'),1],[t('Note'),1],[t('Écart'),1]],comparaison(R).map(([l,a,b])=>{const e=Math.abs(a-b)/Math.abs(b)*100;return[esc(tx(l)),f(a,2),f(b,2),`<span class="${e<0.1?'ok':'wn'}">${f(Math.round(e*100)/100||0,2)} %</span>`];})):`<p class="nt">${t('Tes données ne sont plus celles de la note : la comparaison revient quand tu y reviens.')}</p>`)+`<div class="acts"><button data-a="note0">${t('Revenir aux données et armatures de la note')}</button></div>`);}
 /* ---------- Calcul : un élément à la fois, en quelques lignes ---------- */
 const m1Pick=(g,L,k)=>{L=L||checksOf(g).filter(c=>etapes(c));k=k||FOC[g];return L.length>1?`<div class="seg s6 pk6" role="group">${L.map(c=>`<button data-m1f="${esc(c.k)}" aria-pressed="${k===c.k}"${EV[c.k].v.ok?'':' class="ko"'}>${c.type==='etr'?`${t('Étriers')} · `:''}${esc(nomK(c))}</button>`).join('')}</div>`:'';};

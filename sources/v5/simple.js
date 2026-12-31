@@ -46,7 +46,7 @@ function tb3Render(){const b=$('#tb3'),p=$('#tp3'),src=HOMEV?null:tb3Src();docum
 /* ---------- en-tête commun ---------- */
 const LGN={fr:'FR',en:'EN',zh:'中文'};
 function head6(){il11();vis13();const S=(q,l)=>{const b=$(q);if(!b)return;b.title=t(l);b.setAttribute('aria-label',t(l));const s=b.querySelector('span');if(s)s.textContent=t(l);},m=MOD6.find(x=>x[0]===modAct());
-  $('#bn9').textContent=HOMEV?'SK DESIGN':projNom();$('#sl').textContent=HOMEV||!m?'':t(m[1]);{const b=HOMEV?null:batDe(prjCur()),r=$('#rb12');r.hidden=!b;if(b){r.dataset.bop=b.id;r.querySelector('span').textContent=b.nom;r.title=t('Retour au bâtiment « {0} »',b.nom);}}S('#env9','Envoyer');
+  {const bb=HOMEV==='bat'?batCur():null;$('#bn9').textContent=bb?bb.nom:HOMEV?'SK DESIGN':projNom();$('#sl').textContent=bb?t('Bâtiment'):HOMEV||!m?'':t(m[1]);}{const b=HOMEV?null:batDe(prjCur()),r=$('#rb12');r.hidden=!b;if(b){r.dataset.bop=b.id;r.querySelector('span').textContent=b.nom;r.title=t('Retour au bâtiment « {0} »',b.nom);}}S('#env9','Envoyer');
   S('#undo','Annuler');S('#redo','Rétablir');S('#afb','Affichage et unités');S('#gdb','Guide d’utilisation');S('#mn9b','Menu');S('#pzb','Présenter');S('#pzm','Présenter');prefTheme();zmApply();S('#q9b','Chercher');$('#brand').title=t('Accueil');$('#lgc').textContent=LGN[LANG]+' ▾';$('#lgc').setAttribute('aria-label',t('Langue'));
   document.querySelectorAll('.top [data-lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===LANG));const q=$('#q6');q.placeholder=t('Chercher : flèche, mes barres, note…');q.setAttribute('aria-label',t('Chercher'));$('#fsb').textContent=t(FULL?'Quitter le plein écran':'Plein écran');}
 /* la recherche s'ouvre avec la loupe ou Ctrl+K ; le menu « ⋯ » range ce qui sert moins souvent */

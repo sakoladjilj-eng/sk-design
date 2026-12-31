@@ -25,7 +25,7 @@ function batCreer(nom,o){prjGarde();const b={id:'b'+prjId().slice(1),nom:nom11(n
   if(o.esc&&n>1){const h=Math.round(o.H*1000),lg=o.usg==='log',E=Object.assign({},DEF4,{H:h,nc:Math.max(3,Math.min(24,Math.round(h/2/155))),usg:lg?'elo':'epu',q_k:lg?2:3.5,psiq:lg?.4:.3});batPart(b,4,t('Escalier'),E,{},Object.assign({rl:'esc'},n>2?{nb:n-1}:{}));}
   /* un projet de départ jamais rempli laisse sa place */
   const p0=prjCur(),v=PRJ.list.find(p=>p.bat===b.id);if(v&&p0&&!p0.mod&&!p0.nom&&!p0.ex&&!p0.bat){PRJ.list=PRJ.list.filter(p=>p!==p0);try{localStorage.removeItem(PPRE+p0.id);}catch(e){}PRJ.cur=v.id;prjApply(donnees11Lue(v));}
-  prjSave();BATC=b.id;batFixe(b);BTAB='don';BTID=b.id;BNIV=0;if(typeof BT3==='object'){BT3.pt=null;}showBat(b.id);const ko=batSom(b).ko;toast(ko?t('Bâtiment créé : {0} à revoir.',ko):t('Bâtiment créé et dimensionné : tout passe.'));return b;}
+  prjSave();BATC=b.id;batFixe(b);BTAB='vue';BTID=b.id;BNIV=0;if(typeof BT3==='object'){BT3.pt=null;}showBat(b.id);const ko=batSom(b).ko;toast(ko?t('Bâtiment créé : {0} à revoir.',ko):t('Bâtiment créé et dimensionné : tout passe.'));return b;}
 const donnees11Lue=p=>{try{return JSON.parse(localStorage.getItem(PPRE+p.id));}catch(e){return null;}};
 /* la fenêtre : une seule page de questions simples */
 function npBat(){const o=NP.o||(NP.o=NB13()),num=(k,l,u,pas,mn,mx)=>`<label class="m2f"><span>${esc(t(l))}${u?` (${u})`:''}</span><input type="number" inputmode="decimal" data-nq="${k}" value="${o[k]}" step="${pas}" min="${mn}" max="${mx}"></label>`,sel=(k,l,h)=>`<label class="m2f"><span>${esc(t(l))}</span><select data-nq="${k}">${h}</select></label>`,op=L=>L.map(([a,x])=>`<option value="${esc(a)}"${String(a)===String(o[k0])?' selected':''}>${esc(x)}</option>`).join('');let k0='';

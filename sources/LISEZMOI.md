@@ -19,7 +19,7 @@
 
 - Modèle 1 : `engine.js`, `engine2.js`, `m1simple.js`, `flow.js`, `draw.js`. Modèle 2 : `m2*.js`. Modèle 3 : `m3*.js`. Escalier, caissons, semelle : `m4*.js`, `m5*.js`, `m6*.js`, cadre commun `mk.js`, `mk2.js`.
 - Eurocode : `ec.js`, `ec7.js`, `ec7ui.js`. Rien n'est partagé avec les calculs chinois.
-- Bâtiment entier : `tour.js`, `bat*.js`.
+- Bâtiment entier : `tour.js`, `bat*.js`. Vue d'ensemble, usage par niveau (`b.T.ord`) et règles d'ensemble : `vue20.js`.
 - Règles 16G101-1 : `regles16.js`, dessins cotés `det16.js`. Les 120 retouches de `outils/regles-16g101/` sont déjà dans ces modules : ne pas relancer `appliquer.py`.
 - Seconde méthode et exemples publiés : `preuve.js`.
 - Traductions : `i18n_v2.js`, et la fin des modules récents.

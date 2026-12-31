@@ -47,7 +47,7 @@ const pc10=u=>Number.isFinite(u)?f(u*100,0)+' %':'—';
 function car10(g){const m=g.L.reduce((a,b)=>(!b.ok&&a.ok)||(b.ok===a.ok&&!(b.u<=a.u))?b:a),ko=g.L.some(x=>!x.ok),S=g.els?{t:'els'}:sec10(g.L[0].at),D=S?dim10(S):'';
   let K=(S&&S.kv||g.L.filter(x=>!x.els||g.els).map(x=>[x.typ.split(/[,，]/)[0],x.val.replace(/<br>/g,' · '),!x.ok])).slice();if(ko&&!(S&&S.kv))K.sort((a,b)=>(b[2]?1:0)-(a[2]?1:0));return{nom:g.nom,L:g.L,els:!!g.els,m,ko,S,D,K:K.slice(0,2),pc:pc10(m.u)};}
 function t9(L){const G=grp10(L);if(T9CAP){T9CAP=G;return'';}
-  return tuiles10(fig10(modAct()))+pqBouton()+`<div class="t9 t11">${G.map((g,i)=>{const c=car10(g),{m,ko}=c;
+  return tuiles10(fig10(modAct()))+`<div class="t9 t11">${G.map((g,i)=>{const c=car10(g),{m,ko}=c;
     const h=`<span class="hd11"><span><b class="nm">${g.nom}</b>${c.D?`<small>${c.D}</small>`:''}</span><em>${c.pc} <span class="et ${ko?'ko':'ok'}">${ko?'!':'✓'}</span></em></span><span class="ra6${ko?' ko':''}"><i style="width:${Number.isFinite(m.u)?Math.min(100,Math.max(2,m.u*100)):100}%"></i></span><span class="bd11">${coupe10(c.S)}<span class="kv11">${c.K.map(([a,b,k])=>`<span${k?' class="ko"':''}><small>${a}</small><b>${b}</b></span>`).join('')}</span></span>`;
     if(g.L.length===1&&!g.els)return`<button class="un9${ko?' ko':''}" ${m.at}>${h}</button>`;
     const id='el:'+i;return`<details class="${ko?'ko':''}" data-op="${id}"${OP[id]?' open':''}><summary>${h}</summary><div class="in9">${g.L.map(x=>`<button class="lg6${x.ok?'':' ko'}" ${x.at}><span class="ty">${x.pre?`${x.pre}<br>`:''}${x.typ}</span><b class="vb">${x.val}</b><span class="p9">${pc10(x.u)}</span><span class="et ${x.ok?'ok':'ko'}">${x.ok?'✓':'!'}</span></button>`).join('')}</div></details>`;}).join('')}</div>`;}
