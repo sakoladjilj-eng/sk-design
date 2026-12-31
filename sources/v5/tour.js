@@ -177,7 +177,7 @@ const NT12={coin:'Poteau d’angle','rive':'Poteau de rive','intérieur':'Poteau
 function tourQte(W){const Q={pot:{kg:0,V:0,D:{}},sem:{kg:0,V:0,D:{}}};/* mêmes formules, longueurs et cadres selon la norme du bâtiment */if(W.mur&&W.mur.length)Q.mur=qte17(W);const put=(q,d,kg,y)=>{q.kg+=kg;q.D[y+d]=(q.D[y+d]||0)+kg;};
   W.pot.forEach((r,j)=>W.typ.forEach(t0=>{const o=r.t[t0],x=W.E[j],D=x.D,m=nPot17(W,j,t0),h=W.h[j]*1000,c=r.c;Q.pot.V+=m*(c/1000)**2*(h-x.hd)/1000;if(!o.arm)return;
     const a=o.arm,cB=D.cB||D.cn||20;put(Q.pot,a.d,kgm(a.d)*(h+rc50(a.d,D))/1000*a.nb*m,sy16('l',D));if(!o.cad.p)return;const{p,s,s2,k}=o.cad,ns=nCad(W,j,c,s,s2,a.d,D),cr=2*cro16(p);put(Q.pot,p,kgm(p)*(4*(c-2*cB)+cr+2*Math.max(0,k-2)*(c-2*cB+cr))/1000*ns*m,sy16('e',D));}));
-  W.sem.forEach(s=>{const m=s.nb;Q.sem.V+=m*(W.ec?XD[8].vol(s.R):m6Vol(s.R)).V;xWith6(s.R).forEach(g=>put(Q.sem,g.d,g.kg*m,sy16(cn16(6,g),s.R.D)));});return Q;}
+  W.sem.forEach(s=>{const m=s.nb;Q.sem.V+=m*(W.ec?XD[8].vol(s.R):m6Vol(s.R)).V;xWith6(s.R).forEach(g=>put(Q.sem,g.d,g.kg*m,sy16(cn16(6,g),s.R.D)));});for(const m of W.semM||[]){Q.sem.V+=sfV(m);barSF(W,m,(z,r,ro,c,d,L,n)=>put(Q.sem,d,kgm(d)*L/1000*n,sy16('l',W.D)));}return Q;}
 /* cadres serrés près des nœuds : max(c, hn/6, 500), et hn/3 au pied du bâtiment (GB 50010 §11.4.12) */
 const zSer=(W,j,c)=>{const x=W.E[j],hn=W.h[j]*1000-Math.max(x.hx,x.hy);return{hn,lt:Math.max(c,hn/6,500),lb:j===0?Math.max(c,hn/3,500):Math.max(c,hn/6,500)};};
 /* dans la zone de recouvrement, cadres à min(100 ; 5d) au plus (16G101-1 p. 60) */

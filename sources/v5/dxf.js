@@ -42,7 +42,7 @@ function dxPlansE(m){const S=(h,g,ti,i,n,u)=>[feuille10(m,h,m3Hatch()+g,t(ti),i,
     if(m===14){const g=R.g;return[S(560,m9Pl(90,66,580,425,{bars:1}),'Plan de la fondation',1,2,1/Math.min(580/g.l,425/(D.ty==='fil'?Math.min(g.b,Math.max(2500,1.1*g.l)):g.b))),S(360,m9Co(8,0,744,346,{bars:1}),'Coupe de la fondation',2,2,1/Math.min(624/(g.l+500),320/(D.df+Math.max(420,g.l/14)+110+(D.ty==='pie'?Math.min(+D.lp,Math.max(1800,.9*g.l)):0))))];}
     return[S(560,m4GPl(16,14,690,520,false),P,1,1,1/Math.min(690/R.G.X,520/R.G.Y))];});}
 /* plan des semelles du bâtiment */
-function dxSemelles(b,W){const w=1000,e=Math.max(...W.sem.map(s=>s.R.D.l))/2,p=bPlanS(W,w),h=+/viewBox="0 0 \d+ (\d+)"/.exec(p)[1],s=W.sem[0].R.D,I=[[t('Projet'),b.nom,1.2],[t('Feuille'),t('Plan des semelles'),1.5],[t('Béton · acier'),`${s.beton} · ${s.acier}`,.95],[t('Date'),new Date().toLocaleDateString(LOC[LANG]),.75],['N°','S-01 / 1',.6]];
+function dxSemelles(b,W){const w=1000,e=Math.max(...W.sem.map(s=>s.R.D.l/2),...(W.semM||[]).map(m=>sfB(W,m)/2)),p=bPlanS(W,w),h=+/viewBox="0 0 \d+ (\d+)"/.exec(p)[1],s=(W.sem[0]?W.sem[0].R:W.semM[0]).D,I=[[t('Projet'),b.nom,1.2],[t('Feuille'),t('Plan des semelles'),1.5],[t('Béton · acier'),`${s.beton} · ${s.acier}`,.95],[t('Date'),new Date().toLocaleDateString(LOC[LANG]),.75],['N°','S-01 / 1',.6]];
   return[`<svg viewBox="-30 -30 ${w+60} ${h+114}" width="${w}">${p.replace(/^<svg[^>]*>|<\/svg>$/g,'')}${cart10(-20,-20,w+40,h+94,I,1.2)}</svg>`,(W.X[W.nx]+2*e)/(w-34)];}
 function dxfFaire(){const O=[],P=[];if(HOMEV==='bat'){const b=batCur(),W=b.T?tour(b):null;for(const p of batPz(b.id))P.push(...batAvec(p,m=>dxPlans(m)));if(W)P.push(dxSemelles(b,W));}else P.push(...dxPlans(modAct()));
   /* feuilles côte à côte, quatre par rangée */

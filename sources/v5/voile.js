@@ -13,16 +13,16 @@ function mursDe(T,e){const S={},put=(d,k,s)=>{const n=d==='x'?e.nx:e.ny,m=d==='x
 const pou17=(x,d,k,s)=>{const D=x.D;if(!D.vd){const m=d==='x'?x.ny:x.nx;return(k>0?1:0)+(k<m?1:0);}return d==='x'?(m2Has(D,s,k)?1:0)+(m2Has(D,s,k-1)?1:0):(m2Has(D,k,s)?1:0)+(m2Has(D,k-1,s)?1:0);};
 const col17=(x,i,k)=>{const M=x.cm17||(x.cm17=Object.fromEntries(x.cols.map(c=>[c.i+'_'+c.k,c])));return M[i+'_'+k]||null;};
 /* ---------- une file : matrice des rotations en bande, puis raideur latérale réduite aux planchers ---------- */
-function lig17(W,cs,d,k){const{n,h,E:E0}=W,e=E0[0],x=d==='x',X=(x?e.X:e.Y).map(v=>v/1000),Ec=W.D.Ec*1e3,V=[],at=c=>x?[c,k]:[k,c],mu=W.murs.filter(w=>w.d===d&&w.k===k);
+function lig17(W,cs,d,k){const{n,h,E:E0}=W,e=E0[0],x=d==='x',X=(x?e.X:e.Y).map(v=>v/1000),Ec=(W.ec?W.D.Ecm/2:W.D.Ec)*1e3,V=[],at=c=>x?[c,k]:[k,c],mu=W.murs.filter(w=>w.d===d&&w.k===k);
   for(let c=0;c<X.length;c++){const w=mu.find(w=>c>=w.a&&c<=w.b);if(w){if(c===w.a)V.push({w,a:w.a,b:w.b,x:(X[w.a]+X[w.b])/2,g:(X[w.b]-X[w.a])/2});}else V.push({a:c,b:c,x:X[c],g:0});}
   const m=V.length,N=n*m,bw=m+1,K=[...Array(N)].map(()=>new Float64Array(bw+1)),Ku=[...Array(N)].map(()=>new Map()),Kuu=[...Array(n)].map(()=>new Float64Array(n)),C=[],B=[],add=(a,b,v)=>{if(a>b)[a,b]=[b,a];K[a][b-a]+=v;},au=(r,j,v)=>Ku[r].set(j,(Ku[r].get(j)||0)+v);
   for(let j=0;j<n;j++){const R=[],x0=E0[j],bb=(x?x0.bx:x0.by)/1000,hh=(x?x0.hx:x0.hy)/1000,I0=bb*hh**3/12;
     V.forEach((v,q)=>{let EI=0,ph=0;const H=h[j];if(v.w){const t=W.tw[j]/1000,Lw=2*v.g,c=cs[j]/1000,A=t*Lw;/* ailes : murs perpendiculaires qui touchent un bout, 6 fois l'épaisseur de chaque côté (GB 50010 §9.4.3) */
-        let I=t*Lw**3/12+2*Math.max(0,c-t)*c*(Lw/2)**2;for(const z of[v.w.a,v.w.b]){const p=W.murs.filter(o=>o.d!==d&&o.k===z&&k>=o.a&&k<=o.b);for(const o of p)I+=((k>o.a?1:0)+(k<o.b?1:0))*6*t*t*(Lw/2)**2;}
+        let I=t*Lw**3/12+2*Math.max(0,c-t)*c*(Lw/2)**2;for(const z of[v.w.a,v.w.b]){if(W.ec){I+=ailE(W,v.w,z,k,j,x0)*t*(Lw/2)**2;continue;}const p=W.murs.filter(o=>o.d!==d&&o.k===z&&k>=o.a&&k<=o.b);for(const o of p)I+=((k>o.a?1:0)+(k<o.b?1:0))*6*t*t*(Lw/2)**2;}
         EI=Ec*I;ph=12*EI*1.2/(.4*Ec*A*H*H);}else{const[i,kk]=at(v.a);if(col17(x0,i,kk))EI=Ec*(cs[j]/1000)**4/12;}
       const r=j*m+q,s=EI/(H**3*(1+ph)),o={EI,ph,s,H};R.push(o);if(!EI){add(r,r,1);return;}
       add(r,r,s*(4+ph)*H*H);au(r,j,-6*H*s);Kuu[j][j]+=12*s;if(j){const b=r-m;add(b,b,s*(4+ph)*H*H);add(b,r,s*(2-ph)*H*H);au(r,j-1,6*H*s);au(b,j,-6*H*s);au(b,j-1,6*H*s);Kuu[j-1][j-1]+=12*s;Kuu[j][j-1]-=12*s;Kuu[j-1][j]-=12*s;}});C.push(R);
-    const P=[];for(let q=0;q<m-1;q++){const v=V[q],u=V[q+1],s0=v.b,ct=pou17(x0,d,k,s0),l=X[u.a]-X[v.b];if(!ct){P.push(null);continue;}const EI=Ec*I0*(ct>1?2:1.5),a1=v.g,a2=u.g,z=EI/l**3,k4=[[12,6*l,-12,6*l],[6*l,4*l*l,-6*l,2*l*l],[-12,-6*l,12,-6*l],[6*l,2*l*l,-6*l,4*l*l]].map(r=>r.map(y=>y*z)),T1=[-a1,-1,0,0],T2=[0,0,a2,-1],pr=(A,b)=>A.reduce((s,y,i)=>s+y*k4[i].reduce((q,w,g)=>q+w*b[g],0),0),r=j*m+q;
+    const P=[];for(let q=0;q<m-1;q++){const v=V[q],u=V[q+1],s0=v.b,ct=pou17(x0,d,k,s0),l=X[u.a]-X[v.b];if(!ct){P.push(null);continue;}const EI=W.ec?x0.pb[d][k][s0].B.EI/2:Ec*I0*(ct>1?2:1.5),a1=v.g,a2=u.g,z=EI/l**3,k4=[[12,6*l,-12,6*l],[6*l,4*l*l,-6*l,2*l*l],[-12,-6*l,12,-6*l],[6*l,2*l*l,-6*l,4*l*l]].map(r=>r.map(y=>y*z)),T1=[-a1,-1,0,0],T2=[0,0,a2,-1],pr=(A,b)=>A.reduce((s,y,i)=>s+y*k4[i].reduce((q,w,g)=>q+w*b[g],0),0),r=j*m+q;
       add(r,r,pr(T1,T1));add(r+1,r+1,pr(T2,T2));add(r,r+1,pr(T1,T2));P.push({l,k4,T1,T2,ct,s:s0});}B.push(P);}
   for(let i=0;i<N;i++){const p=K[i][0];for(let r=1;r<=bw&&i+r<N;r++){const v=K[i][r];if(!v)continue;const c=v/p;for(let s=r;s<=bw&&i+s<N;s++)K[i+r][s-r]-=c*K[i][s];}}
   const sol=b=>{for(let i=0;i<N;i++){const c=b[i]/K[i][0];if(c)for(let r=1;r<=bw&&i+r<N;r++)b[i+r]-=c*K[i][r];}for(let i=N-1;i>=0;i--){let v=b[i];for(let r=1;r<=bw&&i+r<N;r++)v-=K[i][r]*b[i+r];b[i]=v/K[i][0];}return b;};
@@ -30,7 +30,8 @@ function lig17(W,cs,d,k){const{n,h,E:E0}=W,e=E0[0],x=d==='x',X=(x?e.X:e.Y).map(v
   const Z=[];for(let j=0;j<n;j++){const b=new Float64Array(N);for(let r=0;r<N;r++){const v=Ku[r].get(j);if(v)b[r]=v;}Z.push(sol(b));}
   const Kl=Kuu.map(r=>Array.from(r));for(let r=0;r<N;r++)for(const[i,v]of Ku[r])for(let j=0;j<n;j++)Kl[i][j]-=v*Z[j][r];
   /* efforts pour un déplacement u des planchers, et une charge répartie éventuelle qv(j, poutre) */
-  const eff=(u,qv)=>{const b=new Float64Array(N);if(u)for(let r=0;r<N;r++)for(const[j,v]of Ku[r])b[r]-=v*u[j];const Fq=[];if(qv)for(let j=0;j<n;j++)for(let q=0;q<m-1;q++){const P=B[j][q];if(!P)continue;const w=qv(j,P),l=P.l,g=[-w*l/2,-w*l*l/12,-w*l/2,w*l*l/12],r=j*m+q;Fq[r]=g;for(let i=0;i<4;i++){b[r]+=P.T1[i]*g[i];b[r+1]+=P.T2[i]*g[i];}}
+  const eff=(u,qv,mn)=>{const b=new Float64Array(N);if(u)for(let r=0;r<N;r++)for(const[j,v]of Ku[r])b[r]-=v*u[j];const Fq=[];if(qv)for(let j=0;j<n;j++)for(let q=0;q<m-1;q++){const P=B[j][q];if(!P)continue;const w=qv(j,P),l=P.l,g=[-w*l/2,-w*l*l/12,-w*l/2,w*l*l/12],r=j*m+q;Fq[r]=g;for(let i=0;i<4;i++){b[r]+=P.T1[i]*g[i];b[r+1]+=P.T2[i]*g[i];}}
+    if(mn)for(let j=0;j<n;j++)for(let q=0;q<m;q++)b[j*m+q]+=mn(j,q);
     sol(b);const o=new Float64Array(n*(7*m));/* par niveau : m×(Mt, Mb, V, N) puis (m−1)×(Ml, Mr, V) */for(let j=0;j<n;j++){const z=j*7*m;for(let q=0;q<m;q++){const c=C[j][q];if(!c.EI)continue;const H=c.H,s=c.s,tt=b[j*m+q],tb=j?b[(j-1)*m+q]:0,ut=u?u[j]:0,ub=u&&j?u[j-1]:0;
         o[z+4*q]=s*(6*H*ub+(2-c.ph)*H*H*tb-6*H*ut+(4+c.ph)*H*H*tt);o[z+4*q+1]=s*(6*H*ub+(4+c.ph)*H*H*tb-6*H*ut+(2-c.ph)*H*H*tt);o[z+4*q+2]=s*(-12*ub-6*H*tb+12*ut-6*H*tt);}
       for(let q=0;q<m-1;q++){const P=B[j][q];if(!P)continue;const t1=b[j*m+q],t2=b[j*m+q+1],D=P.T1.map((v,i)=>v*t1+P.T2[i]*t2),F=P.k4.map((r,i)=>r.reduce((s,v,g)=>s+v*D[g],0)-(qv?Fq[j*m+q][i]:0)),y=z+4*m+3*q;o[y]=F[1];o[y+1]=F[3];o[y+2]=(F[1]+F[3])/P.l;}}
@@ -53,8 +54,8 @@ function lat17(W,cs,G,alp,lmin,vent,Q0){const{n,h,E:E0}=W,e=E0[0],L=[];for(let k
   const Mj=Ms.map(z=>{const a=z.xc-x0,b=z.yc-y0,m=z.m;return[[m,0,-m*b],[0,m,m*a],[-m*b,m*a,m*(z.r2+a*a+b*b)]];}),Lm=Mj.map(M=>{const l=[[0,0,0],[0,0,0],[0,0,0]];for(let i=0;i<3;i++)for(let j=0;j<=i;j++){let s=M[i][j];for(let k=0;k<j;k++)s-=l[i][k]*l[j][k];l[i][j]=i===j?Math.sqrt(s):s/l[j][j];}return l;}),
     fw=(l,v)=>{const a=v[0]/l[0][0],b=(v[1]-l[1][0]*a)/l[1][1];return[a,b,(v[2]-l[2][0]*a-l[2][1]*b)/l[2][2]];},bk=(l,v)=>{const c=v[2]/l[2][2],b=(v[1]-l[2][1]*c)/l[1][1];return[(v[0]-l[1][0]*b-l[2][0]*c)/l[0][0],b,c];};
   let A=K.map(r=>Array.from(r));for(let c=0;c<N;c++)for(let i=0;i<n;i++){const v=fw(Lm[i],[A[3*i][c],A[3*i+1][c],A[3*i+2][c]]);for(let p=0;p<3;p++)A[3*i+p][c]=v[p];}A=A.map(r=>{for(let i=0;i<n;i++){const v=fw(Lm[i],[r[3*i],r[3*i+1],r[3*i+2]]);for(let p=0;p<3;p++)r[3*i+p]=v[p];}return r;});
-  const ei=jac17(A),psT=W.murs.length?.75:.7,M=ei.w.map((w,q)=>({w:Math.max(w,1e-9),q})).sort((a,b)=>a.w-b.w).slice(0,Math.min(N,18)).map(({w,q})=>{const u=[];for(let i=0;i<n;i++)u.push(...bk(Lm[i],[ei.V[3*i][q],ei.V[3*i+1][q],ei.V[3*i+2][q]]));const T0=2*Math.PI/Math.sqrt(w),mu=[0,1].map(d=>Mj.reduce((s,m,i)=>s+m[d][0]*u[3*i]+m[d][1]*u[3*i+1]+m[d][2]*u[3*i+2],0));return{w,T0,T:psT*T0,u,g:mu};});
-  const mt=Ms.reduce((a,z)=>a+z.m,0),out={x:null,y:null,L,modes:M,psT,mt,x0,y0};
+  const ei=jac17(A),psT=W.ec?1:W.murs.length?.75:.7,M=ei.w.map((w,q)=>({w:Math.max(w,1e-9),q})).sort((a,b)=>a.w-b.w).slice(0,Math.min(N,18)).map(({w,q})=>{const u=[];for(let i=0;i<n;i++)u.push(...bk(Lm[i],[ei.V[3*i][q],ei.V[3*i+1][q],ei.V[3*i+2][q]]));const T0=2*Math.PI/Math.sqrt(w),mu=[0,1].map(d=>Mj.reduce((s,m,i)=>s+m[d][0]*u[3*i]+m[d][1]*u[3*i+1]+m[d][2]*u[3*i+2],0));return{w,T0,T:psT*T0,u,g:mu};});
+  const mt=Ms.reduce((a,z)=>a+z.m,0),out={x:null,y:null,L,modes:M,psT,mt,x0,y0};if(W.ec)Object.assign(out,{K,dep});
   const cqc=(R)=>{const a=R[0].length,o=new Float64Array(a),z=.05;for(let p=0;p<R.length;p++)for(let q=p;q<R.length;q++){const l=R[q].T/R[p].T,lm=l>1?1/l:l,ro=8*z*z*(1+lm)*Math.pow(lm,1.5)/((1-lm*lm)**2+4*z*z*lm*(1+lm)**2),k=(p===q?1:2)*ro;if(k<1e-5)continue;const A=R[p],B=R[q];for(let i=0;i<a;i++)o[i]+=k*A[i]*B[i];}for(let i=0;i<a;i++)o[i]=Math.sqrt(Math.max(0,o[i]));return o;};
   for(const d of['x','y']){const id=d==='x'?0:1,Ld=L.filter(l=>l.d===d),B5=.05*(d==='x'?e.LY:e.LX);
     /* tout ce qu'on veut combiner : efforts de chaque file, glissements, tranchant d'étage, tranchant porté par les poteaux et par les murs */
@@ -67,10 +68,11 @@ function lat17(W,cs,G,alp,lmin,vent,Q0){const{n,h,E:E0}=W,e=E0[0],L=[];for(let k
     const Fe=lb.F,sF=Fe.reduce((a,v)=>a+v,0),FF=Fe.map(v=>v*lb.V[0]/sF),bt=new Float64Array(N);FF.forEach((v,j)=>{bt[3*j+2]=v*B5;});const[Ut]=solL17(K,[bt]),rt=tout(Ut,new Array(n).fill(0)),fin=r.map((v,i)=>k*(v+Math.abs(rt[i])));{const c=fin.length-4*n;for(let j=0;j<n;j++)fin[c+j]=k*r[c+j];}
     const Eo=lire(fin),vt=vent(d),Fw=vt.map(v=>v.F),bw=new Float64Array(N);Fw.forEach((v,j)=>{const x=E0[j],xm=x.LX/2,ym=x.LY/2;bw[3*j+id]=v;bw[3*j+2]=d==='x'?-v*(ym-y0):v*(xm-x0);});const[Uw]=solL17(K,[bw]),Wo=lire(tout(Uw,Fw));
     /* au moins 20 % de l'effort total pour les poteaux (GB/T 50011 §6.2.13) */
-    const mw=Ld.some(l=>l.V.some(v=>v.w)),Vm=Math.max(...Eo.Vc),kf=Eo.Vc.map(v=>mw&&v>0?Math.max(1,Math.min(.2*Eo.V[0],1.5*Vm)/v):1),T1=M.filter(m=>m.g[id]**2/mt>.1)[0]||M[0];
+    const mw=Ld.some(l=>l.V.some(v=>v.w)),Vm=Math.max(...Eo.Vc),kf=Eo.Vc.map(v=>!W.ec&&mw&&v>0?Math.max(1,Math.min(.2*Eo.V[0],1.5*Vm)/v):1),T1=M.filter(m=>m.g[id]**2/mt>.1)[0]||M[0];
     /* part du moment de renversement prise par les poteaux au pied (GB/T 50011 §6.1.3) */
     const Mf=Eo.Vc.reduce((a,v,j)=>a+v*h[j],0),M0=Eo.V.reduce((a,v,j)=>a+v*h[j],0);
     out[d]={T1:T1.T,T0:T1.T0,a1:alp(T1.T),FE:lb.V[0],F:FF.map(v=>v*k),k,part,Ld,kf,mw,rf:mw?Math.min(1,Mf/M0):1,vt,Fw,E:oss17(Eo,Ld,n,kf),V:oss17(Wo,Ld,n,null),dE:Array.from(Eo.dr).map((v,j)=>v/h[j]),dV:Array.from(Wo.dr).map((v,j)=>v/h[j]),tq:1,dn:0,tors:Math.max(...Array.from(Eo.dr).map((v,j)=>2*Math.max(Eo.d0[j],Eo.d1[j])/(Eo.d0[j]+Eo.d1[j])))};}
+  if(W.ec)for(const d of['x','y']){const id=d==='x'?0:1;out[d].st=F=>{const b=new Float64Array(N);F.forEach((v,j)=>{b[3*j+id]=v;b[3*j+2]=d==='x'?-v*(Ms[j].yc-y0):v*(Ms[j].xc-x0);});const[U]=solL17(K,[b]),Ld=out[d].Ld;let P=Ld.map(l=>l.eff(dep(l,U))),li=new Map(),V=[],z=new Array(n).fill(0);Ld.forEach((l,i)=>li.set(l.k,{l,o:P[i]}));F.reduceRight((a,v,j)=>V[j]=a+v,0);return oss17({V,Vc:z,Vw:z,F,li},Ld,n,null);};}
   /* torsion : première période en rotation par rapport à la première en translation (JGJ 3 §3.4.5) */
   const rot=M.filter(m=>{const a=(m.g[0]**2+m.g[1]**2)/mt;return a<.2;})[0];out.rt=rot?rot.T0/Math.max(out.x.T0,out.y.T0):0;return out;}
 /* mêmes noms que l'autre calcul : col[j][file][poteau], N, bm ; plus les murs */
