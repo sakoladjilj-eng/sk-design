@@ -257,6 +257,7 @@ function lx16(h,id){let L=null;try{L=rx16(id);}catch(e){}return L&&L.length?h+lr
 
 /* ---------- 6. traductions ---------- */
 Object.assign(TR,{
+"Les autres fondations en Eurocode 2 : semelle filante, semelle sous deux poteaux, radier et pieux. « Dis-lui ton projet » comprend maintenant tous les ouvrages en Eurocode 2, et les radiers, pieux et semelles filantes dans les deux normes.":["Other foundations in Eurocode 2: strip footing, footing under two columns, raft and piles. “Tell it your project” now understands every structure in Eurocode 2, and rafts, piles and strip footings in both codes.","欧洲规范新增其他基础：条形基础、双柱联合基础、筏板和桩基础。“一句话描述项目”现在支持欧洲规范的全部构件，并能识别两种规范下的筏板、桩基和条形基础。"],
 "Eurocode 2 : plancher à caissons, avec ses poutres croisées calculées ensemble et ses poutres de rive.":["Eurocode 2: grid floor, with its crossing beams computed together and its edge beams.","Eurocode 2：井字楼盖，交叉梁协同计算，并包括边梁。"],
 "Eurocode 2 : plancher à grands panneaux, avec ses poutres dans les deux sens, son poteau et sa semelle.":["Eurocode 2: floor with large two-way panels, with beams both ways, its column and its footing.","Eurocode 2：双向板肋梁楼盖，包括两个方向的梁、柱和基础。"],
 "Eurocode 2 : l’escalier et la dalle sur murs ou poutres se calculent maintenant aussi avec l’Eurocode, avec leurs plans, leur 3D et leurs fiches.":["Eurocode 2: the staircase and the slab on walls or beams can now also be designed with the Eurocode, with their drawings, 3D view and sheets.","欧洲规范 2：楼梯和墙或梁支承的板现在也可以按欧洲规范计算，并附图纸、三维视图和计算书。"],
