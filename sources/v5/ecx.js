@@ -1,6 +1,6 @@
 /* ================= Eurocode 2 : briques communes aux projets simples (Modèles 10 à 14) =================
    Mêmes projets que les normes chinoises, mêmes dessins ; les charges, les sections, les barres et les contrôles viennent seulement des Eurocodes. */
-const EQM={7:1,8:6,10:2,11:3,12:4,13:5,14:9,16:15},mB=m=>EQM[m]||m,mEc=m=>m in EQM;
+const EQM={7:1,8:6,10:2,11:3,12:4,13:5,14:9,16:15,18:17},mB=m=>EQM[m]||m,mEc=m=>m in EQM;
 const eR0=(I,DEF,P)=>{const D=eDer(I,DEF);D.cS=D.cB=D.cn;return{D,P:P||{},pbad:{},lines:[],cel:[],ec:1};};
 /* combinaisons : ELU (6.10) et quasi permanente (6.16b) */
 const eElu=(D,g,q)=>D.gG*g+D.gQ*q,eQp=(D,g,q)=>g+D.psi2*q;

@@ -75,12 +75,12 @@ function init16(){const y=document.createElement('style');y.id='ft16';y.textCont
   ob16.observe(document.body,{childList:true,subtree:true,characterData:true});ps16(document.body);fl16();}
 
 /* ---------- 2. nomenclature : la nuance de chaque barre ---------- */
-const cn16=(m,g)=>['etr','cad','epg','poi'].includes(g.c)||m===5&&g.c==='sus'?'e':m===1&&g.f==='dalle'||m===2&&g.f==='lb'||m===3||m===15&&g.c!=='poi'?'d':'l';
-const sn16=(m,g)=>sy16(cn16(m,g),dm16(m)),an16=(m,g)=>gr16(cn16(m,g),dm16(m));
+const cn16=(m,g)=>['etr','cad','epg','poi','spi'].includes(g.c)||m===5&&g.c==='sus'?'e':m===1&&g.f==='dalle'||m===2&&g.f==='lb'||m===3||m===15&&g.c!=='poi'?'d':'l';
+const sn16=(m,g)=>g.c==='cab'?'φs':sy16(cn16(m,g),dm16(m)),an16=(m,g)=>g.c==='cab'?'1860':gr16(cn16(m,g),dm16(m));
 /* récapitulatif : une ligne par nuance et par diamètre */
 function rc16(N,m){const B={};for(const g of N.L){const a=an16(m,g),o=B[a+g.d]||(B[a+g.d]={a,d:g.d,Lt:0,kg:0});o.Lt+=m===1?g.Lt:g.L/1000*g.n*g.ne;o.kg+=g.kg;}
   const L=Object.values(B).sort((x,y)=>x.a<y.a?-1:x.a>y.a?1:x.d-y.d);
-  return lignes([['Φ'],[t('Acier')],[t('Longueur totale (m)'),1],[t('Masse (kg)'),1]],[...L.map(o=>[`<span data-noac>${SY16[o.a]||'Φ'}${o.d}</span>`,o.a,f(o.Lt,0),f(o.kg,0)]),[`<b>${t('Total')}</b>`,'','',`<b>${f(N.tot,0)}</b>`]]);}
+  return lignes([['Φ'],[t('Acier')],[t('Longueur totale (m)'),1],[t('Masse (kg)'),1]],[...L.map(o=>[`<span data-noac>${o.a==='1860'?'φs':SY16[o.a]||'Φ'}${o.d}</span>`,o.a,f(o.Lt,0),f(o.kg,0)]),[`<b>${t('Total')}</b>`,'','',`<b>${f(N.tot,0)}</b>`]]);}
 
 /* ---------- 3. barres de côté (腰筋) et leurs épingles : hw ≥ 450, 16G101-1 p. 29 et 90, GB 50010 §9.2.13 ---------- */
 /* épingles : Ø6 si b ≤ 350, Ø8 au-delà ; espacement double de celui des étriers en zone courante ; crochets à 135°, retour max(10d ; 75) */
@@ -257,6 +257,7 @@ function lx16(h,id){if(XM.ec)return lxE(h,id);let L=null;try{L=rx16(id);}catch(e
 
 /* ---------- 6. traductions ---------- */
 Object.assign(TR,{
+"Nouveau : poutre précontrainte. Une longue portée tenue par des câbles : tracé, pertes une par une, fissures, flèche, ancrages, plan et 3D.":["New: prestressed beam. A long span held by cables: profile, losses one by one, cracks, deflection, anchors, drawing and 3D.","新增：预应力梁。大跨度由钢绞线承受：线形、逐项损失、裂缝、挠度、锚固区、图纸和三维。"],
 "Nouveau : le plancher sans poutres entre dans « Un bâtiment », dans les deux versions. Les murs s’ajoutent tout seuls quand il y a du vent ou du séisme, l’épaisseur se règle seule, et chaque tête de poteau est vérifiée avec le vent et le séisme. 3D, rayons X, séisme, poteau enlevé et documents compris.":["New: the flat slab joins “A building”, in both versions. Walls are added by themselves when there is wind or an earthquake, the thickness sets itself, and each column head is checked with wind and earthquake. 3D, X-ray, earthquake, removed column and documents included.","新增：无梁楼盖可用于“一栋建筑”，中国规范版和欧洲规范版均支持。有风或地震时自动加剪力墙，板厚自动确定，每个柱顶节点均按风和地震作用验算。三维、透视、地震、拆除柱和文件均支持。"],
 "Nouveau : le plancher sans poutres (dalle posée directement sur les poteaux, avec ou sans retombée), dans les deux versions. Bandes de dalle, poinçonnement à chaque type de poteau, barres, plan, plan 平法, nomenclature, 3D et export AutoCAD.":["New: the flat slab (slab resting directly on the columns, with or without drop panels), in both versions. Slab strips, punching at each type of column, bars, plan, 平法 plan, bar schedule, 3D and AutoCAD export.","新增：无梁楼盖（楼板直接支承在柱上，可设或不设托板），两个版本均可用。板带计算、各类柱的冲切验算、配筋、平面图、平法图、钢筋表、三维和 AutoCAD 导出。"],
 "Nouveau : dans la 3D du bâtiment, « Séisme » le fait bouger, « Poteau enlevé » montre si les poutres tiennent seules, « Sur la table » le pose chez toi avec le téléphone. Dans les résultats d’un plancher ou d’un escalier : « Combien ça peut porter ? ». Page « Hypothèses et limites » remise à jour.":["New: in the building 3D, “Earthquake” makes it move, “Column removed” shows whether the beams hold on their own, “On the table” places it in your room with the phone. In the results of a floor or a stair: “How much can it carry?”. “Assumptions and limits” page updated.","新增：在建筑三维视图中，“地震”让建筑晃动，“拆掉的柱”显示梁能否自己承担，“放到桌上”用手机把建筑放到真实空间。在楼盖或楼梯的结果页：“能承受多大荷载？”。“假定与限制”页面已更新。"],

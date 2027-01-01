@@ -1,6 +1,6 @@
 /* ================= combien ça peut porter ? Le calcul à l'envers : sections et barres fixées, on cherche la plus grande charge Q =================
    Aucune règle nouvelle : on relance le calcul ordinaire avec les barres en place, et on monte Q jusqu'à la première vérification qui ne passe plus. */
-const QM={r:null,run:0},QMAX=60,qmPeut=()=>[1,2,3,4,5,7,10,11,12,13,15,16].includes(usMod())&&!!usI()&&'q_k'in usI();
+const QM={r:null,run:0},QMAX=60,qmPeut=()=>[1,2,3,4,5,7,10,11,12,13,15,16,17].includes(usMod())&&!!usI()&&'q_k'in usI();
 /* fige les barres et les dimensions du projet ouvert ; rend essai(Q) → liste de ce qui ne passe pas : {g: élément, l: détail, s: flèche ou fissures} */
 function qmFige(){const m=usMod(),tx1=v=>String(v||'').replace(/\s*\(.*\)\s*$/,''),L0=c=>String(typeof c.lab==='function'?c.lab():t(c.lab||'')).replace(/\s*[（(](GB|JGJ|EN)[^)）]*[)）]/g,'');
   if(m===1){const P=Object.assign({},pose),J=Object.assign({},I,{lk:{dalle:false,ps:false,pp:false},h_dalle:R.D.h_dalle,b_sec:R.D.b_sec,h_sec:R.D.h_sec,b_pp:R.D.b_pp,h_pp:R.D.h_pp,poteau:R.D.poteau});const fam=s=>/KL1|principale/.test(s)?'pp':/L1|secondaire/.test(s)?'ps':/oteau/.test(s)?'pot':'dalle';
