@@ -9,20 +9,20 @@ const PCSEC={T:'En T : la dalle est coulée avec la poutre',R:'Rectangulaire : l
 const DEF17={v:1,L:18000,ent:4000,hd:120,sec:'T',trace:'p',q_k:3.5,e_revet:30,e_enduit:15,beton:'C40',acier:'HRB400',acier_etr:'HRB400',env:'1',psiq:.5,tens:'a',scon:.75,acr:6,kap:.0015,mu:.25,fcp:80,nu:.2,gamma_ba:25,gamma_mortier:20,gamma_enduit:17,gG:1.3,gQ:1.3};
 const M17LIM={L:[8000,30000],ent:[1000,10000],hd:[80,300],h:[400,2600],b:[250,1000],q_k:[0,25],e_revet:[0,100],e_enduit:[0,40],scon:[.4,.75],acr:[1,10],kap:[0,.01],mu:[0,.6],fcp:[75,100],gG:[1,2],gQ:[1,2]};
 const M17DIM={h:'Hauteur de la poutre',b:'Largeur de la poutre'};
-const pcTor=x=>{const m=/(\d+)\s*[x×*X]\s*(\d+)/.exec(String(x||''));return m?{n:+m[1],s:+m[2]}:null;},pcNom=z=>`${z.n}×${z.s}φs15.2`;
-EVL.tor=(o,x)=>{const z=pcTor(x);if(!z)return{bad:'format attendu : 2×7φs15.2'};if(z.n<1||z.n>4||!PCG[z.s])return{bad:'1 à 4 câbles de 3, 4, 5, 6, 7, 8, 9 ou 12 torons'};const A=z.n*z.s*PCT.A,ok=A>=o.As_ret-1e-6;return{txt:pcNom(z),A,ok,msg:ok?'':'pas assez de torons'};};
-ECN.tor=()=>{const C=[];for(let n=1;n<5;n++)for(const s of PCS)C.push([pcNom({n,s}),n*s*PCT.A]);return C;};
+const pcTor=x=>{const m=/(\d+)\s*[x×*X]\s*(\d+)/.exec(String(x||''));return m?{n:+m[1],s:+m[2]}:null;},pcNom=(z,e)=>`${z.n}×${z.s}${e?'T':'φs'}15.2`;
+EVL.tor=(o,x)=>{const z=pcTor(x);if(!z)return{bad:'format attendu : 2×7'};if(z.n<1||z.n>4||!PCG[z.s])return{bad:'1 à 4 câbles de 3, 4, 5, 6, 7, 8, 9 ou 12 torons'};const A=z.n*z.s*PCT.A,ok=A>=o.As_ret-1e-6;return{txt:pcNom(z,o.ec),A,ok,msg:ok?'':'pas assez de torons'};};
+ECN.tor=o=>{const C=[];for(let n=1;n<5;n++)for(const s of PCS)C.push([pcNom({n,s},o&&o.ec),n*s*PCT.A]);return C;};
 /* section : rectangle b × h et aile bf × hf ; M = [[y, aire]] : trous (aire négative) et acier (aire en équivalent béton) */
 function pcSec(D,M){const w=(D.bf-D.b)*D.hf,P=[[D.h/2,D.b*D.h,D.b*D.h**3/12],[D.hf/2,w,(D.bf-D.b)*D.hf**3/12],...M.map(([y,a])=>[y,a,0])];let A=0,S=0;for(const[y,a]of P){A+=a;S+=a*y;}const yt=S/A;let I=0;for(const[y,a,i]of P)I+=i+a*(y-yt)**2;return{A,I,yt,yb:D.h-yt,Wt:I/yt,Wb:I/(D.h-yt)};}
 /* place des gaines au milieu et aux bouts ; cb, cs : béton sous la gaine et sur le côté */
-function pcLay(D,z,a){const di=PCG[z.s],de=di+7,G=pcSec(D,[]),ho=Math.max(50,1.5*de),vt=Math.max(50,de),two=z.n>1&&2*D.cg+2*de+ho<=D.b+1e-6,nr=two?Math.ceil(z.n/2):z.n,o={n:z.n,s:z.s,di,de,two,nr,Ap:z.n*z.s*PCT.A};
+function pcLay(D,z,a){const di=PCG[z.s],de=di+7,G=pcSec(D,[]),ho=Math.max(50,D.esp?de:1.5*de),vt=Math.max(50,de),cu=D.esp?Math.max(D.cdp,de+10,D.cB+60):D.cu,cg=D.esp?Math.max(D.cdp,de+10):D.cg,two=z.n>1&&2*cg+2*de+ho<=D.b+1e-6,nr=two?Math.ceil(z.n/2):z.n,o={n:z.n,s:z.s,di,de,two,nr,Ap:z.n*z.s*PCT.A,cu,cg};
   /* aux bouts : les ancrages les uns au-dessus des autres, centrés sur le centre de la section */
   const pk=a||PCA0[z.s],free=z.n>1?(D.h-100-pk)/(z.n-1):0,sa=z.n>1?Math.min(D.b,Math.floor(free/10)*10):0,H2=(z.n-1)*sa/2+pk/2+50;o.pk=pk;o.sa=sa;o.ancOk=2*H2<=D.h+1e-6&&(z.n<2||sa>=pk+20)&&pk<=D.b-40;
-  const dr=D.trace==='d',yl=D.h-D.cu-de/2,y0=dr?D.h-H2:Math.max(H2,Math.min(D.h-H2,G.yt));o.ye=[...Array(z.n)].map((_,i)=>y0+(i-(z.n-1)/2)*sa).reverse();
+  const dr=D.trace==='d',yl=D.h-cu-de/2,y0=dr?D.h-H2:Math.max(H2,Math.min(D.h-H2,G.yt));o.ye=[...Array(z.n)].map((_,i)=>y0+(i-(z.n-1)/2)*sa).reverse();
   o.ym=dr?o.ye.slice():[...Array(z.n)].map((_,i)=>yl-Math.floor(two?i/2:i)*(de+vt));o.um=[...Array(z.n)].map((_,i)=>two&&!dr?(i===z.n-1&&i%2===0?0:(i%2?1:-1)*(de+ho)/2):0);
   const m=L=>L.reduce((a,b)=>a+b,0)/L.length;o.ype=m(o.ye);o.ypm=m(o.ym);o.f=o.ypm-o.ype;o.y=x=>o.ype+o.f*(1-(2*x/D.Lc-1)**2);o.yi=(i,x)=>o.ye[i]+(o.ym[i]-o.ye[i])*(1-(2*x/D.Lc-1)**2);o.pen=x=>8*o.f/D.Lc**2*(D.Lc/2-x);
   /* rayon de la gaine la plus courbée (m) */
-  const fm=Math.max(...o.ye.map((y,i)=>Math.abs(o.ym[i]-y)));o.rc=o.f>1?D.Lc**2/(8*o.f)/1000:0;o.rmin=fm>1?D.Lc**2/(8*fm)/1000:0;o.place=two||D.b>=2*D.cg+de;return o;}
+  const fm=Math.max(...o.ye.map((y,i)=>Math.abs(o.ym[i]-y)));o.rc=o.f>1?D.Lc**2/(8*o.f)/1000:0;o.rmin=fm>1?D.Lc**2/(8*fm)/1000:0;o.place=two||D.b>=2*cg+de;return o;}
 /* tension le long du câble : frottement puis recul de l'ancrage ; rate : perte relative par mètre ; x et Lc en mm */
 function pcTen(D,c,T){const Ll=(T.deux?D.Lc/2:D.Lc)/1000,m=T.sig*T.rate,lf=m>0?Math.sqrt(T.a*T.E/1000/m):Infinity,dr=!(c.rc>0),cst=T.a*T.E/1000/Ll;const d=x=>{x/=1000;const L=D.Lc/1000;return T.deux?Math.min(x,L-x):x;};
   return{Ll,m,lf,fr:x=>T.sig*(1-Math.exp(-T.rate*d(x))),re:x=>{const u=d(x);if(dr)return cst;return lf<=Ll?Math.max(0,2*m*(lf-u)):cst-m*Ll+2*m*(Ll-u);}};}
@@ -102,7 +102,7 @@ function pcFin(R){const D=R.D,c=R.c;R.Y3=(D.T?Math.max(D.ent,D.b):Math.max(D.b,1
   R.cel.push({id:'fl',tab:'flex',fam:'po',nm:()=>t('Flexion et fissures'),sub:()=>t('au milieu de la poutre, {0} × {1} mm',f(D.b,0),f(D.h,0))});R.cel.push({id:'et',tab:'tran',fam:'po',nm:()=>t('Effort tranchant'),sub:()=>t('au nu de l’appui')});R.cel.push({id:'an',tab:'ancr',fam:'an',nm:()=>t('Ancrages'),sub:()=>t('{0} plaque(s) à chaque bout de la poutre',c.n),note:()=>t('Plaque de {0} × {0} mm, spirale de {1} mm de diamètre sur {2} mm.',R.A.a,f(R.A.dc,0),R.A.lg)});
   R.els=[{id:'po',fam:'po',cel:'fl',nm:()=>t('Poutre')},...c.ye.map((_,i)=>({id:'c'+i,fam:'ca',cel:'ca',i,nm:()=>t('Câble {0}',i+1)})),{id:'a0',fam:'an',cel:'an',g:0,nm:()=>t('Ancrages, bout gauche')},{id:'a1',fam:'an',cel:'an',g:1,nm:()=>t('Ancrages, bout droit')}];}
 /* place au-dessus des barres du bas, et géométrie : mêmes contrôles dans les deux codes, avec leurs articles */
-function pcChkG(R,add,a){const D=R.D,c=R.c,n=(R.inf.prop.match(/2 lits/)?2:1),dm=Math.max(0,...groupes(R.inf.prop).map(g=>g.d)),cl=D.cu-(D.cB+10+dm*n+(n-1)*25);add('ca','gz',()=>t('Gaines : béton autour et vide entre elles')+a.gz,c.place&&cl>=Math.max(20,dm*.8)-1e-6||D.trace==='d'&&c.place,`${f(D.cg,0)} / ${f(D.cu,0)} mm`,{geo:1,msg:c.place?(cl>=20?'':'Mettre les barres du bas sur un seul lit.'):'Élargir la poutre.'});
+function pcChkG(R,add,a){const D=R.D,c=R.c,n=(R.inf.prop.match(/2 lits/)?2:1),dm=Math.max(0,...groupes(R.inf.prop).map(g=>g.d)),cl=c.cu-(D.cB+10+dm*n+(n-1)*25);add('ca','gz',()=>t('Gaines : béton autour et vide entre elles')+a.gz,c.place&&cl>=Math.max(20,dm*.8)-1e-6||D.trace==='d'&&c.place,`${f(c.cg,0)} / ${f(c.cu,0)} mm`,{geo:1,msg:c.place?(cl>=20?'':'Mettre les barres du bas sur un seul lit.'):'Élargir la poutre.'});
   if(c.rc>0)add('ca','rc',()=>t('Rayon de courbure du câble')+a.rc,c.rmin>=4-1e-9,`${f(c.rmin,1)} ${c.rmin>=4?'≥':'<'} ${f(4,0)} m`,{geo:1,msg:c.rmin>=4?'':'Diminuer la hauteur de la poutre.'});}
 function d17Chk(R){const D=R.D,E=R.E,c=R.c,U=R.U,A=R.A,add=xChk(R),cp=(a,b,u,d)=>`${f(a,d||0)} ${a<=b+1e-6?'≤':'>'} ${f(b,d||0)} ${u}`,o=(k,a,b,m,x)=>Object.assign({geo:1,u:a/b,msg:a<=b+1e-6?'':m},x||{});
   add('ca','sc',()=>t('Tension au vérin : entre 0,4 et 0,75 fptk (GB 50010 §10.1.3)'),D.scon>=.4-1e-9&&D.scon<=.75+1e-9,`σcon = ${f(D.scon,2)} × ${PCT.fptk} = ${f(D.sc,0)} N/mm²`);
