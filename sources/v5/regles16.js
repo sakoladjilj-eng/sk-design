@@ -75,7 +75,7 @@ function init16(){const y=document.createElement('style');y.id='ft16';y.textCont
   ob16.observe(document.body,{childList:true,subtree:true,characterData:true});ps16(document.body);fl16();}
 
 /* ---------- 2. nomenclature : la nuance de chaque barre ---------- */
-const cn16=(m,g)=>['etr','cad','epg'].includes(g.c)||m===5&&g.c==='sus'?'e':m===1&&g.f==='dalle'||m===2&&g.f==='lb'||m===3?'d':'l';
+const cn16=(m,g)=>['etr','cad','epg','poi'].includes(g.c)||m===5&&g.c==='sus'?'e':m===1&&g.f==='dalle'||m===2&&g.f==='lb'||m===3||m===15&&g.c!=='poi'?'d':'l';
 const sn16=(m,g)=>sy16(cn16(m,g),dm16(m)),an16=(m,g)=>gr16(cn16(m,g),dm16(m));
 /* récapitulatif : une ligne par nuance et par diamètre */
 function rc16(N,m){const B={};for(const g of N.L){const a=an16(m,g),o=B[a+g.d]||(B[a+g.d]={a,d:g.d,Lt:0,kg:0});o.Lt+=m===1?g.Lt:g.L/1000*g.n*g.ne;o.kg+=g.kg;}
@@ -257,6 +257,7 @@ function lx16(h,id){if(XM.ec)return lxE(h,id);let L=null;try{L=rx16(id);}catch(e
 
 /* ---------- 6. traductions ---------- */
 Object.assign(TR,{
+"Nouveau : le plancher sans poutres (dalle posée directement sur les poteaux, avec ou sans retombée), dans les deux versions. Bandes de dalle, poinçonnement à chaque type de poteau, barres, plan, plan 平法, nomenclature, 3D et export AutoCAD.":["New: the flat slab (slab resting directly on the columns, with or without drop panels), in both versions. Slab strips, punching at each type of column, bars, plan, 平法 plan, bar schedule, 3D and AutoCAD export.","新增：无梁楼盖（楼板直接支承在柱上，可设或不设托板），两个版本均可用。板带计算、各类柱的冲切验算、配筋、平面图、平法图、钢筋表、三维和 AutoCAD 导出。"],
 "Nouveau : dans la 3D du bâtiment, « Séisme » le fait bouger, « Poteau enlevé » montre si les poutres tiennent seules, « Sur la table » le pose chez toi avec le téléphone. Dans les résultats d’un plancher ou d’un escalier : « Combien ça peut porter ? ». Page « Hypothèses et limites » remise à jour.":["New: in the building 3D, “Earthquake” makes it move, “Column removed” shows whether the beams hold on their own, “On the table” places it in your room with the phone. In the results of a floor or a stair: “How much can it carry?”. “Assumptions and limits” page updated.","新增：在建筑三维视图中，“地震”让建筑晃动，“拆掉的柱”显示梁能否自己承担，“放到桌上”用手机把建筑放到真实空间。在楼盖或楼梯的结果页：“能承受多大荷载？”。“假定与限制”页面已更新。"],
 "Eurocode, plancher à grands panneaux : « La preuve » recalcule maintenant aussi les moments de la dalle et des poutres par une seconde méthode.":["Eurocode, two-way floor: “The proof” now also recomputes the slab and beam moments with a second method.","欧洲规范，双向板楼盖：「验证」现在也用第二种方法重新计算板和梁的弯矩。"],
 "Eurocode : « Détails cotés » à la fin de chaque calcul (bouts de barres, crochets, recouvrements, pied du poteau, semelle). Cadres ajoutés sous les poutres secondaires, cadres serrés sur tout le recouvrement du poteau, et cadres intérieurs des poteaux comptés dans la nomenclature. Dessins de recouvrement corrigés en anglais et en chinois.":["Eurocode: “Dimensioned details” at the end of each calculation (bar ends, hooks, laps, column foot, footing). Extra links under the secondary beams, closer ties over the whole column lap, and inner column ties counted in the bar schedule. Lap drawings fixed in English and Chinese.","欧洲规范：每个计算页末尾新增「构造详图」（钢筋端部、弯钩、搭接、柱脚、基础）。次梁处增设附加箍筋，柱搭接全长箍筋加密，柱内部箍筋计入钢筋表。英文和中文界面的搭接图已修正。"],

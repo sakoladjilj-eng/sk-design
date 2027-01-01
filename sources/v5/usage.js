@@ -13,7 +13,7 @@ const USG4=[['Escalier',[['elo','Escalier d’un immeuble de logements',2,.4],['
 const usMod=()=>typeof XON!=='undefined'&&XON?XM.n:M3.on?3:M2.on?2:1,usI=()=>{const m=usMod();return m>3?XM.I:m===3?M3.I:m===2?M2.I:I;},usD=()=>{const m=usMod();return(m>3?XM.R:m===3?M3.R:m===2?M2.R:R).D;};
 const usT=()=>usMod()===4?USG4:USG,usL=()=>usT().flatMap(g=>g[1]);
 /* voitures sur une dalle à deux sens : 5,5 − 0,5 l entre 3 et 6 m, 2,5 au-delà (tableau 4.2.3) ; l = plus petit côté du plus petit panneau */
-function usQ(u){if(u[0]!=='voi')return u[2];const m=usMod(),D=usD(),l=m===2?Math.min(...D.lx,...D.ly)/1000:m===5?Math.min(D.ax,D.ay)/1000:0;return l>=6?2.5:l>=3?+(5.5-.5*l).toFixed(2):4;}
+function usQ(u){if(u[0]!=='voi')return u[2];const m=usMod(),D=usD(),l=m===2?Math.min(...D.lx,...D.ly)/1000:m===5?Math.min(D.ax,D.ay)/1000:m===15?Math.min(D.Lx,D.Ly)/1000:0;return l>=6?2.5:l>=3?+(5.5-.5*l).toFixed(2):4;}
 const usGet=id=>{const u=usL().find(x=>x[0]===id);return u?{id,nom:u[1],q:usQ(u),psi:u[3],tab:u[4]||'4.2.2'}:null;};
 const usOpt=(sel,un)=>usT().map(([g,L])=>`<optgroup label="${esc(t(g))}">${L.map(u=>`<option value="${u[0]}"${sel===u[0]?' selected':''}>${esc(t(u[1]))} · ${uDisp(usQ(u),'kN/m²').replace('.',LANG==='fr'?',':'.')}${un?' '+uLab('kN/m²'):''}</option>`).join('')}</optgroup>`).join('');
 /* le champ, juste avant la charge d'exploitation */
