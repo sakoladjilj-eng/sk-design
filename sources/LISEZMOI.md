@@ -22,4 +22,6 @@
 - Bâtiment entier : `tour.js`, `bat*.js`. Vue d'ensemble, usage par niveau (`b.T.ord`) et règles d'ensemble : `vue20.js`.
 - Règles 16G101-1 : `regles16.js`, dessins cotés `det16.js`. Les 120 retouches de `outils/regles-16g101/` sont déjà dans ces modules : ne pas relancer `appliquer.py`.
 - Seconde méthode et exemples publiés : `preuve.js`.
+- 3D vivante du bâtiment : `seisme.js` (le sol bouge, une masse et une raideur par niveau), `chute.js` (poteau enlevé, JGJ 3 §3.12 ou EN 1991-1-7 annexe A), `ar.js` (réalité augmentée : WebXR sur Android, USDZ sur iPhone).
+- Calcul à l'envers « Combien ça peut porter ? » : `qmax.js`.
 - Traductions : `i18n_v2.js`, et la fin des modules récents.
