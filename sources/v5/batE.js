@@ -2,7 +2,7 @@
    Les étages sont des planchers des Modèles 7 et 10. Rien ne vient des normes chinoises : seules la page et les écritures d'équilibre du portique sont communes.
    Séisme faible : ductilité basse (DCL), q = 1,5. Séisme fort : ossature ductile (DCM), dans ducE.js. */
 const DEFTE={H1:0,vb:24,ter:'III',ag:.05,site:'B',spc:'1',sol:'arg',qRd:200,df:1500,bs:'C25/30',red:0,cs:0},ecB=b=>!!(b&&b.nrm==='ec');
-const DIME={7:['hs','b_sec','h_sec','b_pp','h_pp'],10:['hs','b_x','h_x','b_y','h_y']},SYNE={7:['nx','ny','Lx','Ly','Lxs','Lys','n_sec','H','beton','acier','expo','aac','gG','gQ','kl0'],10:['nx','ny','Lx','Ly','Lxs','Lys','H','beton','acier','expo','aac','gG','gQ','kl0']};
+const DIME={7:['hs','b_sec','h_sec','b_pp','h_pp'],10:['hs','b_x','h_x','b_y','h_y'],16:[]},SYNE={7:['nx','ny','Lx','Ly','Lxs','Lys','n_sec','H','beton','acier','expo','aac','gG','gQ','kl0'],10:['nx','ny','Lx','Ly','Lxs','Lys','H','beton','acier','expo','aac','gG','gQ','kl0'],16:['nx','ny','Lx','Ly','H','dal','beton','acier','expo','aac','gG','gQ']};
 /* ψ0 selon la catégorie (EN 1990 tableau A1.1) */
 const psi0E=c=>c==='E1'?1:c==='H'?0:.7;
 /* réactions d'une poutre continue : charge répartie et forces de chaque travée */
@@ -52,7 +52,7 @@ function tourE(b){const T=Object.assign({},DEFTE,b.T||{}),P=partsT(b);if(!P||!P.
 const LCB=['g','w','m','e'];
 function tourE1(T,P,hf){const E=P.N.map(x=>x[1]),n=E.length,e=E[0],D=e.D,nx=e.nx,ny=e.ny,W={ec:1,T,P,n,e,D,nx,ny,X:e.X,Y:e.Y,E,ko:[],murs:mursDe(T,e),orph:[],gr:0,gw:0,dl:200,q:LQ};
   /* murs, plan en L ou étages en retrait : calcul général (murE.js) */
-  W.gen=!!(W.murs.length||E.some(x=>x.D.vd));W.tb17=W.gen?c=>{const z=col17(e,c.i,c.k);return z?z.t:c.t;}:c=>c.t;if(W.gen)W.orph=[...new Set(E.flatMap((x,j)=>j?x.cols.filter(c=>!col17(E[j-1],c.i,c.k)).map(c=>b3Nom(c)):[]))];W.tw=E.map(()=>+T.tw>0?+T.tw:200);
+  W.plat=E.some(x=>x.plat);W.gen=!!(W.murs.length||W.plat||E.some(x=>x.D.vd));W.tb17=W.gen?c=>{const z=col17(e,c.i,c.k);return z?z.t:c.t;}:c=>c.t;if(W.gen)W.orph=[...new Set(E.flatMap((x,j)=>j?x.cols.filter(c=>!col17(E[j-1],c.i,c.k)).map(c=>b3Nom(c)):[]))];W.tw=E.map(()=>+T.tw>0?+T.tw:200);
   const Hs=E.map((x,j)=>j===0&&+T.H1>0?+T.H1*1000:x.H),ex=Math.max(0,T.df-hf),h=Hs.map((v,j)=>(v+(j?0:ex))/1000);W.Hs=Hs;W.h=h;W.ex=ex;W.z=[];Hs.reduce((a,v,j)=>W.z[j]=a+v/1000,0);W.Ht=W.z[n-1];
   const zf=[];h.reduce((a,v,j)=>zf[j]=a+v,0);W.zf=zf;const ag=Math.max(0,+T.ag||0),vb=Math.max(0,+T.vb||0);W.ag=ag;W.vb=vb;W.vil=ag>0||vb>0?{ec:1}:null;
   const typ=W.typ=['coin','rive','intérieur'].filter(t0=>e.cols.some(c=>c.t===t0)),chef=W.chef={},iC=(x,i,k)=>(x.cm||(x.cm=new Map(x.cols.map(c=>[c.i+'_'+c.k,c])))).get(i+'_'+k);
@@ -60,10 +60,10 @@ function tourE1(T,P,hf){const E=P.N.map(x=>x[1]),n=E.length,e=E[0],D=e.D,nx=e.nx
   /* réduction des charges d'exploitation avec le nombre d'étages (EN 1991-1-1 §6.3.1.2) : catégories A à D */
   const p0a=/^[ABCD]/.test(e.D.cat)?e.p0:1,alQ=W.alQ=m=>+T.red&&m>2?(2+(m-2)*p0a)/m:1;W.ps=E.map((x,j)=>x.p2*(j===n-1?1:.8));
   const Lx=e.X.slice(1).map((v,i)=>(v-e.X[i])/1000),Ly=e.Y.slice(1).map((v,i)=>(v-e.Y[i])/1000),fix=Array.isArray(T.cs)?T.cs:[],nc=e.cols.length,sc=[...Array(n).keys()],Ec=D.Ecm*1e3;
-  let cs=sc.map(j=>Math.max(250,e50(Math.max(E[j].by,E[j].bx)-1)));const bord=()=>{for(let j=n-2;j>=0;j--)if(!(+fix[j]>0))cs[j]=Math.max(cs[j],cs[j+1]);};bord();fix.forEach((v,j)=>{if(+v>0&&j<n)cs[j]=+v;});
+  let cs=sc.map(j=>Math.max(250,E[j].plat?E[j].c0:e50(Math.max(E[j].by,E[j].bx)-1)));const bord=()=>{for(let j=n-2;j>=0;j--)if(!(+fix[j]>0))cs[j]=Math.max(cs[j],cs[j+1]);};bord();fix.forEach((v,j)=>{if(+v>0&&j<n)cs[j]=+v;});
   const pc=j=>25*(cs[j]/1000)**2*h[j],pMur=j=>W.murs.reduce((a,w)=>a+(w.L-cs[j]/1000)*W.tw[j]/1000*h[j]*25,0),pcT=j=>E[j].cols.length*pc(j)+pMur(j),pcM=(i,k,j)=>{let p=pc(j);for(const w of W.murs)if(w.d==='x'?w.k===k&&(i===w.a||i===w.b):w.k===i&&(k===w.a||k===w.b))p+=(w.L-cs[j]/1000)*W.tw[j]/1000*h[j]*12.5;return p;},som=W.som17=(i,k,j)=>{let Gk=0,Qk=0,Q0=0,Q2=0,Ge=0,nq=0;for(let l=n-1;l>=j;l--){const z=iC(E[l],i,k);if(!z)continue;Gk+=z.G+pcM(i,k,l);Qk+=z.Q;Q0+=z.Q*E[l].p0;Q2+=z.Q*E[l].p2;nq++;}Ge=Gk+Q2;return{Gk,Qk,Q0,Q2,Ge,nq};};
   /* imperfection : le bâtiment un peu penché (§5.2) */
-  const alh=Math.max(2/3,Math.min(1,2/Math.sqrt(W.Ht))),th0=W.th0=1/200*alh*Math.sqrt(.5*(1+1/nc)),S0=W.S0=(LSPC[T.spc]||LSPC[1])[T.site]||LSPC[1].B;W.dcm=ag>0&&dcmE(T,ag*S0[0]);if(W.dcm)W.q=3;W.vt={};if(vb>0)for(const d of['x','y'])W.vt[d]=ventE(W,d);
+  const alh=Math.max(2/3,Math.min(1,2/Math.sqrt(W.Ht))),th0=W.th0=1/200*alh*Math.sqrt(.5*(1+1/nc)),S0=W.S0=(LSPC[T.spc]||LSPC[1])[T.site]||LSPC[1].B;W.dcm=ag>0&&!W.plat&&dcmE(T,ag*S0[0]);if(W.dcm)W.q=3;W.vt={};if(vb>0)for(const d of['x','y'])W.vt[d]=ventE(W,d);
   /* files : une de rive, une intérieure. Positions de poteau utiles, par symétrie si les travées sont égales */
   const uni=L=>L.every(v=>Math.abs(v-L[0])<1e-6),half=(m,u)=>[...Array(u?Math.floor(m/2)+1:m+1).keys()],Pt={};{const ux=uni(Lx),uy=uni(Ly);typ.forEach(t0=>Pt[t0]=[]);for(const i of half(nx,ux))for(const k of half(ny,uy)){const c=iC(e,i,k);if(c)Pt[c.t].push(c);}}
   const mN=new Set(W.murs.flatMap(w=>[...Array(w.b-w.a+1).keys()].map(q=>w.d==='x'?(w.a+q)+'_'+w.k:w.k+'_'+(w.a+q)))),rf=W.gen?1:2;
@@ -104,7 +104,7 @@ function tourE1(T,P,hf){const E=P.N.map(x=>x[1]),n=E.length,e=E[0],D=e.D,nx=e.nx
     if(ph)for(const d of['x','y']){const o=W.dir[d];sc.forEach(j=>{const a=o.thj[j]>.2+1e-9,b=o.dE[j]>.005+1e-9,c=ag>0&&(PG[j]+P2[j])*rf*o.E.d[j]*W.q/(o.E.V[j]*h[j])>.2+1e-9;if(a||b||c){W.dmal.add(d);mal.add(j);if(j)mal.add(j-1);}});}
     if(!mal.size){if(!ph){ph=1;cg=cs.slice();W.dmal.clear();continue;}ok=true;break;}
     let ch=0;for(const j of mal)if(!(+fix[j]>0)&&cs[j]<(cg?Math.min(1200,cg[j]+300):1200)){cs[j]+=50;ch=1;}if(ch)W.dmal.clear();bord();if(!ch){if(!ph){ph=1;cg=cs.slice();continue;}break;}}
-  W.ok=ok;W.it=it;W.semM=[];W.g17b=[];if(W.murs.length&&W.mur){semMurE(W,LCB.filter(k=>W.dir.x.V[k]));boutsE(W);}semE(W);pouE(W);chkE(W);return W;}
+  W.ok=ok;W.it=it;W.semM=[];W.g17b=[];if(W.murs.length&&W.mur){semMurE(W,LCB.filter(k=>W.dir.x.V[k]));boutsE(W);}semE(W);pouE(W);platSuite(W);chkE(W);return W;}
 /* ---------- semelles : une par type de poteau, le Modèle 8 sous les charges verticales, puis tous les cas du pied ---------- */
 function semE(W){const{T,typ}=W;W.sem=typ.map(t0=>{let o=W.pot[0].t[t0];const D=W.D,Lc=colS(W,{t:t0});if(!Lc.length)return null;if(W.semM.length){const q=Lc.reduce((a,c)=>W.som17(c.i,c.k,0).Gk>W.som17(a.i,a.k,0).Gk?c:a),s=W.som17(q.i,q.k,0);o=Object.assign({},o,{Gk:s.Gk,Qk:s.Qk,N:D.gG*s.Gk+D.gQ*o.al*s.Qk});}const c=W.c[0],K=capSem(W,o.cas,o.arm),mf=K.reduce((a,k)=>Math.max(a,k.M1),0),a=o.arm||{nb:8,d:20},I=Object.assign({},DEF8,{N_g:Math.round(o.Gk),N_q:Math.round(o.Qk*o.al),M_k:+(mf/D.gQ).toFixed(1),c,bar:`${a.nb}Φ${a.d}`,beton:T.bs,acier:D.acier,expo:D.expo,qRd:+T.qRd,df:+T.df,aac:D.aac,gG:D.gG,gQ:D.gQ});let l=Math.max(800,Math.floor(Math.sqrt(o.N/T.qRd)*10)*100),R=null,z=null;
     for(;;){Object.assign(I,{l,b:l,man:{l:1,b:1,df:1}});R=calcul8(I,{});z=K.map(k=>Object.assign({k},lt7Sem(R.D,l,R.D.h,R.D.df,{N:k.N,M:k.M1,kg:k.kg})));if(!(l<9000)||R.F.o.us<=1+1e-9&&R.F.o.ue<=1+1e-9&&z.every(s=>s.q<=T.qRd+1e-6&&s.re<=1/3+1e-9))break;const q=Math.max(R.F.o.us,...z.map(s=>s.q/T.qRd));l=Math.min(9000,l+(q>1.5?300:100));}
@@ -115,7 +115,7 @@ function apE(D,M,b,d,A2){if(!(M>0))return{A:0,ok:true};const q=eFlex(D,M,b,d);if
 /* travées d'une famille de poutres à un niveau : files réelles s'il y a des murs ou un plan en L, sinon la file type */
 function trvE(W,o,d,f,j){if(!W.gen){const B=W.E[j].F[d][f];return o.L.map((l,i)=>({l,g:B.g[i],q:B.q[i],at:O=>O.bm[j][f][i],a:i===0,z:i===o.L.length-1}));}const T=[];for(const l of o.Ld)(o.W.bm[j][l.k]||[]).forEach((b,i)=>{const p=b&&W.E[j].pb[d][l.k][b.s];if(p&&p.f===f)T.push({l:b.l,g:p.g,q:p.q,at:O=>O.bm[j][l.k][i],a:b.bl&&!b.wl,z:b.br&&!b.wr,k:l.k,s:b.s});});return T;}
 function pouE(W){W.pou=[];if(!W.vil)return;const n=W.n,cb=LCB.filter(k=>k!=='g'&&W.dir.x.V[k]).concat('g');
-  for(const d of['y','x'])for(const f of[1,0])for(let j=0;j<n;j++){const x=W.E[j],B=x.F[d][f],o=W.dir[d],D=x.D;if(!B)continue;const c=W.c[j]/1000,sm=W.gen?-1:1,ge=[],TR=trvE(W,o,d,f,j),un=TR.every(q=>q.a&&q.z),z={I:0,E:0,bI:0,bE:0,V:0,kI:'',kE:'',kV:''};if(!TR.length)continue;let ld=null;
+  for(const d of['y','x'])for(const f of[1,0])for(let j=0;j<n;j++){if(W.E[j].plat)continue;const x=W.E[j],B=x.F[d][f],o=W.dir[d],D=x.D;if(!B)continue;const c=W.c[j]/1000,sm=W.gen?-1:1,ge=[],TR=trvE(W,o,d,f,j),un=TR.every(q=>q.a&&q.z),z={I:0,E:0,bI:0,bE:0,V:0,kI:'',kE:'',kV:''};if(!TR.length)continue;let ld=null;
     TR.forEach(({l,g:gk,q:qk,at,a:rg,z:rd})=>{const fc=1-c/l;for(const k of cb){const kg=k==='g'||k==='w'?D.gG:1,kq=k==='g'?D.gQ:k==='w'?D.gQ*x.p0:k==='e'?x.p2:0,q=kg*gk+kq*qk,nu=m=>Math.max(.65*m,m-q*l*c/4),ml=W.lat(d,k,O=>at(O).Ml,f)*fc,mr=W.lat(d,k,O=>at(O).Mr,f)*fc;let vg=0;
           for(const[s,la,bout]of[['Ml',ml,rg],['Mr',mr,rd]]){const g=o.V[k].reduce((a,O)=>Math.max(a,(s==='Ml'?-1:1)*sm*at(O)[s]),0),g0=Math.max(0,(s==='Ml'?-1:1)*sm*at((o.V.m||o.V.g)[0])[s]),t0=nu(g)+la,b0=k==='g'?0:la-Math.max(0,g0-gk*l*c/4),A=bout?'E':'I';if(t0>z[A]){z[A]=t0;z['k'+A]=k;}z['b'+A]=Math.max(z['b'+A],b0);}
           for(const O of o.V[k])vg=Math.max(vg,Math.abs(at(O).V));const V=q*(l-c)/2+vg+(ml+mr)/(l-c);if(k==='e')ge.push({v:q*(l-c)/2+vg,ln:l-c,q,a:rg,z:rd});if(V>z.V){z.V=V;z.kV=k;ld={q,vl:vg+(ml+mr)/(l-c),ln:l-c};}}});
@@ -130,7 +130,7 @@ function chkE(W){const L=W.chk=[],add=(g,lab,ok,val,msg,u)=>L.push({g,lab,ok:!!o
   add('sem',()=>t('Les semelles ne se touchent pas'),!W.serre,W.serre?`${f(W.serre[0]/1000,1)} m > ${f((W.serre[1]-200)/1000,1)} m`:W.gen?'✓':`${f(Math.max(...W.sem.map(s=>s.R.D.l))/1000,1)} m`,'Les semelles se touchent : le sol est trop faible, il faut un radier ou des pieux.');
   const gr='Le bâtiment est trop souple : agrandir les poteaux ou les poutres.',th=Math.max(...D2.map(o=>Math.max(o.thW,o.thE)));add('lat',()=>t('Le bâtiment ne se dérobe pas sous son poids'),th<=.2+1e-9,`θ = ${cp(th,.2,'',3)}`,gr,th/.2);
   if(W.ag>0){const dn=Math.max(...D2.flatMap(o=>o.dE));add('lat',()=>t('Glissement d’un étage pendant un séisme (EN 1998-1 §4.4.3.2)'),dn<=.005+1e-9,`${f(dn*100,2)} ${dn<=.005+1e-9?'≤':'>'} ${f(.5,2)} %`,gr,dn/.005);
-    if(W.dcm)chkDuc(W,add,cp);else add('lat',()=>t('Zone de faible sismicité (EN 1998-1 §3.2.1)'),W.se.agS<=.1+1e-9,`ag S = ${cp(W.se.agS,.1,'g',3)}`,'Le séisme est trop fort pour la classe DCL : choisis la classe DCM, ou laisse le logiciel choisir.',W.se.agS/.1);
+    if(W.dcm)chkDuc(W,add,cp);else add('lat',()=>t('Zone de faible sismicité (EN 1998-1 §3.2.1)'),W.se.agS<=.1+1e-9,`ag S = ${cp(W.se.agS,.1,'g',3)}`,W.plat?'L’EN 1998-1 ne couvre pas les planchers sans poutres en zone de séisme fort : mettre des poutres.':'Le séisme est trop fort pour la classe DCL : choisis la classe DCM, ou laisse le logiciel choisir.',W.se.agS/.1);
     if(!W.gen)add('lat',()=>t('Méthode des forces latérales permise (EN 1998-1 §4.3.3.2)'),W.se.reg,`T1 = ${cp(W.se.T1,Math.min(4*W.S0[2],2),'s',2)}`,'Bâtiment trop haut pour cette méthode : il faut une analyse modale.',W.se.T1/Math.min(4*W.S0[2],2));}
-  if(W.vil){const k=W.pou.filter(x=>x.ko);add('lat',()=>t('Poutres assez hautes pour le vent et le séisme'),!k.length,k.length?`${t(k[0].B.nm)} · ${t('niveau {0}',k[0].j+1)}`:'✓','Augmenter la hauteur des poutres.');}
+  platChk(W,add);if(W.vil&&(W.pou.length||!W.plat)){const k=W.pou.filter(x=>x.ko);add('lat',()=>t('Poutres assez hautes pour le vent et le séisme'),!k.length,k.length?`${t(k[0].B.nm)} · ${t('niveau {0}',k[0].j+1)}`:'✓','Augmenter la hauteur des poutres.');}
   if(W.gen)chkMurE(W,add);W.nko=L.filter(c=>!c.ok).length;}

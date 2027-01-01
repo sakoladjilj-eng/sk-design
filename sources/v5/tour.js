@@ -12,7 +12,7 @@ const TER12={A:[1.284,.24,1.09],B:[1,.3,1],C:[.544,.44,.65],D:[.262,.6,.51]};
 const DEFT={nb:5,H1:0,vil:'',w0:0,ter:'C',si:'II',sol:'arg',fak:180,eb:.3,ed:1.6,df:1800,bs:'C30',gt:1.5,red:0,cs:0};
 /* ---------- un étage vu par le bâtiment : trame, poutres, charges de chaque poteau (valeurs caractéristiques) ---------- */
 const memT=new Map();
-function etgDe(p){const m=p.mod||1;if(m===7||m===10)return etgE(p);if(m!==1&&m!==2)return null;const z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z));if(memT.has(p.id)&&memT.get(p.id).k===k)return memT.get(p.id).v;let v=null;
+function etgDe(p){const m=p.mod||1;if(m===7||m===10)return etgE(p);if(platM(m))return etgP(p);if(m!==1&&m!==2)return null;const z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z));if(memT.has(p.id)&&memT.get(p.id).k===k)return memT.get(p.id).v;let v=null;
   try{if(m===1){const R1=calculComplet(Object.assign({},DEF,z.I||{})),D=R1.D,dc=descente(R1),A0=R1.pot.A0,P=z.pose||{},ns=D.n_sec,ty=k=>k===0||k===D.ny;
       v={m,D,R:R1,X:[...Array(D.nx+1).keys()].map(i=>m1X(D,i)),Y:[...Array(D.ny+1).keys()].map(k=>m1Y(D,k)),hd:D.h_dalle,bx:D.b_sec,hx:D.h_sec,by:D.b_pp,hy:D.h_pp,c0:D.poteau,H:D.H*1000,
         cols:dc.rows.map((r,j)=>{const q=A0.colR[j];return{i:r.i,k:r.k,t:r.t,G:r.Gf,Q:r.Q1,mx:[Math.abs(q.Myt),Math.abs(q.Myb)],my:[Math.abs(q.Mzt),Math.abs(q.Mzb)]};})};
@@ -82,13 +82,13 @@ function tour(b){if(ecB(b))return tourE(b);const T=Object.assign({},DEFT,b.T||{}
   memT.set('B'+b.id,{k:key,v:W});return W;}
 function tourUn(T,P,n,hf){const E0=P.N.map(x=>x[1]),e=E0[0],D=e.D,vil=VIL12.find(v=>v[0]===T.vil),nx=e.nx,ny=e.ny,W={T,P,n,e,vil,D,nx,ny,X:e.X,Y:e.Y,E:E0,ko:[]};
   /* murs, bâtiment en L ou en retrait : calcul général (voile.js) */
-  W.murs=mursDe(T,e);W.gen=!!(W.murs.length||E0.some(x=>x.D.vd));W.orph=W.gen?[...new Set(E0.flatMap((x,j)=>j?x.cols.filter(c=>!col17(E0[j-1],c.i,c.k)).map(c=>b3Nom(c)):[]))]:[];const tb=W.tb17=c=>{const z=col17(e,c.i,c.k);return z?z.t:c.t;};
+  W.murs=mursDe(T,e);W.plat=E0.some(x=>x.plat);if(E0[n-1].plat)E0[n-1]=platHaut(E0[n-1]);W.gen=!!(W.murs.length||W.plat||E0.some(x=>x.D.vd));const dg=W.plat?degP:deg17;W.orph=W.gen?[...new Set(E0.flatMap((x,j)=>j?x.cols.filter(c=>!col17(E0[j-1],c.i,c.k)).map(c=>b3Nom(c)):[]))]:[];const tb=W.tb17=c=>{const z=col17(e,c.i,c.k);return z?z.t:c.t;};
   /* hauteurs : le premier niveau descend jusqu'à la semelle */
   const Hs=E0.map((x,j)=>j===0?(+T.H1>0?+T.H1:x.H):x.H),ex=Math.max(0,T.df-hf),h=Hs.map((v,j)=>(v+(j===0?ex:0))/1000);W.Hs=Hs;W.h=h;W.ex=ex;W.z=[];Hs.reduce((a,v,j)=>W.z[j]=a+v/1000,0);W.Ht=W.z[n-1];
   /* force par type de poteau : le plus chargé de chaque type */
   const typ=['coin','rive','intérieur'].filter(t=>e.cols.some(c=>c.t===t)),chef={};typ.forEach(t=>{chef[t]=e.cols.filter(c=>c.t===t).reduce((a,c)=>{const s=q=>E0.reduce((m,x)=>{const z=x.cols.find(y=>y.i===q.i&&y.k===q.k);return z?m+z.G+z.Q:m;},0);return s(c)>s(a)?c:a;});});W.typ=typ;W.chef=chef;
   const alQ=m=>+T.red?(m<=1?1:m<=3?.85:m<=5?.7:m<=8?.65:m<=20?.6:.55):1;W.alQ=alQ;
-  let gr=W.gr=vil?degre(vil[2],W.Ht):0;if(vil&&W.murs.length){[gr,W.gw]=deg17(vil[2],W.Ht,0);W.gr=gr;}else W.gw=0;W.tw=E0.map((x,j)=>+T.tw>0?+T.tw:200);const cmin=gr&&gr<4&&n>2?400:300,Ec=D.Ec*1e3,gb=25;let cs=[...Array(n)].map((_,j)=>Math.max(cmin,E0[j].c0));for(let j=n-2;j>=0;j--)cs[j]=Math.max(cs[j],cs[j+1]);const fix=Array.isArray(T.cs)?T.cs:[];fix.forEach((v,j)=>{if(+v>0&&j<n)cs[j]=+v;});
+  let gr=W.gr=vil?degre(vil[2],W.Ht):0;if(vil&&W.murs.length){[gr,W.gw]=dg(vil[2],W.Ht,0);W.gr=gr;}else W.gw=0;W.tw=E0.map((x,j)=>+T.tw>0?+T.tw:200);const cmin=gr&&gr<4&&n>2?400:300,Ec=D.Ec*1e3,gb=25;let cs=[...Array(n)].map((_,j)=>Math.max(cmin,E0[j].c0));for(let j=n-2;j>=0;j--)cs[j]=Math.max(cs[j],cs[j+1]);const fix=Array.isArray(T.cs)?T.cs:[];fix.forEach((v,j)=>{if(+v>0&&j<n)cs[j]=+v;});
   const Lx=e.X.slice(1).map((v,i)=>(v-e.X[i])/1000),Ly=e.Y.slice(1).map((v,i)=>(v-e.Y[i])/1000),psE=x=>['bib','ray'].includes(D0us(x.D))?.8:.5,pMur=j=>W.murs.reduce((a,w)=>a+(w.L-cs[j]/1000)*W.tw[j]/1000*h[j]*gb,0);
   /* ce qui descend sur un poteau, avec la moitié du poids des murs qu'il borde */
   const som=W.som17=(i,k,j)=>{let Gk=0,Qk=0,Ge=0,nq=0;for(let l=n-1;l>=j;l--){const z=col17(E0[l],i,k);if(!z)continue;const tt=P.toit&&l===n-1;let pc=gb*(cs[l]/1000)**2*h[l];for(const w of W.murs){const v=w.d==='x'?w.k===k&&(i===w.a||i===w.b):w.k===i&&(k===w.a||k===w.b);if(v)pc+=(w.L-cs[l]/1000)*W.tw[l]/1000*h[l]*gb/2;}Gk+=z.G+pc;Qk+=z.Q;Ge+=z.G+pc+(tt?0:psE(E0[l])*z.Q);nq++;}return{Gk,Qk,Ge,nq};};
@@ -102,7 +102,7 @@ function tourUn(T,P,n,hf){const E0=P.N.map(x=>x[1]),e=E0[0],D=e.D,vil=VIL12.find
   /* d'abord les charges verticales seules ; ensuite le vent et le séisme peuvent ajouter 200 mm au plus : au-delà, ce sont les poutres qui sont trop souples */
   let it=0,ok=false,ph=vil?0:1,cg=null;W.dmal=new Set();
   for(;it<60;it++){W.c=cs.slice();const G=W.Gj=poids(cs),Gt=G.reduce((a,v)=>a+v,0);W.dir={};
-    if(vil&&W.gen){const R=lat17(W,cs,G,alp,lmin,vent,j=>P.toit&&j===n-1?0:psE(E0[j]));W.g17=R;W.dir={x:R.x,y:R.y};if(W.murs.length){W.rf=Math.max(R.x.rf,R.y.rf);[gr,W.gw]=deg17(vil[2],W.Ht,W.rf);W.gr=gr;}}
+    if(vil&&W.gen){const R=lat17(W,cs,G,alp,lmin,vent,j=>P.toit&&j===n-1?0:psE(E0[j]));W.g17=R;W.dir={x:R.x,y:R.y};if(W.murs.length){W.rf=Math.max(R.x.rf,R.y.rf);[gr,W.gw]=dg(vil[2],W.Ht,W.rf);W.gr=gr;}}
     else if(vil)for(const dir of['x','y']){const S=os(cs,dir),U=ossature(S,G),uT=U.u[n-1],T1=1.7*.7*Math.sqrt(uT),a1=alp(T1),Geq=(n>1?.85:1)*Gt,FE=a1*Geq,zf=[];h.reduce((a,v,j)=>zf[j]=a+v,0);const dn=T1>1.4*Tg?Tg<=.35?.08*T1+.07:Tg<=.55?.08*T1+.01:.08*T1-.02:0,Sg=G.reduce((a,v,j)=>a+v*zf[j],0);let F=G.map((v,j)=>v*zf[j]/Sg*FE*(1-dn));F[n-1]+=dn*FE;
       /* effort tranchant minimal à chaque étage */
       let k=1;for(let j=0;j<n;j++){let V=0,Q=0;for(let i=j;i<n;i++){V+=F[i];Q+=G[i];}k=Math.max(k,lmin*Q/V);}F=F.map(v=>v*k);const E=ossature(S,F),vt=vent(dir),Fw=vt.map(v=>v.F),V=ossature(S,Fw);
@@ -144,7 +144,7 @@ function apPou(M,b,h0,A2,D){if(!(M>0))return{A:0,xi:0};const z=h0-40,q=flexion(M
 function tourPou(W){W.pou=[];if(!W.vil)return;const{n,gr,E}=W,U17={},V17={};if(W.gen)for(const l of W.g17.L){const q=(j,w)=>w*tribP(E[j],l.d)/2;U17[l.d+l.k]=l.eff(null,(j,P)=>q(j,P.ct)*(E[j].gk+(W.P.toit&&j===n-1?0:.5*E[j].q0)));V17[l.d+l.k]=l.eff(null,(j,P)=>q(j,P.ct)*(E[j].D.gG*E[j].gk+.7*E[j].D.gQ*E[j].q0));}
   for(const d of['y','x']){const w=W.dir[d],L=W.gen?(d==='x'?W.X:W.Y).slice(1):w.S.L,ql=E.map((x,j)=>{const Q=W.P.toit&&j===n-1?0:.5*x.q0,Ls=tribP(x,d),g=x.gk;return[Ls/2,Ls].map(l=>[(g+Q)*l,(x.D.gG*x.gk+.7*x.D.gQ*x.q0)*l]);});
     const GE=W.gen?null:ossature(w.S,E.map(()=>0),ql.map(v=>v.map(z=>z[0]))),GW=W.gen?null:ossature(w.S,E.map(()=>0),ql.map(v=>v.map(z=>z[1])));
-    for(let j=0;j<n;j++){const x=E[j],B=d==='x'?x.Bx:x.By,D=x.D,c=W.c[j]/1000,h1=B.h-65,z={I:{M:0,b:0,w:0,E:0},E:{M:0,b:0,w:0,E:0}};let Vb=0;
+    for(let j=0;j<n;j++){if(E[j].plat)continue;const x=E[j],B=d==='x'?x.Bx:x.By,D=x.D,c=W.c[j]/1000,h1=B.h-65,z={I:{M:0,b:0,w:0,E:0},E:{M:0,b:0,w:0,E:0}};let Vb=0;
       if(W.gen)pou17z(W,d,j,c,z,U17,V17,ql,v=>{Vb=Math.max(Vb,v);});else for(const f of[0,1]){const e=w.E.bm[j][f],g=GE.bm[j][f],gw=GW.bm[j][f],v=w.V.bm[j][f];if(!e)continue;const tq=f?1:w.tq,q0=ql[j][f][0];
         e.forEach((s,i)=>{const l=L[i],nuG=m=>Math.max(0,Math.abs(m)-q0*l/2*c/2),nuE=m=>Math.max(0,(Math.abs(m)-Math.abs(s.V)*c/2)*tq);
           for(const[m,mg,mw,mv,bout]of[[s.Ml,g[i].Ml,gw[i].Ml,v[i].Ml,i===0],[s.Mr,g[i].Mr,gw[i].Mr,v[i].Mr,i===e.length-1]]){const k=z[bout?'E':'I'];k.M=Math.max(k.M,1.3*nuG(mg)+1.4*nuE(m));k.b=Math.max(k.b,1.4*nuE(m)-nuG(mg));k.w=Math.max(k.w,nuG(mw)+1.5*Math.abs(mv));k.E=Math.max(k.E,nuE(m));}
@@ -154,9 +154,10 @@ function tourPou(W){W.pou=[];if(!W.vil)return;const{n,gr,E}=W,U17={},V17={};if(W
       const req=un?0:Math.max(S.A,Sw.A,rm),reqE=Math.max(R0.A,Rw.A,rm),top=Math.max(B.sup,req||0,reqE||0),reqB=Math.max(...['I','E'].map(k=>g*Math.max(0,z[k].b)*1e6/(D.fy*(h1-40))),gr?(gr===1?.5:.3)*Math.max(req||0,reqE||0):0);
       const s1=gr===1?Math.min(6*20,B.h/4,100):gr===2?Math.min(8*16,B.h/4,100):Math.min(8*16,B.h/4,150),s0=Math.floor(s1/25)*25,h0=B.h-65,Vl=(gr?.2:.25)*D.fc*B.b*h0/.85/1e3,Vc=(gr?.42:.7)*D.ft*B.b*h0/1e3;let cd=null;
       for(const p of[6,8,10,12])for(const nb of B.b>=350?[4]:[2,4])for(const s0_ of[s0,100].filter((v,i,a)=>v<=s0&&a.indexOf(v)===i)){if(cd||p<({1:10,2:8,3:8,4:6}[gr]||6))continue;if((Vc+D.fyv*nb*area(p)/s0_*h0/1e3)/.85>=Vb)cd={p,nb,s:s0_};}
-      W.pou.push({d,j,B,un,z,Vb,Vl,cd,lc:gr===1?Math.max(2*B.h,500):Math.max(1.5*B.h,500),req,reqE,reqB,sup:B.sup,fil:B.fil,inf:B.inf,xi:Math.max(S.xi||0,R0.xi||0),lxi:gr===1?.25:gr&&gr<4?.35:.518,ko:!Number.isFinite(req)||!Number.isFinite(reqE)||Vb>Vl||!cd,pI:!un&&req>B.sup*1.0001?xPoCh(req,B.b,true):null,pE:reqE>B.fil*1.0001?xPoCh(reqE,B.b,true):null,pB:reqB>B.inf*1.0001?xPoCh(reqB,B.b,false):null});}}}
+      W.pou.push({d,j,B,un,z,Vb,Vl,cd,lc:gr===1?Math.max(2*B.h,500):Math.max(1.5*B.h,500),req,reqE,reqB,sup:B.sup,fil:B.fil,inf:B.inf,xi:Math.max(S.xi||0,R0.xi||0),lxi:gr===1?.25:gr&&gr<4?.35:.518,ko:!Number.isFinite(req)||!Number.isFinite(reqE)||Vb>Vl||!cd,pI:!un&&req>B.sup*1.0001?xPoCh(req,B.b,true):null,pE:reqE>B.fil*1.0001?xPoCh(reqE,B.b,true):null,pB:reqB>B.inf*1.0001?xPoCh(reqB,B.b,false):null});}}
+  platSuite(W,U17,V17);}
 /* largeur de plancher portée par une poutre dans l'axe des poteaux : L1 et KL1, ou panneaux qui portent dans les deux sens */
-function tribP(x,d){const a=e2(x.X),b=e2(x.Y);if(x.m===1)return d==='y'?a:b/x.D.n_sec;const s=d==='x'?a:b,o=d==='x'?b:a;if(s<=o)return.625*s;const q=o/(2*s);return(1-2*q*q+q**3)*o;}
+function tribP(x,d){const a=e2(x.X),b=e2(x.Y);if(x.plat)return d==='x'?b:a;if(x.m===1)return d==='y'?a:b/x.D.n_sec;const s=d==='x'?a:b,o=d==='x'?b:a;if(s<=o)return.625*s;const q=o/(2*s);return(1-2*q*q+q**3)*o;}
 const e2=X=>Math.max(...X.slice(1).map((v,i)=>v-X[i]))/1000;
 /* ---------- vérifications du bâtiment ---------- */
 function tourChk(W){const L=W.chk=[],add=(g,lab,ok,val,msg,u)=>L.push({g,lab,ok:!!ok,val,msg:ok?'':msg||'',u}),{n,gr,vil}=W;
@@ -166,9 +167,9 @@ function tourChk(W){const L=W.chk=[],add=(g,lab,ok,val,msg,u)=>L.push({g,lab,ok:
   for(const s of W.sem)add('sem',()=>`${t('Semelle')} · ${t(NT12[s.t])}`,s.ok,m6T(s.R),(s.R.checks.find(k=>!k.ok)||{}).msg,s.R.so.q);
   add('sem',()=>t('Les semelles ne se touchent pas'),!W.serre,W.serre?`${f(W.serre[0]/1000,1)} m > ${f((W.serre[1]-200)/1000,1)} m`:`${f(Math.max(...W.sem.map(s=>s.R.D.l))/1000,1)} m`,'Les semelles se touchent : le sol est trop faible, il faut un radier ou des pieux.');
   if(vil){for(const[k,l]of[['dE','Glissement entre étages, séisme (GB/T 50011 §5.5.1)'],['dV','Glissement entre étages, vent (JGJ 3 §3.7.3)']]){const m=Math.max(...['x','y'].flatMap(d=>W.dir[d][k])),q=W.dl;add('lat',()=>t(l),m<=1/q+1e-9,`1/${f(Math.min(99999,1/m),0)} ${m<=1/q+1e-9?'≤':'>'} 1/${q}`,W.murs.length?'Le bâtiment bouge trop : ajouter un mur, ou allonger ceux qui existent.':'Le bâtiment bouge trop : agrandir les poteaux ou les poutres, ou ajouter des murs.',m*q);}
-    const mr=W.murs.length&&W.dir.x.mw&&W.dir.y.mw&&W.rf<=.5,hl=(mr?{6:130,7:120,8:W.am>.2?80:100,9:50}:{6:60,7:50,8:W.am>.2?35:40,9:24})[vil[2]];add('lat',()=>t(mr?'Hauteur permise pour des poteaux et des murs (GB/T 50011 §6.1.1)':'Hauteur permise pour des portiques (GB/T 50011 §6.1.1)'),W.Ht<=hl+1e-9,`${f(W.Ht,1)} ${W.Ht<=hl?'≤':'>'} ${hl} m`,'Trop haut pour des poteaux et des poutres seuls : il faut des voiles en béton.',W.Ht/hl);
+    const mr=W.murs.length&&W.dir.x.mw&&W.dir.y.mw&&W.rf<=.5,hl=(W.plat?{6:80,7:70,8:W.am>.2?40:55,9:0}:mr?{6:130,7:120,8:W.am>.2?80:100,9:50}:{6:60,7:50,8:W.am>.2?35:40,9:24})[vil[2]];add('lat',()=>t(W.plat?'Hauteur permise pour un plancher sans poutres et des murs (GB/T 50011 §6.1.1)':mr?'Hauteur permise pour des poteaux et des murs (GB/T 50011 §6.1.1)':'Hauteur permise pour des portiques (GB/T 50011 §6.1.1)'),W.Ht<=hl+1e-9,`${f(W.Ht,1)} ${W.Ht<=hl?'≤':'>'} ${hl} m`,'Trop haut pour des poteaux et des poutres seuls : il faut des voiles en béton.',W.Ht/hl);
     if(W.gen)chk17(W,add);else add('lat',()=>t('Méthode de calcul : H ≤ 40 m (GB/T 50011 §5.1.2)'),W.Ht<=40,`${f(W.Ht,1)} ${W.Ht<=40?'≤':'>'} 40 m`,'Au-delà de 40 m, le séisme demande une analyse modale : ce calcul ne donne qu’un ordre de grandeur.',W.Ht/40);
-    const k=W.pou.filter(x=>x.ko||x.xi>x.lxi+1e-9);add('lat',()=>t('Poutres assez hautes pour le séisme (GB/T 50011 §6.3.3)'),!k.length,k.length?`${k[0].B.nm} · ${t('niveau {0}',k[0].j+1)}`:'✓','Augmenter la hauteur des poutres.');}
+    platChk(W,add);const k=W.pou.filter(x=>x.ko||x.xi>x.lxi+1e-9);if(W.pou.length||!W.plat)add('lat',()=>t('Poutres assez hautes pour le séisme (GB/T 50011 §6.3.3)'),!k.length,k.length?`${k[0].B.nm} · ${t('niveau {0}',k[0].j+1)}`:'✓','Augmenter la hauteur des poutres.');}
   const V=W.E.filter((x,i,a)=>x.f1>0&&a.indexOf(x)===i);if(V.length){const v=V.reduce((a,x)=>x.f1/x.f0<a.f1/a.f0?x:a);add('vib',()=>t('Vibration du plancher (GB 50010 §3.4.6)'),v.f1>=v.f0-1e-9,`f1 = ${f(v.f1,1)} ${v.f1>=v.f0?'≥':'<'} ${f(v.f0,0)} Hz`,'Le plancher vibre quand on marche : augmenter la hauteur des poutres.',v.f0/v.f1);}
   W.nko=L.filter(c=>!c.ok).length;}
 const NT12={coin:'Poteau d’angle','rive':'Poteau de rive','intérieur':'Poteau intérieur'};

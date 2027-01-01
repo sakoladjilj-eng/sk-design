@@ -27,7 +27,7 @@ function niv20(j,id){const b=batCur(),W=b&&tour(b);if(!W||!W.P.N[j])return;const
   b.maj=Date.now();prjSave();homeRender();const ko=batSom(b).ko;toast(`${t('Niveau {0}',j+1)} : ${court20(u)}. ${ko?t(ko>1?'{0} points à revoir':'{0} point à revoir',ko):t('Tout passe.')}`);}
 /* ---------- la coupe, à l'échelle ---------- */
 /* poids propre de la dalle et du revêtement, sans les poutres */
-const gd20=x=>x.ec?x.R.da.g:x.m===2?x.R.S.P.reduce((a,p)=>a+p.g*p.a*p.b,0)/x.R.S.P.reduce((a,p)=>a+p.a*p.b,0):x.D.gamma_mortier*x.D.eR+x.D.gamma_ba*x.D.h_dalle/1000+x.D.gamma_enduit*x.D.eE;
+const gd20=x=>x.plat?x.R.g:x.ec?x.R.da.g:x.m===2?x.R.S.P.reduce((a,p)=>a+p.g*p.a*p.b,0)/x.R.S.P.reduce((a,p)=>a+p.a*p.b,0):x.D.gamma_mortier*x.D.eR+x.D.gamma_ba*x.D.h_dalle/1000+x.D.gamma_enduit*x.D.eE;
 const typ20=(W,c)=>W.tb17(c)||c.t;
 function xs20(W,j,d){const S=new Set();W.E[j].cols.forEach(c=>S.add(d==='x'?c.i:c.k));return[...S].sort((a,b)=>a-b);}
 /* taux du poteau le plus chargé derrière chaque trait vertical */

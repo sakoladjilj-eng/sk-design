@@ -1,14 +1,14 @@
 /* ================= la page du bâtiment entier : un écran, six onglets, tout le reste est automatique ================= */
 let BTAB='pl',BNIV=0,BPL=false,BTID=null;
 const BTABS=[['vue','Vue d’ensemble'],['don','Données'],['pl','Planchers'],['pot','Poteaux'],['mur','Murs'],['sem','Semelles'],['lat','Vent et séisme'],['tel','Télécharger']];
-const bT=b=>Object.assign({},ecB(b)?DEFTE:DEFT,b.T||{}),bFl=b=>batParts(b.id).filter(p=>(p.mod||1)<3||p.mod===7||p.mod===10),bCour=b=>{const L=bFl(b);return L.find(p=>p.rl==='cour')||L[0];},bToit=b=>bFl(b).find(p=>p.rl==='toit');
+const bT=b=>Object.assign({},ecB(b)?DEFTE:DEFT,b.T||{}),bFl=b=>batParts(b.id).filter(p=>(p.mod||1)<3||p.mod===7||p.mod===10||platM(p.mod)),bCour=b=>{const L=bFl(b);return L.find(p=>p.rl==='cour')||L[0];},bToit=b=>bFl(b).find(p=>p.rl==='toit');
 const bNiv=b=>{const P=partsT(b);return P?P.N.length:0;},vilDe=T=>VIL12.find(v=>v[0]===T.vil);
 /* change des valeurs dans les données enregistrées d'une partie */
 let BLOT=0;
 function partMaj(p,o){if(!BLOT)prjGarde();const m=p.mod||1;let d=null;try{d=JSON.parse(localStorage.getItem(PPRE+p.id));}catch(e){}d=d||{ez:1};const z=m===1?d:(d['m'+m]=d['m'+m]||{});z.I=Object.assign({},defs11(m),z.I||{},o);if(m===1&&!z.pose)z.pose=POSE_NOTE;try{localStorage.setItem(PPRE+p.id,JSON.stringify(d));}catch(e){}delete p.fg;if(!BLOT&&p.id===PRJ.cur)prjApply(d);}
 const partI=p=>Object.assign({},defs11(p.mod||1),mod11(donnees11(p),p.mod||1).I||{});
 /* la terrasse garde la trame, les hauteurs et les matériaux du plancher courant ; seules ses charges changent */
-const SYN12={1:['nx','ny','Lx','Ly','Lxs','Lys','n_sec','H','h_dalle','b_sec','h_sec','b_pp','h_pp','lk','beton','acier','acier_etr','acier_dalle','env'],2:['nx','ny','Lx','Ly','Lxs','Lys','H','h_dalle','b_x','h_x','b_y','h_y','beton','acier','acier_etr','acier_dalle','env']};
+const SYN12={1:['nx','ny','Lx','Ly','Lxs','Lys','n_sec','H','h_dalle','b_sec','h_sec','b_pp','h_pp','lk','beton','acier','acier_etr','acier_dalle','env'],2:['nx','ny','Lx','Ly','Lxs','Lys','H','h_dalle','b_x','h_x','b_y','h_y','beton','acier','acier_etr','acier_dalle','env'],15:['nx','ny','Lx','Ly','H','dal','beton','acier','acier_etr','env']};
 /* la terrasse garde la forme du dernier étage placé dessous */
 function bSync(b){if(ecB(b)){syncE(b);return;}const c=bCour(b),r=bToit(b);if(!b.T||!c||!r||(c.mod||1)!==(r.mod||1))return;const A=partI(c),B=partI(r),o={};for(const k of SYN12[c.mod||1])if(!eg10(A[k],B[k]))o[k]=A[k]===undefined?null:A[k];if((r.mod||1)===2){const L=bFl(b).filter(p=>p!==r&&(p.mod||1)===2),u=partI(L[L.length-1]);for(const k of['vid','dec'])if(!eg10(u[k]||null,B[k]||null))o[k]=u[k]||null;}if(Object.keys(o).length){partMaj(r,o);bRepose(r);}}
 function bSet(k,v){const b=batCur();if(!b)return;b.T=Object.assign({},b.T||{});const n=+v;
@@ -16,7 +16,7 @@ function bSet(k,v){const b=batCur();if(!b)return;b.T=Object.assign({},b.T||{});c
   else if(k==='H'){if(n>=2.5&&n<=8)bFl(b).forEach(p=>partMaj(p,{H:n}));}
   else if(k==='sol'&&ecB(b)){b.T.sol=v;b.T.qRd=QR14[v];}
   else if(k==='sol'){const s=sol6(v);Object.assign(b.T,{sol:v,fak:s[2],eb:s[3],ed:s[4]});}
-  else if(k==='vil'){b.T.vil=v;b.T.w0=0;}
+  else if(k==='vil'){b.T.vil=v;b.T.w0=0;if(v&&platMurs(b)){b.maj=Date.now();platFixe(b);toast(t('Des murs sont ajoutés : un plancher sans poutres en a besoin contre le vent et le séisme.'));}}
   else if(k==='tw')b.T.tw=n;
   else if(k==='red')b.T.red=v?1:0;
   else if(k.startsWith('c:')){const a=Array.isArray(b.T.cs)?b.T.cs.slice():[];while(a.length<=+k.slice(2))a.push(0);a[+k.slice(2)]=n>0?Math.round(n/50)*50:0;b.T.cs=a.some(x=>x>0)?a:0;}
@@ -81,7 +81,7 @@ function bLateral(b,W){if(W.ec)return bLateralE(b,W);if(!W.vil)return`<div class
   const R=latTab(W);void D;void ds;void P;
   return`<p class="nt11">${esc(vNom(v))} · ${t('intensité {0}, αmax = {1}, Tg = {2} s, w0 = {3} kN/m²',v[2],f(W.am,2),f(W.Tg,2),f(W.w0,2))} · ${t('degré parasismique {0}',DEG12(W.gr))}</p>
   <div class="la13">${ds.map(d=>`<div class="bx13"><h3>${dNm(d)}</h3><div class="wh13">${bElev(W,d,460,290)}</div></div>`).join('')}</div><div class="bx13">${R}<ul class="ck13l">${K.map(c=>`<li class="${c.ok?'ok':'ko'}"><b>${c.ok?'✓':'!'}</b> <span>${esc(c.lab())}</span> <em>${esc(c.val)}</em>${c.ok?'':`<small>${esc(t(c.msg))}</small>`}</li>`).join('')}</ul></div>
-  <h2>${t('Les poutres, avec le séisme')}</h2>${bPoutres(W)}<h2>${t('Le calcul, étape par étape')}</h2><div class="insp in13 ca13">${W.gen?latNote17(W):latNote(W)}</div>`;}
+  ${W.plat?`<h2>${t('La dalle et les têtes de poteau, avec le vent et le séisme')}</h2>${platTab(W)}`:''}${W.plat&&!W.pou.length?'':`<h2>${t('Les poutres, avec le séisme')}</h2>${bPoutres(W)}`}<h2>${t('Le calcul, étape par étape')}</h2><div class="insp in13 ca13">${W.gen?latNote17(W):latNote(W)}</div>`;}
 /* poutres : ce qu'il faut ajouter à ce que le plancher a déjà, niveaux identiques regroupés */
 function pouGr(W){const G=[];for(const d of['y','x']){const L=W.pou.filter(p=>p.d===d);let c=null;for(const p of L){const s=p.ko?'!':[p.pI&&p.pI.txt||'',p.pE&&p.pE.txt||'',p.pB&&p.pB.txt||'',p.cd?`${p.cd.nb}×Φ${p.cd.p}@${p.cd.s}`:'—'].join('|');if(c&&c.s===s)c.b=p.j;else G.push(c={d,s,a:p.j,b:p.j,p});}}return G;}
 const nivT=(a,b)=>a===b?t('niveau {0}',a+1):t('niveaux {0} à {1}',a+1,b+1);
@@ -123,19 +123,19 @@ function batHTML(){const b=batCur();if(!b)return homeHTML();if(BTID!==b.id){BTID
   <nav class="bt13" id="bt13" role="tablist">${TB.map(([k,l])=>`<button role="tab" data-btab="${k}" aria-selected="${BTAB===k}">${t(l)}${Z[k]===true?' <i class="ko">!</i>':Z[k]===false?' <i class="ok">✓</i>':''}</button>`).join('')}</nav>${W?bARevoir(b,S,W):''}<div class="bc13" role="tabpanel">${corps}</div></div>`;}
 /* corrige : poutres et poteaux agrandis de 50 mm jusqu'à ce que tout passe */
 const DIM12=['h_dalle','b_sec','h_sec','b_pp','h_pp','b_x','h_x','b_y','h_y','lk','poteau'];
-function batFixe(b){if(ecB(b))return batFixeE(b);prjGarde();BLOT=1;let W=null;const F=bFl(b),don=()=>F.map(p=>[p,p.mod||1,partI(p)]),pose1=()=>{/* mêmes sections partout ; chaque plancher garde sa trame, ses charges et ses barres */
+function batFixe(b){if(platB(b)&&bFl(b).every(p=>platM(p.mod)))return platFixe(b);if(ecB(b)){const W=batFixeE(b);return platB(b)?platFixe(b):W;}prjGarde();BLOT=1;let W=null;const F=bFl(b).filter(p=>!platM(p.mod)),don=()=>F.map(p=>[p,p.mod||1,partI(p)]),pose1=()=>{/* mêmes sections partout ; chaque plancher garde sa trame, ses charges et ses barres */
       for(const c of new Set(F.map(p=>p.mod||1))){const Z=don().filter(z=>z[1]===c),J=Object.assign({},Z[0][2]),E=batDim(c,J,Z.map(z=>{const v=Object.assign({},z[2]);DIM12.forEach(k=>delete v[k]);return v;})),o={};DIM12.forEach(k=>{if(k in J)o[k]=J[k];});Z.forEach(([p],i)=>{partMaj(p,o);poseMaj(p,E[i].pose);});}};
   try{W=tour(b);if(F.some(p=>batFig(p).ko)){pose1();W=tour(b);}
     for(let z=0;W&&z<3;z++){for(let k=0;k<12;k++){const K=W.chk.filter(c=>!c.ok&&c.g!=='sem');if(!K.length)break;const L=W.pou.filter(p=>p.ko||p.xi>p.lxi+1e-9),vib=K.some(c=>c.g==='vib'),D=['x','y'].filter(d=>vib||W.dmal.has(d)||L.some(p=>p.d===d));let ch=0;if(Array.isArray(b.T.cs)){b.T.cs=0;ch=1;}
       for(const[p,m,J]of don())for(const d of D)if(agr12(m,J,d,k<3?50:100)){const o={lk:J.lk};haut12[d].forEach(q=>{if(q in J)o[q]=J[q];});partMaj(p,o);ch=1;}if(!ch)break;W=tour(b);}
     /* le plancher prend le poteau de son niveau le plus haut, puis ses barres sont choisies de nouveau ; le bâtiment est alors relu */
     for(const[p,m,J]of don()){const c=Math.min(...W.P.N.map((x,j)=>x[0]===p?W.c[j]:1e9));if(c<1e9&&c>J.poteau)partMaj(p,{poteau:c});const e=essaiF(m,partI(p));poseMaj(p,e.pose);}W=tour(b);if(!W||!W.chk.some(c=>!c.ok&&c.g!=='sem'))break;}}
-  finally{BLOT=0;}const o=donnees11Lue(prjCur());if(o)prjApply(o);prjSave();return tour(b);}
+  finally{BLOT=0;}const o=donnees11Lue(prjCur());if(o)prjApply(o);prjSave();return platB(b)?platFixe(b):tour(b);}
 /* enregistre les barres choisies pour une partie */
 function poseMaj(p,P){const m=p.mod||1,d=donnees11Lue(p)||{ez:1};if(m===1)d.pose=P;else(d['m'+m]=d['m'+m]||{}).pose=P;try{localStorage.setItem(PPRE+p.id,JSON.stringify(d));}catch(e){}delete p.fg;}
 function batCorr(){const b=batCur();batFixe(b);homeRender();const n=batSom(b).ko;toast(n?t('Il reste {0} à revoir.',n):t('Corrigé : tout passe.'));}
 /* barres d'un plancher choisies de nouveau après un changement de section */
-function bRepose(p){if(mEc(p.mod)){poseMaj(p,{});if(!BLOT&&p.id===PRJ.cur){const o=donnees11Lue(p);if(o)prjApply(o);}return;}poseMaj(p,essaiF(p.mod||1,partI(p)).pose);if(!BLOT&&p.id===PRJ.cur){const o=donnees11Lue(p);if(o)prjApply(o);}}
+function bRepose(p){if(mEc(p.mod)||platM(p.mod)){poseMaj(p,{});if(!BLOT&&p.id===PRJ.cur){const o=donnees11Lue(p);if(o)prjApply(o);}return;}poseMaj(p,essaiF(p.mod||1,partI(p)).pose);if(!BLOT&&p.id===PRJ.cur){const o=donnees11Lue(p);if(o)prjApply(o);}}
 /* la vue 3D en grand : elle passe au-dessus de toute la page, puis revient à sa place */
 function bPlein(on){if(on===BPL)return;const z=$('#b3d');if(!z)return;BPL=on;document.body.classList.toggle('pfo',on);if(on){z.classList.add('pl');const q=z.querySelector('.fp3');q.textContent='✕';q.setAttribute('aria-pressed','true');BT3.neuf=2;document.body.appendChild(z);q.focus({preventScroll:true});}else{z.remove();homeRender();}}
 document.addEventListener('click',e=>{if(BPL&&e.target.closest&&e.target.closest('body>#b3d [data-bpl]')){e.stopPropagation();bPlein(false);}},true);
