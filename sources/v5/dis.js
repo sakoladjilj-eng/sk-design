@@ -18,6 +18,7 @@ function lire14(txt){const s=' '+String(txt||'').toLowerCase().replace(/[\u00a0\
   /* trame : « 5 travées de 7,5 m », « 5跨7.5米 », « 5 × 7,5 m », « 6 × 7,5 m » */
   const T=[...s.matchAll(R(DIW+'\\s*(?:travées?|travees?|bays?|spans?|跨)\\s*[,，(]?\\s*(?:de|of|à|at|@|by|chacune de|每跨|各|跨度|×|x|\\*)*\\s*'+DIW+'\\s*(?:m(?![a-z²2])|米|$|\\s|[,，;；。])','g'))].map(q=>[diN(q[1]),diN(q[2])]);
   if(T.length===1){const q=s.match(R(DIW+'\\s*(?:travées?|travees?|bays?|spans?|跨)[^,，;]*?(?:m|米)\\s*(?:et|and|sur|par|by|[,，和、×x])\\s*(?:de\\s*)?'+DIW+'\\s*(?:de|of|×|x|个)\\s*'+DIW+'\\s*(?:m(?![a-z²2])|米)'));if(q)T.push([diN(q[2]),diN(q[3])]);}
+  /* « 5 × 3 travées de 7 m » */const g2=s.match(/(\d{1,2})\s*(?:travées?\s*)?(?:[x×*]|sur|par|by)\s*(\d{1,2})\s*(?:travées?|travees?|bays?|spans?|跨)\s*(?:de|of|à|at|@|[x×])*\s*(\d+(?:[.,]\d+)?)\s*(?:m(?![a-z²2])|米)/);if(g2&&T.length===1)T.splice(0,1,[diN(g2[1]),diN(g2[3])],[diN(g2[2]),diN(g2[3])]);
   if(!T.length)for(const q of s.matchAll(/(\d{1,2})\s*[x×*]\s*(\d+(?:[.,]\d+)?)\s*(?:m(?![a-z²2])|米)/g))T.push([diN(q[1]),diN(q[2]),1]);
   if(T.length>=2){[o.nx,o.Lx]=T[0];[o.ny,o.Ly]=T[1];}
   else if(T.length===1&&!T[0][2])[o.nx,o.Lx]=T[0];
