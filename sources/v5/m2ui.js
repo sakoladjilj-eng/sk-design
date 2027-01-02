@@ -11,7 +11,7 @@ function m2Open(tab){if(XON)xFerme();if(!M2.I)m2Load();M2.on=true;if(M3.on){M3.o
 function m2Close(){if(FULL)setFull(false);M2.on=false;document.body.classList.remove('m2');free3D();$('#fsb').hidden=false;m2Save();showHome('home');}
 const m2Nom=i=>`LB${i+1}`,m2Lt=k=>'ABCDEFGHIJ'[k];
 /* ---------- plan ---------- */
-function m2Plan(W,H,mode){if(mode==='pf')return m2Pf(W,H,'kl');if(mode==='pflb')return`<g data-ac="d">${m2Pf(W,H,'lb')}</g>`;const R2=M2.R,D=R2.D,S=R2.S,m=46,X0=D.X[D.nx],Y0=D.Y[D.ny],s=Math.min((W-2*m)/X0,(H-2*m)/Y0),ox=(W-X0*s)/2,oy=(H+Y0*s)/2,X=x=>ox+x*s,Y=y=>oy-y*s;
+function m2Plan(W,H,mode){if(mode==='pf')return m2Pf(W,H,'kl');if(mode==='pflb')return`<g data-ac="d">${m2Pf(W,H,'lb')}</g>`;const R2=M2.R,D=R2.D,S=R2.S,m=46,X0=D.X[D.nx],Y0=D.Y[D.ny],s=Math.min((W-2*m)/X0,(H-2*m)/Y0),ox=(W-X0*s)/2,oy=(H+Y0*s)/2,X=x=>ox+x*s,Y=y=>oy-y*s;PLR={x:ox,y:oy,k:s,q:'d'};
   const ti=Object.fromEntries(S.T.map((t,i)=>[t.key,i]));let o='';
   for(const p of S.P){const x0=X(D.X[p.i]),y0=Y(D.Y[p.j+1]),w=D.lx[p.i]*s,h=D.ly[p.j]*s,k=ti[p.tk],sel=M2.pick&&M2.pick.t==='lb'&&M2.pick.k===p.tk;
     o+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="${mode==='fer'?'#fbfbf9':M2COL[p.typ]}" stroke="${sel?'#0b4f66':'none'}" stroke-width="${sel?3:0}" data-m2pk="lb:${p.tk}" style="cursor:pointer"/>`;

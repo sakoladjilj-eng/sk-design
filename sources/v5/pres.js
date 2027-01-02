@@ -78,7 +78,7 @@ function cart10(x,y,w,h,I10,k){const H=44*k,yc=y+h-H,L=w*.135,q=(w-L)/I10.reduce
   for(const[l,v,p]of I10){const W=q*p;s+=`<path d="M${cx} ${yc}V${y+h}" ${st} stroke-width="${.9*k}"/><text x="${cx+7*k}" y="${yc+15*k}" font-size="${fit(l,9.5*k,W-12*k)}" style="fill:currentColor;fill-opacity:.65;font-weight:400">${esc(l)}</text><text x="${cx+7*k}" y="${yc+32*k}" font-size="${fit(v,12.5*k,W-12*k)}" style="font-weight:700;fill:currentColor">${esc(v)}</text>`;cx+=W;}
   return`<g class="fe10">${s}</g>`;}
 /* fiches des modèles 2 à 5 : le dessin 760 × h posé sur sa feuille */
-function feuille10(m,h,inner,titre,no,tot){return`<svg class="fs10" viewBox="-20 -20 800 ${h+84}" style="width:100%;height:auto;display:block;color:#15222b">${inner}${cart10(-14,-14,788,h+72,info10(m,titre,no,tot),1)}</svg>`;}
+function feuille10(m,h,inner,titre,no,tot){if(PLL){PLL.push([PLR,titre]);PLR=null;}return`<svg class="fs10" viewBox="-20 -20 800 ${h+84}" style="width:100%;height:auto;display:block;color:#15222b">${inner}${cart10(-14,-14,788,h+72,info10(m,titre,no,tot),1)}</svg>`;}
 /* à l'écran : la feuille entoure le dessin déjà posé, quel que soit son encombrement */
 function feuilleVue10(g,b){const m=modAct(),T0=m===2?[['Plan de ferraillage','Plan 平法 des poutres','Plan 平法 des dalles'],M2PFM]:m===3?[['Plan de ferraillage','Plan 平法 de la dalle'],M3PFM]:XM.ec?[['Plan de ferraillage'],0]:[['Plan de ferraillage','Plan 平法'],XM.pfm],i=+T0[1]||0;
   const r=1.5,k0=Math.max(b.width/760,.62),p=20*k0;let w=b.width+2*p,h=b.height+2*p+44*k0;if(w/h<r)w=h*r;const x=b.x+b.width/2-w/2,y=b.y-p,mg=9*k0;

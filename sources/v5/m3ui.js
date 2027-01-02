@@ -52,7 +52,7 @@ function m3GDi(W,y,H,kd,lf){const{R,G,s,X}=m3Sc(W),A=m3Diag(R,lf==null?1:lf),E=m
   else R.V.filter(v=>!v.bal).forEach(v=>{o+=m3T(X(G.X[v.j])+(v.sd<0?17:-17),v.sd<0?+Y(v.v*lk)+(-4):+Y(-v.v*lk)+12,f(v.v*lk,1),'#1b6a37',9.5);});
   o+=m3T(6,y+10,kd==='V'?'V (kN/m)':'M (kN·m/m)','#333',10,{w:'start'});return o;}
 /* vue en plan ; mode base, fer, pf (notation 22G101) ou elem */
-function m3GPl(W,y,Hm,mode){const{R,G,s,X}=m3Sc(W),D=R.D,n=R.n,full=D.Ly*s<=Hm,H=full?D.Ly*s:Hm,fe=mode==='fer'||mode==='pf',yb=y+H,hl=mode==='elem'?M3E.sel:null;let o='';
+function m3GPl(W,y,Hm,mode){const{R,G,s,X}=m3Sc(W),D=R.D,n=R.n,full=D.Ly*s<=Hm,H=full?D.Ly*s:Hm,fe=mode==='fer'||mode==='pf',yb=y+H,hl=mode==='elem'?M3E.sel:null;let o='';PLR={x:X(0),y:yb,k:s,...(full?{}:{y1:H/s})};
   const zo=(x0,x1,id,col,nm,sub)=>{const on=m3On(id)||hl===id;o+=`<rect x="${X(x0)}" y="${y}" width="${(x1-x0)*s}" height="${H}" fill="${on?'#fbdda6':fe?'#fbfbf9':col}" stroke="${on?'#0b4f66':'none'}" stroke-width="2" ${m3Cl(id)}/>`;const q=mode==='pf'?null:nm;if(q)o+=m3T(X((x0+x1)/2),y+H*(fe?.13:.42),q,on?'#0b4f66':'#222',12.5,{b:1,bg:fe?'#fbfbf9':col,at:M3DOC?'':'pointer-events="none"'});if(sub&&!fe)o+=m3T(X((x0+x1)/2),y+H*.42+16,sub,'#444',10,{bg:col,at:'pointer-events="none"'});};
   if(R.lc[0])zo(G.a,G.X[0],'c:0',M3CB,mode==='base'?t('Balcon'):t('Balcon'),`${f(R.lc[0],0)}`);
   for(let k=0;k<n;k++)zo(k===0&&!R.lc[0]?G.a:G.X[k],k===n-1&&!R.lc[1]?G.b:G.X[k+1],'t:'+k,k===0||k===n-1?M3CT:M3CI,R.det.nom[k],`h = ${R.h}`);

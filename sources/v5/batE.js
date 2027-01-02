@@ -47,13 +47,13 @@ function ventE(W,d){const T=W.T,e=W.e,n=W.n,B=d==='x'?e.LY:e.LX,pr=d==='x'?e.LX:
   const zr=z=>H<=B?H:z<=B?B:z>H-B?H:z,L=W.z.map((z,j)=>{const lo=j?(W.z[j-1]+z)/2:z/2,hi=j<n-1?(z+W.z[j+1])/2:z,q=lt7Qp(D,zr(hi)),hh=hi-lo;return{z,zr:zr(hi),qp:q.qp,wk:(q.qp*cD+q0.qp*cE)*co,B,hh,F:(q.qp*cD+q0.qp*cE)*co*B*hh};});return{L,F:L.map(x=>x.F),cD,cE,co,hd,B,q0};}
 /* ---------- tout le calcul ---------- */
 function tourE(b){const T=Object.assign({},DEFTE,b.T||{}),P=partsT(b);if(!P||!P.N.length)return null;const key=JSON.stringify(['ec',LANG,T,P.N.map(([p])=>[p.id,memT.get(p.id).k])]),M0=memT.get('B'+b.id);if(M0&&M0.k===key)return M0.v;
-  let hf=500,df=+T.df,W=null;for(let i=0;i<4;i++){W=tourE1(Object.assign({},T,{df}),P,hf);const h=Math.max(...W.sem.map(s=>s.R.D.h),...W.semM.map(s=>s.h)),q=Math.max(+T.df,h+200);if(Math.abs(h-hf)<1&&q===df)break;hf=h;df=q;}
+  htNiv(T,P);let hf=500,df=+T.df,W=null;for(let i=0;i<4;i++){W=tourE1(Object.assign({},T,{df}),P,hf);const h=Math.max(...W.sem.map(s=>s.R.D.h),...W.semM.map(s=>s.h)),q=Math.max(+T.df,h+200);if(Math.abs(h-hf)<1&&q===df)break;hf=h;df=q;}
   memT.set('B'+b.id,{k:key,v:W});return W;}
 const LCB=['g','w','m','e'];
 function tourE1(T,P,hf){const E=P.N.map(x=>x[1]),n=E.length,e=E[0],D=e.D,nx=e.nx,ny=e.ny,W={ec:1,T,P,n,e,D,nx,ny,X:e.X,Y:e.Y,E,ko:[],murs:mursDe(T,e),orph:[],gr:0,gw:0,dl:200,q:LQ};
   /* murs, plan en L ou étages en retrait : calcul général (murE.js) */
   W.plat=E.some(x=>x.plat);W.gen=!!(W.murs.length||W.plat||E.some(x=>x.D.vd));W.tb17=W.gen?c=>{const z=col17(e,c.i,c.k);return z?z.t:c.t;}:c=>c.t;if(W.gen)W.orph=[...new Set(E.flatMap((x,j)=>j?x.cols.filter(c=>!col17(E[j-1],c.i,c.k)).map(c=>b3Nom(c)):[]))];W.tw=E.map(()=>+T.tw>0?+T.tw:200);
-  const Hs=E.map((x,j)=>j===0&&+T.H1>0?+T.H1*1000:x.H),ex=Math.max(0,T.df-hf),h=Hs.map((v,j)=>(v+(j?0:ex))/1000);W.Hs=Hs;W.h=h;W.ex=ex;W.z=[];Hs.reduce((a,v,j)=>W.z[j]=a+v/1000,0);W.Ht=W.z[n-1];
+  const Hs=E.map((x,j)=>htN(T,j,x.H)),ex=Math.max(0,T.df-hf),h=Hs.map((v,j)=>(v+(j?0:ex))/1000);W.Hs=Hs;W.h=h;W.ex=ex;W.z=[];Hs.reduce((a,v,j)=>W.z[j]=a+v/1000,0);W.Ht=W.z[n-1];
   const zf=[];h.reduce((a,v,j)=>zf[j]=a+v,0);W.zf=zf;const ag=Math.max(0,+T.ag||0),vb=Math.max(0,+T.vb||0);W.ag=ag;W.vb=vb;W.vil=ag>0||vb>0?{ec:1}:null;
   const typ=W.typ=['coin','rive','intérieur'].filter(t0=>e.cols.some(c=>c.t===t0)),chef=W.chef={},iC=(x,i,k)=>(x.cm||(x.cm=new Map(x.cols.map(c=>[c.i+'_'+c.k,c])))).get(i+'_'+k);
   typ.forEach(t0=>{const s=q=>E.reduce((m,x)=>{const z=iC(x,q.i,q.k);return z?m+D.gG*z.G+D.gQ*z.Q:m;},0);chef[t0]=e.cols.filter(c=>c.t===t0).reduce((a,c)=>s(c)>s(a)?c:a);});
@@ -133,4 +133,4 @@ function chkE(W){const L=W.chk=[],add=(g,lab,ok,val,msg,u)=>L.push({g,lab,ok:!!o
     if(W.dcm)chkDuc(W,add,cp);else add('lat',()=>t('Zone de faible sismicité (EN 1998-1 §3.2.1)'),W.se.agS<=.1+1e-9,`ag S = ${cp(W.se.agS,.1,'g',3)}`,W.plat?'L’EN 1998-1 ne couvre pas les planchers sans poutres en zone de séisme fort : mettre des poutres.':'Le séisme est trop fort pour la classe DCL : choisis la classe DCM, ou laisse le logiciel choisir.',W.se.agS/.1);
     if(!W.gen)add('lat',()=>t('Méthode des forces latérales permise (EN 1998-1 §4.3.3.2)'),W.se.reg,`T1 = ${cp(W.se.T1,Math.min(4*W.S0[2],2),'s',2)}`,'Bâtiment trop haut pour cette méthode : il faut une analyse modale.',W.se.T1/Math.min(4*W.S0[2],2));}
   platChk(W,add);if(W.vil&&(W.pou.length||!W.plat)){const k=W.pou.filter(x=>x.ko);add('lat',()=>t('Poutres assez hautes pour le vent et le séisme'),!k.length,k.length?`${t(k[0].B.nm)} · ${t('niveau {0}',k[0].j+1)}`:'✓','Augmenter la hauteur des poutres.');}
-  if(W.gen)chkMurE(W,add);W.nko=L.filter(c=>!c.ok).length;}
+  if(W.gen)chkMurE(W,add);htChk(W,add);W.nko=L.filter(c=>!c.ok).length;}

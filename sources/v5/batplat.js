@@ -3,7 +3,7 @@
    Le vent et le séisme passent par des murs ; la dalle et ses têtes de poteau sont relues avec les moments du vent et du séisme. */
 const platM=m=>m===15||m===16,platB=b=>bFl(b).some(p=>platM(p.mod));
 /* ---------- un étage : trame, charge de chaque poteau, bandes qui jouent le rôle de poutres ---------- */
-function etgP(p){const m=p.mod,z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z)),M0=memT.get(p.id);if(M0&&M0.k===k)return M0.v;let v=null;
+function etgP(p,zh){const m=p.mod,z=zh||mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.stringify(z)),M0=memT.get(p.id);if(!zh&&M0&&M0.k===k)return M0.v;let v=null;
   try{const ec=m===16,I=Object.assign({},XD[m].DEF,z.I||{}),R=(ec?calcul16:calcul15)(I,z.pose||{}),D=R.D,h=D.h,nx=D.nx,ny=D.ny,C=new Map(R.col.map(c=>[c.i+'_'+c.j,c])),sy=(i,n)=>Math.min(i,n-i);
     v={m,plat:1,D:ec?D:Object.assign({l0c:1},D),R,X:D.X.slice(),Y:D.Y.slice(),hd:h,bx:D.Ly/2,hx:h,by:D.Lx/2,hy:h,c0:D.poteau,H:D.H*1000,cols:[],nx,ny};if(ec)v.ec=1;
     for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const c=C.get(sy(i,nx)+'_'+sy(j,ny)),[bx,by]=D.cha?pdCo(D,c.k,D.bh):[0,0],ret=25*D.hp*bx*by/1e9,A=c.cas[0].N/R.p,mM=d=>Math.max(...c.cas.map(q=>Math.abs(q['M'+d])))/2;v.cols.push({i,k:j,t:c.k==='co'?'coin':c.k==='in'?'intérieur':'rive',G:R.g*A+ret,Q:R.q*A,ret,pk:c.k,g0:{x:c.cas[0].Mx,y:c.cas[0].My},mx:[mM('x'),mM('x')],my:[mM('y'),mM('y')]});}
@@ -11,7 +11,7 @@ function etgP(p){const m=p.mod,z=mod11(donnees11(p),m),k=p.id+'|'+h11(JSON.strin
     const bd=(d,f)=>{const Z=R.Z['z'+d],b=D.Bc[d]*(f?1:.5)+(f?0:D.poteau/2),s=o=>(o&&o.Apr||0)*b/1000,F=R.F[d],B=F.B*(f?1:.5);return{o:Z,nm:'Bande sur poteaux',b,h,hf:h,h0:Z.h0||Z.sup.d,Mg:F.Ms*Z.C[2]*(f?1:.5),sup:s(Z.sup),fil:s(Z.riv),bd:s(Z.riv),inf:Math.min(s(Z.inf),Z.int?s(Z.int):1e9),etr:{Apr:0,prop:'—'},EI:ec?D.Ecm*1e3*.4*B*(h/1000)**3/12:0,g:Array(F.n).fill(R.g*(B+(f?0:D.c/2))),q:Array(F.n).fill(R.q*(B+(f?0:D.c/2)))};};
     if(ec){v.F={x:[bd('x',0),bd('x',1)],y:[bd('y',0),bd('y',1)]};v.p0=psi0E(D.cat);v.p2=+D.psi2;v.pb={x:[],y:[]};for(const d of['x','y']){const mx=d==='x'?ny:nx,n=d==='x'?nx:ny;for(let k=0;k<=mx;k++){const f=k===0||k===mx?0:1,B=v.F[d][f];v.pb[d][k]=[...Array(n).keys()].map(s=>({g:B.g[s],q:B.q[s],f,B}));}}v.Bx=v.F.x[1];v.By=v.F.y[1];v.f1=0;v.f0=0;}
     else{v.Bx=bd('x',1);v.By=bd('y',1);/* flèche élastique sous les charges permanentes : bande en travée posée sur la bande de l'autre sens */v.fd=Math.max(...PDB.map(d=>pdWel(R,'k'+d)+pdWel(R,'z'+(d==='x'?'y':'x'))))*R.g/R.p;v.f1=v.fd>0?18/Math.sqrt(v.fd*(v.gk+.5)/v.gk):0;v.f0=['log','san','cui'].includes(D0us(z.I))?5:['bur','reu','cob'].includes(D0us(z.I))?4:3;}
-  }catch(e){v=null;}memT.set(p.id,{k,v});return v;}
+  }catch(e){v=null;}if(!zh)memT.set(p.id,{k,v});return v;}
 /* sous le dernier plancher, il n'y a pas de poteau au-dessus : celui du dessous prend tout le moment */
 const platHaut=x=>Object.assign({},x,{cm17:null,cols:x.cols.map(c=>Object.assign({},c,{mx:c.mx.map(v=>2*v),my:c.my.map(v=>2*v)}))});
 /* degrés parasismiques des poteaux sans poutres et des murs (GB/T 50011 tableau 6.1.2) */
@@ -74,7 +74,9 @@ function platPas(b,W){const L=bFl(b).filter(p=>platM(p.mod)),vu=new Set([...W.bd
 function platFixe(b){prjGarde();const l0=BLOT;BLOT=1;let W=null;try{const L=bFl(b).filter(p=>platM(p.mod));if(ecB(b))syncE(b);platPas.n=new Map();if(Array.isArray(b.T.cs))b.T.cs=0;
     for(const p of L){const J=partI(p),m=Object.assign({},J.man||{});for(const k of['h','bh','hp'])delete m[k];if(Object.keys(m).length!==Object.keys(J.man||{}).length||J.h)partMaj(p,{man:m,h:null,bh:null,hp:null});poseMaj(p,{});}
     const po=()=>{for(const p of L){const a=Math.min(...W.P.N.map((x,j)=>x[0]===p?W.c[j]:1e9));if(a<1e9&&a!==+partI(p).poteau){partMaj(p,{poteau:a});poseMaj(p,{});}}W=tour(b);};
-    W=tour(b);if(W)po();const mal=()=>[...W.bdP||[],...W.teP||[]].some(r=>r.ko);for(let i=0;W&&i<40;i++){if(!mal()){po();if(!W||!mal())break;}if(!platPas(b,W))break;W=tour(b);}}
+    W=tour(b);if(W)po();const mal=()=>[...W.bdP||[],...W.teP||[]].some(r=>r.ko);for(let i=0;W&&i<40;i++){if(!mal()){po();if(!W||!mal())break;}if(!platPas(b,W))break;W=tour(b);}
+    /* étages de hauteurs différentes : les barres les plus fortes partout, puis 10 mm de dalle de plus s'il le faut */
+    for(let i=0;W&&i<12&&W.E.some(x=>x.hko);i++){let ch=0;for(const p of L)if(W.E.some((x,j)=>x.hko&&W.P.N[j][0]===p)){if(htPose(p,W)){ch=1;continue;}const D=etgDe(p).D,man=Object.assign({},partI(p).man||{});if(D.h+10>Math.min(500,D.lm/12))continue;man.h=1;partMaj(p,{h:D.h+10,man});poseMaj(p,{});ch=1;}if(!ch)break;W=tour(b);}}
   finally{BLOT=l0;}const o=donnees11Lue(prjCur());if(o)prjApply(o);prjSave();return tour(b);}
 /* barres d'un étage en 3D, sans le décalage du bord */
 const platSeg=(x,po)=>{const o=x.R.off||0;return eAvec(x.m,x.R,z=>z.segs(x.R)).filter(s=>po||s[5]!=='pot').map(s=>[[s[0][0]-o,s[0][1]-o,s[0][2]],[s[1][0]-o,s[1][1]-o,s[1][2]],...s.slice(2)]);};

@@ -2,6 +2,8 @@
 /* tout est tiré des barres posées (pose) et du calcul R : une armature changée ailleurs met à jour le plan, la nomenclature et le métré */
 let PFS='poutres',PFZ=null,NOMF='tout',PFD=null;
 const PFSH=[['poutres','Poutres'],['dalle','Dalle'],['poteaux','Poteaux']];
+/* chaque plan laisse ici la place de son ouvrage sur la feuille : x, y du point 0 du modèle, k en unités par mm, e : vue de face, q : barres du plan, y1 : plan coupé à cette longueur (mm) */
+let PLR=null,PLL=null;const T42PRET=0;
 let NOMCA=null;
 const nomC=()=>{const s=snap();if(!NOMCA||NOMCA.s!==s)NOMCA={s,N:nomenclature(R,pose)};return NOMCA.N;};
 const pfW=(s,fs)=>[...String(s)].reduce((a,c)=>a+(/[\u2460-\u24ff\u3000-\u9fff\uff00-\uffef]/.test(c)?1.02:0.62)*fs,0);
@@ -112,15 +114,16 @@ function pfPoteaux(G){const{D,X,Y,sc,x,y}=G,F=pfFond(G,true),{wc}=F,[i0,k0]=REP.
   a+=`<g class="dm"><text x="${cx}" y="${cy+S/2+12}" text-anchor="middle">${c}</text><text x="${cx-S/2-5}" y="${cy}" text-anchor="middle" transform="rotate(-90 ${cx-S/2-5} ${cy})">${c}</text></g>`;
   const tx0=cx+S/2+8,ty0=cy-S/2+2,lw=Math.max(...[`${c}×${c}`,pfSym(pose['pot:L']),pfSym(pose['pot:T'])].map(q=>pfW(q,10.5)));a+=`<rect class="bk" x="${tx0-3}" y="${ty0-12}" width="${lw+6}" height="${4*13+4}" rx="2"/>`;[['KZ1',null],[`${c}×${c}`,null],[pfSym(pose['pot:L']),'pot:L'],[pfSym(pose['pot:T']),'pot:T']].forEach(([s0,k],n)=>{a+=`<text class="an${n===0?' nm':''}${pfKo(k)}"${k?` data-k="${k}"`:''} x="${tx0}" y="${ty0+n*13}" font-size="10.5">${esc(s0)}</text>`;});
   return o+a;}
-function pfSVG(w0,h0,vue){const k10=Math.max(1,w0/1100),mg=vue?20:12,ct=44*k10,w=w0-2*mg,h=h0-2*mg-ct,G=pfGeo(w,h);PFD=G;const body=PFS==='dalle'?pfDalle(G):PFS==='poteaux'?pfPoteaux(G):pfPoutres(G);
+function pfSVG(w0,h0,vue){const k10=Math.max(1,w0/1100),mg=vue?20:12,ct=44*k10,w=w0-2*mg,h=h0-2*mg-ct,G=pfGeo(w,h);PFD=G;PLR={x:mg+G.x(0),y:mg+G.y(0),k:G.sc,q:PFS==='dalle'?'d':PFS==='poteaux'?'c':'p'};const body=PFS==='dalle'?pfDalle(G):PFS==='poteaux'?pfPoteaux(G):pfPoutres(G);
   const ttl={poutres:t('Poutres KL1 et L1 · 梁平法施工图'),dalle:t('Dalle · 板平法施工图'),poteaux:t('Poteaux KZ1 · 柱平法施工图')}[PFS];
+  if(PLL){PLL.push([PLR,ttl]);PLR=null;}
   return`${vue?`<rect x="0" y="0" width="${w0}" height="${h0}" class="fo10"/>`:''}<rect x="${vue?10:0}" y="${vue?10:0}" width="${w0-(vue?20:0)}" height="${h0-(vue?20:0)}" class="pfbg"/><g transform="translate(${mg},${mg})">${body}</g>${cart10(mg,mg,w0-2*mg,h0-2*mg,info10(1,ttl,PFSH.findIndex(x=>x[0]===PFS)+1,PFSH.length),k10)}`;}
 function renderPf(){const v=$('#view');if(VIEW!=='pf')return;const w0=v.clientWidth||800,h0=v.clientHeight||500,sm=w0<700,w=sm?960:w0,h=sm?640:h0,z=PFZ||{x:0,y:0,w,h};
   /* petit écran : la planche garde une taille lisible et se parcourt en glissant */
   v.className='view pl11';const svg=`<svg class="pf2" viewBox="${z.x} ${z.y} ${z.w} ${z.h}" data-w="${w}" data-h="${h}"${sm?` style="width:${w}px;height:${h}px"`:''} role="img" aria-label="${esc(t('Plan 平法'))}">${pfSVG(w,h,1)}</svg>`;
   v.innerHTML=`${sm?`<div class="pfsc">${svg}</div>`:svg}
   <div class="ov tl"><div class="seg">${PFSH.map(([k,l])=>`<button data-pfs="${k}" aria-pressed="${PFS===k}">${t(l)}</button>`).join('')}</div>${PFZ?`<button class="tbtn" data-pfz="1">${t('Vue entière')}</button>`:''}</div>`;
-  pfWire(v.querySelector('svg'));}
+  pfWire(v.querySelector('svg'));t42Bouton();}
 /* zoom à la molette, déplacement en glissant, clic sur une annotation : ouvre sa vérification */
 function pfWire(sv){let drag=null;const W=+sv.dataset.w,H=+sv.dataset.h,cur=()=>PFZ||{x:0,y:0,w:W,h:H},set=z=>{PFZ=z.w>=W-1?null:z;const c=PFZ||{x:0,y:0,w:W,h:H};sv.setAttribute('viewBox',`${c.x} ${c.y} ${c.w} ${c.h}`);const b=document.querySelector('[data-pfz]');if(!!b!==!!PFZ)renderPfOv();};
   const pt=e=>{const r=sv.getBoundingClientRect(),z=cur();return[z.x+(e.clientX-r.left)/r.width*z.w,z.y+(e.clientY-r.top)/r.height*z.h];};

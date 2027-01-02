@@ -3,7 +3,7 @@ const M5C={jx:'#2f7a93',jy:'#7fb0c0',k:'#5f7f8c',pot:'#15323e',d:['#edf5f7','#dc
 /* rond d'axe, plus petit quand la grille est serrée */
 const bul10=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="9.5" fill="#fff" stroke="#0b4f66" stroke-width="1.1"/>`+m3T(x,y+3.8,s,'#0b4f66',11,{b:1});
 /* plan ; m : base, dalle, fer, pf */
-function m5GPl(x0,y0,W,H,m,o){o=o||{};const R=XM.R,D=R.D,off=R.off*1000,X3=D.Lx+2*off,Y3=D.Ly+2*off,k=Math.min((W-40)/X3,(H-(o.dim?52:m==='pf'?40:32))/Y3),ox=x0+30+(W-40-X3*k)/2,oy=y0+18,X=v=>ox+(v+off)*k,Y=v=>oy+(D.Ly+off-v)*k,sel=id=>xSelD(id),dc=m5DC(R),pf=m==='pf';let g='';
+function m5GPl(x0,y0,W,H,m,o){o=o||{};const R=XM.R,D=R.D,off=R.off*1000,X3=D.Lx+2*off,Y3=D.Ly+2*off,k=Math.min((W-40)/X3,(H-(o.dim?52:m==='pf'?40:32))/Y3),ox=x0+30+(W-40-X3*k)/2,oy=y0+18,X=v=>ox+(v+off)*k,Y=v=>oy+(D.Ly+off-v)*k,sel=id=>xSelD(id),dc=m5DC(R),pf=m==='pf';let g='';PLR={x:X(-off),y:Y(-off),k};
   const rc=(id,xa,xb,ya,yb,c,op)=>`<rect x="${X(xa).toFixed(1)}" y="${Y(yb).toFixed(1)}" width="${((xb-xa)*k).toFixed(1)}" height="${((yb-ya)*k).toFixed(1)}" fill="${sel(id)?'#fbdda6':c}"${op&&!sel(id)?` fill-opacity="${op}"`:''} stroke="${sel(id)?'#0b4f66':'#55606b'}" stroke-width="${sel(id)?1.8:.7}" ${xAtt(id)}/>`,bb=v=>Math.max(v,4/k);
   for(const e of R.els)if(e.fam==='d')g+=rc(e.id,e.i*D.ax,(e.i+1)*D.ax,e.j*D.ay,(e.j+1)*D.ay,dc(e));for(const e of R.els)if(e.q){const b=bb(D.b)/2,z=e.q.k*(e.q.d==='x'?D.ay:D.ax);g+=e.q.d==='x'?rc(e.id,0,D.Lx,z-b,z+b,M5C.jx,pf?.45:.8):rc(e.id,z-b,z+b,0,D.Ly,M5C.jy,pf?.45:.8);}
   for(const e of R.els)if(e.K){const b=bb(D.bk)/2;if(e.K.d==='x'){const y=e.c?D.Ly:0;g+=rc(e.id,-b,D.Lx+b,y-b,y+b,M5C.k,pf?.5:.9);}else{const x=e.c?D.Lx:0;g+=rc(e.id,x-b,x+b,-b,D.Ly+b,M5C.k,pf?.5:.9);}}

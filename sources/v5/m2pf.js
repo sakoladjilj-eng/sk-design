@@ -7,7 +7,7 @@ const m2PfLits=(p,bas)=>{p=String(p||'');const m=/\(2 lits : (\d+) \+ (\d+)\)/.e
 const m2PfArr=(fl,a)=>{const[g,d]=m2ArrFile(M2.R,fl,a)(0),ln=Math.max(fl.Ls[a.s-1]||0,fl.Ls[a.s]||0)-M2.R.D.poteau;return g>ln/3+1||d>ln/3+1?` (${Math.round(g)}|${Math.round(d)})`:'';};
 const m2PfEtr=sh=>{const z=sh&&sh.z,s=lireZ(sh&&sh.txt);if(!s)return'—';return z?`${z.n1}Φ${z.d}@${z.s1}/${z.s2}(2)`:`Φ${s.d}@${s.s1}(2)`;};
 const m2PfTie=g=>{const m=/(\d+)Φ(\d+)/.exec(g.prop),d=m?+m[2]:16,c=M2.R.D.poteau,sp=[200,150,100].find(s=>s<=Math.min(400,c,15*d))||100;return`Φ${d/4>8?10:8}@${sp}`;};
-function m2Pf(W,H,kd){kd=kd||'kl';const R2=M2.R,D=R2.D,S=R2.S,det=R2.det,m=kd==='kl'?68:46,pl=lt16(),X0=D.X[D.nx],Y0=D.Y[D.ny],s=Math.min((W-2*m)/X0,(H-2*m)/Y0),ox=(W-X0*s)/2,oy=(H+Y0*s)/2,X=x=>ox+x*s,Y=y=>oy-y*s;
+function m2Pf(W,H,kd){kd=kd||'kl';const R2=M2.R,D=R2.D,S=R2.S,det=R2.det,m=kd==='kl'?68:46,pl=lt16(),X0=D.X[D.nx],Y0=D.Y[D.ny],s=Math.min((W-2*m)/X0,(H-2*m)/Y0),ox=(W-X0*s)/2,oy=(H+Y0*s)/2,X=x=>ox+x*s,Y=y=>oy-y*s;PLR={x:ox,y:oy,k:s,q:kd==='lb'?'d':'p'};
   const fs=Math.max(7.5,Math.min(10,Math.min(...D.lx)*s/17)),hl='paint-order="stroke" stroke="#fff" stroke-width="3"',B0='#1f5fa8',R0='#c0392b',K='#222';
   const T=(x,y,txt,c,a,rot,w)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${a||fs}" text-anchor="${w||'middle'}" fill="${c||K}" style="fill:${c||K}" ${hl}${rot?` transform="rotate(-90 ${x.toFixed(1)} ${y.toFixed(1)})"`:''}>${esc(txt)}</text>`;
   let o='';
