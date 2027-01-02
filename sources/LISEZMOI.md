@@ -29,6 +29,6 @@
 - Structure libre (modèles 19 et 20) : `lib19.js` (méthode des déplacements, sans éléments finis, puis sections et barres en GB 50010), `lib20.js` (sections et barres en EN 1992-1-1), `libui.js` (planche à dessiner, pages, plans, 3D), `libdis.js` (la structure décrite par une phrase, sections choisies toutes seules, « Pourquoi ces barres ? »).
 - Le bâtiment fini et la phrase qui le change : `batdit.js` (lit la phrase en français, anglais ou chinois, puis change le bâtiment et le recalcule), `batdock.js` (la barre sous la 3D, la réponse en chiffres, annuler, « Corriger tout seul », les questions), `batreel.js` (façades, heure, nuit, ouverture jusqu'aux barres du calcul).
 - Hauteur de chaque étage : `hauteur.js` (`b.T.hs`, en mètres du bas vers le haut, 0 = hauteur courante ; coupe à régler, un escalier par hauteur, chaque plancher recalculé avec la hauteur de son étage).
-- « Sur la table » (en préparation, caché tant que `T42PRET` vaut 0 dans `pln.js`) : `table42.js`.
+- « Sur la table » : `table42.js` (maquettes, plans en relief, efforts et déformée, élément seul, bâtiment fini, poutre sortie à 1/10 ; `T42PRET` à 0 dans `pln.js` cache tout) et `pose42.js` (« Poser devant moi » : WebXR sur Android, fichier USDZ fabriqué sur place pour iPhone, code QR sur ordinateur). `ar.js` garde la version du séisme et du poteau enlevé.
 - Calcul à l'envers « Combien ça peut porter ? » : `qmax.js`.
 - Traductions : `i18n_v2.js`, et la fin des modules récents.

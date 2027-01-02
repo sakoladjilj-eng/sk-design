@@ -3,7 +3,7 @@
 let PFS='poutres',PFZ=null,NOMF='tout',PFD=null;
 const PFSH=[['poutres','Poutres'],['dalle','Dalle'],['poteaux','Poteaux']];
 /* chaque plan laisse ici la place de son ouvrage sur la feuille : x, y du point 0 du modèle, k en unités par mm, e : vue de face, q : barres du plan, y1 : plan coupé à cette longueur (mm) */
-let PLR=null,PLL=null;const T42PRET=0;
+let PLR=null,PLL=null;const T42PRET=1;
 let NOMCA=null;
 const nomC=()=>{const s=snap();if(!NOMCA||NOMCA.s!==s)NOMCA={s,N:nomenclature(R,pose)};return NOMCA.N;};
 const pfW=(s,fs)=>[...String(s)].reduce((a,c)=>a+(/[\u2460-\u24ff\u3000-\u9fff\uff00-\uffef]/.test(c)?1.02:0.62)*fs,0);
