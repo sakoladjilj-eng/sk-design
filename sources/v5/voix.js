@@ -12,11 +12,11 @@ function vxTextes(){if(HOMEV==='bat')return pagesBat().map((h,i)=>{const d=docum
       if(!X.length)X.push(...[...d.querySelectorAll('.br10>div')].slice(0,3).map(e=>`${q('span',e)} : ${q('em',e)}`));o.push(...X.slice(0,5).map(x=>x.replace(/[.。]?$/,'.')));return o;});
   const d=dat10(''),F=d.F,E=els10().filter(x=>!x.els),V=rev10(),U=E.filter(x=>Number.isFinite(x.m.u)).sort((a,b)=>b.m.u-a.m.u)[0],Q=qte10().F.slice().sort((a,b)=>b[1]-a[1])[0];
   return[[t('Bonjour. Voici mon projet : {0}.',d.nom),`${d.type}, ${d.dim}.`],
-    [...d.fac.slice(0,3).map(([a,b])=>`${a} : ${b}.`),...(F?[t('Il faut {0} d’acier et {1} m³ de béton.',kg10(F.kg).join(' '),f(F.V,F.V<100?1:0))]:[])],
-    [t('Le voici en trois dimensions.'),t('À gauche, le béton. À droite, les barres.')],
+    [...d.fac.slice(0,3).map(([a,b])=>`${a} : ${b}.`),...(F&&F.st?[t('Il faut {0} d’acier, soit {1} kg par mètre carré couvert.',kg10(F.kg).join(' '),f(F.r,1))]:F?[t('Il faut {0} d’acier et {1} m³ de béton.',kg10(F.kg).join(' '),f(F.V,F.V<100?1:0))]:[])],
+    [t('Le voici en trois dimensions.'),t(acTiP(d.m)?'La charpente, pièce par pièce.':'À gauche, le béton. À droite, les barres.')],
     [t('Chaque élément est montré avec sa coupe.'),...E.slice(0,5).map(x=>`${vxT(x.nom)} : ${x.K.map(k=>vxT(k[1])).join(', ')}.`)],
     [F?t('{0} vérifications sur {1} passent.',F.n-F.ko,F.n):'',V.length?t(V.length>1?'{0} points sont à revoir.':'{0} point est à revoir.',V.length):t('Tout est conforme à la norme.'),U?t('L’élément le plus sollicité est {0}, à {1} de sa limite.',vxT(U.nom),U.pc):''].filter(Boolean),
-    [F?t('En tout, {0} d’acier pour {1} m³ de béton.',kg10(F.kg).join(' '),f(F.V,F.V<100?1:0)):'',F&&F.r?t('Cela fait {0} kg d’acier par mètre carré.',f(F.r,1)):'',Q?t('La plus grande part de l’acier est dans : {0}.',Q[0]):'',t('Merci de votre attention.')].filter(Boolean)];}
+    [F&&F.st?t('En tout, {0} d’acier.',kg10(F.kg).join(' ')):F?t('En tout, {0} d’acier pour {1} m³ de béton.',kg10(F.kg).join(' '),f(F.V,F.V<100?1:0)):'',F&&F.r&&!F.st?t('Cela fait {0} kg d’acier par mètre carré.',f(F.r,1)):'',Q?t('La plus grande part de l’acier est dans : {0}.',Q[0]):'',t('Merci de votre attention.')].filter(Boolean)];}
 function vxStop(){VX.on=false;VX.n++;clearTimeout(VX.tm);try{speechSynthesis.cancel();}catch(e){}const s=$('#vx14');if(s)s.hidden=true;vxBt();}
 const vxBt=()=>{const b=document.querySelector('[data-vx]');if(b){b.setAttribute('aria-pressed',String(VX.on));b.innerHTML=`${ic(VX.on?'pause':'voix')}<span>${t(VX.on?'Arrêter la voix':'Présente à ma place')}</span>`;}};
 function vxPage(i,k){const n=++VX.n;clearTimeout(VX.tm);try{speechSynthesis.cancel();}catch(e){}if(!VX.on)return;VX.i=i;const L=VX.T[i]||[],s=$('#vx14');k=k||0;if(k>=L.length){VX.tm=setTimeout(()=>{if(VX.n!==n||!VX.on)return;if(i<PZ.L.length-1)pzVa(i+1);else vxStop();},i===PZ.k3?3500:900);return;}

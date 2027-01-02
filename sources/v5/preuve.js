@@ -44,7 +44,7 @@ const pvBar=x=>{const g=groupes(x);return g.reduce((a,o)=>a+o.n*area(o.d),0);};
 /* flexion : section du logiciel et section en tranches, avec les barres posées */
 function pvFlx(D,lab,A,b,h0,h,bf,hf,fy){let a;if(!(A>0)||!(h0>0))return null;const L=pvLaw(D,fy);if(pvEC(D)){const B=bf||b;let y=A*D.fyd/(B*D.fcd);if(bf&&y>hf){const A2=(bf-b)*hf*D.fcd;y=(A*D.fyd-A2)/(b*D.fcd);a=(A2*(h0-hf/2)+b*y*D.fcd*(h0-y/2))/1e6;}else a=A*D.fyd*(h0-y/2)/1e6;}else a=sgMu(A,bf||b,h0,D,fy||D.fy);
   return pvL(lab,'kN·m',a,pvMu(L,b,h,bf,hf,[[h0,A]]),'r','tr');}
-function pvProjet(m){const L=[],P=x=>x&&L.push(x);
+function pvProjet(m){const L=[],P=x=>x&&L.push(x);if(mB(m)===21)return dxHors(m,XD[m].R,()=>acPv());
   if(m===1){const D=R.D,p=R.pp,s=R.sec,d=R.dalle,reg=!D.irr&&!(R.chg&&R.chg.actif);
     if(reg){const l=D.Ly/1000,Ls=new Array(D.ny).fill(l),pk=on=>[...Array(D.n_sec-1)].map((_,k)=>[l*(k+1)/D.n_sec,p.G+(on?p.Q:0)]),e=pvEnv(Ls,()=>0,(t,on)=>pk(on)),mb=Math.abs(p.E.MBmin[0]);
       P(pvL(t('KL1 : moment en travée de rive'),'kN·m',p.E.M1max[0],e.M[0],'e','cr'));P(pvL(t('KL1 : moment sur le premier appui'),'kN·m',mb,-e.S[1],'e','cr'));}
@@ -80,9 +80,9 @@ function pvProjet(m){const L=[],P=x=>x&&L.push(x);
   return L.filter(Boolean);}
 /* flambement : le tableau du code, et la formule approchée 1 / (1 + 0,002 (l0/b − 8)²) */
 function pvPhi(D,P){const r=P.l0/D.poteau;return r>4&&r<20?pvL(t('Poteau : coefficient de flambement φ'),'',P.phi,r<=8?1:1/(1+.002*(r-8)**2),'b','ph',3):null;}
-const PVH={cr:'moments répartis nœud par nœud, charge réelle, toutes les positions de Q',tr:'section coupée en 300 tranches, vraie courbe du béton',pl:'équation de la plaque mince, résolue sur une grille',eq:'équilibre : appuis et travée portent au moins q l² / 8',bi:'somme de toutes les charges',ph:'formule approchée du flambement'};
+const PVH={cr:'moments répartis nœud par nœud, charge réelle, toutes les positions de Q',tr:'section coupée en 300 tranches, vraie courbe du béton',pl:'équation de la plaque mince, résolue sur une grille',eq:'équilibre : appuis et travée portent au moins q l² / 8',bi:'somme de toutes les charges',ph:'formule approchée du flambement',as:'méthode des sections : la ferme coupée en deux, à la main',ab:'total des charges, partagé entre les deux appuis',av:'travaux virtuels, barre par barre',aw:'équilibre de toute la halle poussée par le vent'};
 /* ---------- exemples publiés ---------- */
-const PVS={ks:['Manuel de l’examen chinois des ingénieurs structure, 2014 (2014全国一、二级注册结构工程师专业考试教程)','https://m.origin.qq.com/read/1025614805/21'],ex:['Corrigé d’exercices de béton armé, chapitre 3 (混凝土第3章习题解答)','https://max.book118.com/html/2017/0429/103213256.shtm'],jr:['Commission européenne, JRC, Eurocode 2 : exemples calculés','https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf']};
+const PVS={st:['Exemple de vérification GB 50017-2017 de Bentley, STAAD.Pro','https://docs.bentley.com/LiveContent/web/STAAD.Pro%20Help-v20/en/GUID-3715A531-FD68-4218-9C46-FFA9C89FCF13.html'],ks:['Manuel de l’examen chinois des ingénieurs structure, 2014 (2014全国一、二级注册结构工程师专业考试教程)','https://m.origin.qq.com/read/1025614805/21'],ex:['Corrigé d’exercices de béton armé, chapitre 3 (混凝土第3章习题解答)','https://max.book118.com/html/2017/0429/103213256.shtm'],jr:['Commission européenne, JRC, Eurocode 2 : exemples calculés','https://law.resource.org/pub/eu/eurocode/guidance/1110_WS_EC2.pdf']};
 const pvD=(b,a,o)=>derive(Object.assign({},DEF,{beton:b,acier:a},o||{}));
 /* [source, numéro, sujet, données, unité, valeur publiée, fonction qui rejoue avec le logiciel, décimales] */
 const PVX=[
@@ -113,7 +113,11 @@ const PVX=[
 ['jr','3.2','Cisaillement, cadres par mètre','V = 115,52 kN · B500','mm²/m',317,()=>pvJr().As,0],
 ['jr','3.4','Poinçonnement, périmètre à 2d','poteau 500 × 500 · d = 164','mm',4061,()=>4*500+4*Math.PI*164,0],
 ['jr','3.4','Poinçonnement, contrainte de calcul','V = 705 kN · β = 1,15 · d = 164','N/mm²',1.22,()=>1.15*705e3/(4*500+4*Math.PI*164)/164,2],
-['jr','3.4','Poinçonnement, résistance du béton','C25/30 · d = 164 · ρ = 0,83 %','N/mm²',.66,()=>eVc(eDer({beton:'C25/30',acier:'B500B'},{}),164,.0083),2]];
+['jr','3.4','Poinçonnement, résistance du béton','C25/30 · d = 164 · ρ = 0,83 %','N/mm²',.66,()=>eVc(eDer({beton:'C25/30',acier:'B500B'},{}),164,.0083),2],
+['st','32','Double cornière, élancement avec torsion','2L100×7 · λy = 72,57','',79.42,()=>gbLyz(72.57,ac2L(ACGB.L.find(q=>q.nom==='L100×7'),14)),2],
+['st','32','Double cornière, coefficient φ dans le plan','Q235 · λx = 97,33','',.572,()=>gbPhi(97.33,'Q235','b'),3],
+['st','32','Double cornière, coefficient φ avec torsion','Q235 · λyz = 79,42','',.692,()=>gbPhi(79.42,'Q235','b'),3],
+['st','32','Double cornière comprimée, part utilisée','N = 416,2 kN · L = 3005 mm · Q235','',1.23,()=>{const q=ac2L(ACGB.L.find(q=>q.nom==='L100×7'),14);return 416200/(gbPhi(3005/q.ix,'Q235','b')*q.A*215);},2]];
 const pvJr=()=>eShear(eDer({beton:'C25/30',acier:'B500B',expo:'XC1'},{}),115.52,115.52,250,400,372,.0061*250*372);
 /* excentricité de calcul d'un poteau rectangulaire (GB 50010 §6.2.3, §6.2.4), M1 = M2 */
 function pvExc(N,M,b,h,a,lc,bt){const D=pvD(bt,'HRB400'),ea=Math.max(20,h/30),z=Math.min(1,.5*D.fc*b*h/(N*1e3)),e=1+(lc*1000/h)**2*z/(1300*(M*1e3/N+ea)/(h-a));return e*M*1e3/N+ea;}

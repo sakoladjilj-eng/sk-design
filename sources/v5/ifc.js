@@ -25,6 +25,7 @@ function ifcFaire(M){const L=[],a=s=>{L.push(s);return'#'+L.length;},P=new Map()
     const e=a(`${c}(${gid(k)},$,${ifcT(s.nom)},$,${ifcT(s.sec)},${n.p},${forme(g,'SweptSolid')},${ifcT(s.nom)},${ty})`);n.E.push(e);mat(s.k==='se'&&M.mat.s||M.mat.b,e);
     s.tr.forEach((h,i)=>{const b=s.G[0].b,o=a(`IFCOPENINGELEMENT(${gid(k+'tr')},$,${ifcT(t('Trémie')+' '+(i+1))},$,$,${n.p},${forme([bloc([h[0],h[1],h[2],h[3],b[4]-.1,b[5]+.1],n.z)],'SweptSolid')},$,.OPENING.)`);a(`IFCRELVOIDSELEMENT(${gid(k+'vo')},$,$,$,${e},${o})`);});
     pset(e,'SK DESIGN',[[t('Section'),s.sec],[t('Béton'),s.k==='se'&&M.mat.s||M.mat.b],[t('Volume (m³)'),Math.round(mqVol(s)*1000)/1000],[t('Barres du bas'),tx(s.info.bas||'')],[t('Barres du haut'),tx(s.info.haut||'')],[t('Étriers et cadres'),tx(s.info.cad||'')]],k);}
+  if(M.ac)acIfc(M,{a,pt,mm,gid,forme,st,n:N[0],mat,pset});
   /* armatures : un objet par élément, diamètre et rôle ; chaque forme n'est écrite qu'une fois */
   const F=new Map(),rol=c=>{const r=LEG9.find(x=>x[1].some(k=>COUL[k]===c));return r?r[0]:'Barres';},J=new Map();
   for(const b of M.B){const k=`${b.j}|${b.el}|${b.d}|${b.col}`;let g=J.get(k);if(!g)J.set(k,g={b,k,L:[]});g.L.push(b);}

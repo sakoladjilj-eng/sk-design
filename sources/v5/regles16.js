@@ -17,9 +17,9 @@ function gr16(c,D){D=D||dv16();return/^B\d/.test(D.acier||'')?D.acier:c==='e'?D.
 function sy16(c,D){return SY16[gr16(c,D)]||'Φ';}
 /* légende : chaque nuance avec son nom, dans le cartouche de tous les plans et sous les dessins */
 /* totaux par nuance et par diamètre, pour les graphiques et le bâtiment */
-function di16(N,m){const B={};for(const g of N.L){const k=sn16(m,g)+g.d;B[k]=(B[k]||0)+g.kg;}return Object.entries(B).sort((x,y)=>+x[0].slice(1)-+y[0].slice(1)||(x[0]<y[0]?-1:1));}
+function di16(N,m){const B={};if(m>20){for(const g of N.L){const k=g.pl?t('Tôles et boulons'):g.d;B[k]=(B[k]||0)+g.kg;}return Object.entries(B).sort((a,b)=>b[1]-a[1]).slice(0,12);}for(const g of N.L){const k=sn16(m,g)+g.d;B[k]=(B[k]||0)+g.kg;}return Object.entries(B).sort((x,y)=>+x[0].slice(1)-+y[0].slice(1)||(x[0]<y[0]?-1:1));}
 const nu16=(D,m)=>[...new Set(m===3?[D.acier]:[D.acier,gr16('d',D),gr16('e',D)])];
-const cart16=(D,m)=>`${D.beton} · ${nu16(D,m).map(g=>`${SY16[g]||'Φ'} ${g}`).join(' · ')}`;
+const cart16=(D,m)=>XD[m]&&XD[m].st?`${D.beton} · ${D.acier}`:`${D.beton} · ${nu16(D,m).map(g=>`${SY16[g]||'Φ'} ${g}`).join(' · ')}`;
 function leg16(D,m){D=D||dv16();const U=m===3?[['d','barres de la dalle']]:m===6||m===9?[['l','barres de la semelle et attentes'],['e','cadres']]:[['l','barres principales'],['d','barres de la dalle'],['e','étriers et cadres']],G={};
   for(const[c,l]of U){const g=gr16(c,D);(G[g]=G[g]||[]).push(t(l));}
   return`${t('Symboles d’acier')} : ${Object.entries(G).map(([g,L])=>`${SY16[g]||'Φ'} ${g}, ${L.join(', ')}`).join(' ; ')}.`;}

@@ -67,7 +67,7 @@ function mqFaire(fer,tout){const M={nom:'',niv:[],S:[],B:[],mat:{}},met=(L,j,dz,
   prjGarde();M.nom=projNom();M.niv=[{nom:t('Niveau {0}',1),z:0}];mqPartie(M,modAct(),0,fer,prjCur());return M;}
 /* une seule partie, avec ses propres poteaux */
 function mqPartie(M,m,j,fer,p){if(m<3){const x=etgDe(p);if(!x)return;const P=mod11(donnees11(p),m).pose,H=+x.D.H;M.mat={b:x.D.beton,a:x.D.acier};mqEtage(M,x,j,0,H,x.c0,mqTxt(x,P));if(fer)mqBarres(x,P,1).forEach(b=>M.B.push({j,el:b.el,d:b.d,col:b.col,etr:b.etr,id:b.id,p:b.p.map(q=>[q[0],q[1],q[2]+H])}));return;}
-  const R=m===3?M3.R:XD[m].R;M.mat={b:R.D.beton,a:R.D.acier};mqAutre(M,m,j,fer);}
+  const R=m===3?M3.R:XD[m].R;M.mat={b:R.D.beton,a:R.D.acier};if(m>3&&XD[m].st){M.ac=R;return;}mqAutre(M,m,j,fer);}
 /* volume d'un élément (m³), trous de la dalle déduits */
 const mqVol=s=>s.G.reduce((a,g)=>{if(g.b)return a+(g.b[1]-g.b[0])*(g.b[3]-g.b[2])*(g.b[5]-g.b[4])-s.tr.reduce((q,h)=>q+(h[1]-h[0])*(h[3]-h[2]),0)*(g.b[5]-g.b[4]);let A=0;g.q.forEach((p,i)=>{const n=g.q[(i+1)%g.q.length];A+=p[0]*n[1]-n[0]*p[1];});return a+Math.abs(A)/2*(g.y1-g.y0);},0);
 const mqLon=p=>{let l=0;for(let i=1;i<p.length;i++)l+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return l;};

@@ -17,7 +17,7 @@ function glbMail(M,rx){const G={};let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;
   return{G,nt,nb};}
 const glbLin=c=>[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return+(v<=.04045?v/12.92:((v+.055)/1.055)**2.4).toFixed(4);});
 /* un seul objet, une matière par couleur */
-function glbFaire(M,rx){const{G,nt,nb}=glbMail(M,rx),lin=glbLin;
+function glbFaire(M,rx){const{G,nt,nb}=M.ac?acGlb(M,rx):glbMail(M,rx),lin=glbLin;
   const J={asset:{version:'2.0',generator:'SK DESIGN'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:M.nom||'SK DESIGN'}],meshes:[{name:M.nom||'SK DESIGN',primitives:[]}],materials:[],accessors:[],bufferViews:[],buffers:[]},B=[];let off=0;const vue=(T0,ta)=>{J.bufferViews.push({buffer:0,byteOffset:off,byteLength:T0.byteLength,target:ta});B.push(T0);off+=T0.byteLength;return J.bufferViews.length-1;};
   const O=Object.entries(G).sort((a,b)=>b[1].a-a[1].a);for(const[k,g]of O){if(!g.i.length)continue;const p=new Float32Array(g.p),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<p.length;i++){const c=i%3;mn[c]=Math.min(mn[c],p[i]);mx[c]=Math.max(mx[c],p[i]);}
     const n=J.accessors.length;J.accessors.push({bufferView:vue(p,34962),componentType:5126,count:p.length/3,type:'VEC3',min:mn,max:mx},{bufferView:vue(new Float32Array(g.n),34962),componentType:5126,count:p.length/3,type:'VEC3'},{bufferView:vue(new Uint32Array(g.i),34963),componentType:5125,count:g.i.length,type:'SCALAR'});

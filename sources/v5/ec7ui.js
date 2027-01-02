@@ -1,5 +1,5 @@
 /* ================= Eurocode 2 : pages, dessins et 3D des Modèles 7 et 8 ================= */
-const NOR15B=[['EN 1991-1-4','Vent : pression selon le terrain et la hauteur'],['EN 1998-1','Séisme : forces latérales, classe DCL']];
+const NOR15B=[['EN 1991-1-4','Vent : pression selon le terrain et la hauteur'],['EN 1998-1','Séisme : forces latérales, classe DCL'],['EN 1991-1-3','Neige sur le toit'],['EN 1993-1-1','Charpentes en acier : sections, flambement'],['EN 1993-1-8','Assemblages : soudures, goussets, pied de poteau']];
 const NOR15=[['EN 1990','Combinaisons de charges'],['EN 1991-1-1','Charges d’exploitation selon l’usage'],['EN 1992-1-1','Calcul du béton armé : sections, barres, flèche, fissures'],['EN 1997-1','Pression sur le sol']];
 const E7C={d:'#dcebf0',s:'#7fb0c0',p:'#2f7a93',c:'#15323e',f:'#c9b98f'};
 /* les dessins de semelle sont communs : ils lisent la semelle calculée par l'Eurocode */
