@@ -26,5 +26,6 @@
 - Plancher sans poutres : `pd15.js` (calcul GB 50010), `pd16.js` (calcul EN 1992-1-1), `pdui.js` (pages, plans, barres, 3D).
 - Plancher sans poutres dans un bâtiment : `batplat.js` (étage, bandes et têtes de poteau avec le vent et le séisme, murs ajoutés, dimensionnement).
 - Poutre précontrainte : `pc17.js` (calcul GB 50010, parties communes aux deux normes), `pc18.js` (calcul EN 1992-1-1), `pcui.js` (pages, plans, barres, 3D).
+- Structure libre (modèles 19 et 20) : `lib19.js` (méthode des déplacements, sans éléments finis, puis sections et barres en GB 50010), `lib20.js` (sections et barres en EN 1992-1-1), `libui.js` (planche à dessiner, pages, plans, 3D), `libdis.js` (la structure décrite par une phrase, sections choisies toutes seules, « Pourquoi ces barres ? »).
 - Calcul à l'envers « Combien ça peut porter ? » : `qmax.js`.
 - Traductions : `i18n_v2.js`, et la fin des modules récents.

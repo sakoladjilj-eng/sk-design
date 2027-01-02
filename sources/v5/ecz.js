@@ -8,4 +8,4 @@ PQD[15]=[['Lx','Portée en x'],['Ly','Portée en y'],['q_k','Charge Q'],['h','É
 PQD[17]=[['L','Portée'],['ent','Écart entre deux poutres'],['q_k','Charge Q'],['hd','Épaisseur de la dalle'],['h','Hauteur de la poutre'],['mu','Frottement μ']];
 PQD[18]=[['L','Portée'],['ent','Écart entre deux poutres'],['q_k','Charge Q'],['hd','Épaisseur de la dalle'],['h','Hauteur de la poutre'],['mu','Frottement μ']];
 PQD[16]=[['Lx','Portée en x'],['Ly','Portée en y'],['q_k','Charge Q'],['h','Épaisseur de la dalle'],['poteau','Côté des poteaux'],['g2','Revêtement et cloisons']];
-MODE.splice(0,MODE.length,...[7,10,16,11,12,13,18,8,14].filter(n=>XD[n]).map(n=>MOD6[n-1]));
+MODE.splice(0,MODE.length,...[7,10,16,11,12,13,18,8,14,20].filter(n=>XD[n]).map(n=>MOD6[n-1]));

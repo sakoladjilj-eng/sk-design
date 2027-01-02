@@ -44,11 +44,11 @@ const MQK={v:'vo',x:'pp',p:'sl',t:'pp',mur:'mur',d:'sl',j:'pp',k:'pp',pot:'po',p
 function mqAutre(M,m,j,fer){if(m===3){const R=M3.R,D=R.D,G=m3Geo(R),B=v=>v/1000,X=G.X.map(B),Y=D.Ly/1000,h=R.h/1000,H=+D.H,hb=Math.max(D.hb/1000,h+.05);M.S.push({k:'sl',j,nom:`${t('Dalle')} · h = ${R.h}`,sec:`h ${R.h}`,el:'dalle',tr:[],info:{},G:[{b:[B(G.a),B(G.b),0,Y,-h,0]}]});
     for(let i=0;i<=R.n;i++){const w=R.wS(i)/2000,mur=R.kind(i)==='mur';M.S.push({k:mur?'mur':'pp',j,nom:`${t(mur?'Mur':'Poutre')} ${i+1}`,sec:`${R.wS(i)}`,el:'s:'+i,tr:[],info:{},G:[{b:[X[i]-w,X[i]+w,0,Y,mur?-H:-hb,-h]}]});}
     if(fer)mqFil(m3Segs()).forEach(b=>M.B.push(Object.assign(b,{j})));return;}
-  const X=XD[m],R=X.R,E={};for(const s of X.solids(R)){const g=s.q?{q:s.q,y0:s.y0,y1:s.y1}:{b:s.b},k=(m===6||mB(m)===9)&&s.k==='d'?'se':(m===6||mB(m)===9)&&s.k==='p'?'be':MQK[s.k]||'pp',id=k+s.el;if(k==='po'&&m===5){M.S.push({k,j,nom:t('Poteau'),sec:'',el:s.el,tr:[],info:{},G:[g]});continue;}
+  const X=XD[m],R=X.R,E={};for(const s of X.solids(R)){const g=s.q?{q:s.q,y0:s.y0,y1:s.y1}:{b:s.b},k=mB(m)===19&&s.k==='ap'||(m===6||mB(m)===9)&&s.k==='d'?'se':(m===6||mB(m)===9)&&s.k==='p'?'be':MQK[s.k]||'pp',id=k+s.el;if(k==='po'&&m===5){M.S.push({k,j,nom:t('Poteau'),sec:'',el:s.el,tr:[],info:{},G:[g]});continue;}
     const e=E[id]||(E[id]={k,j,nom:mqNom(m,s,k),sec:'',el:s.el,tr:[],info:{},G:[]});if(!e.G.length)M.S.push(e);e.G.push(g);}
   if(m===6)M.S.filter(s=>s.k==='se').forEach(s=>{s.nom='DJ1';s.sec=`${R.D.l} × ${R.D.b} × ${R.D.h}`;s.info.bas=`${tx(R.x.prop)} ; ${tx(R.y.prop)}`;});
   if(fer)mqFil(X.segs(R)).forEach(b=>M.B.push(Object.assign(b,{j})));}
-const mqNom=(m,s,k)=>{if(k==='mur')return t('Mur');if(m===6||mB(m)===9&&(k==='se'||k==='be'))return t(k==='se'?'Semelle':k==='be'?'Béton de propreté':'Poteau');const e=xEl3(s.el);return e?e.nm():t({vo:'Volée',sl:'Dalle',pp:'Poutre',po:'Poteau'}[k]||'Dalle');};
+const mqNom=(m,s,k)=>{if(k==='mur')return t('Mur');if(mB(m)===19&&k==='se')return t('Appui');if(m===6||mB(m)===9&&(k==='se'||k==='be'))return t(k==='se'?'Semelle':k==='be'?'Béton de propreté':'Poteau');const e=xEl3(s.el);return e?e.nm():t({vo:'Volée',sl:'Dalle',pp:'Poutre',po:'Poteau'}[k]||'Dalle');};
 /* maquette de ce qui est ouvert : le bâtiment avec tous ses étages, ou la partie en cours ; fer : avec les barres */
 function mqFaire(fer,tout){const M={nom:'',niv:[],S:[],B:[],mat:{}},met=(L,j,dz,dx)=>L.forEach(b=>M.B.push({j,el:b.el,d:b.d,col:b.col,etr:b.etr,id:b.id,p:dz||dx?b.p.map(q=>[q[0]+(dx||0),q[1],q[2]+dz]):b.p}));
   if(HOMEV==='bat'){const b=batCur(),W=b.T?tour(b):null;M.nom=b.nom;prjGarde();
