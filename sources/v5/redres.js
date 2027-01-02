@@ -1,0 +1,21 @@
+/* ================= redresser une photo : homographies, recherche automatique des deux directions, image remise à plat ================= */
+/* matrice 3×3 (ligne par ligne) qui envoie 4 points sur 4 points */
+function hgDe(S,D){const A=[],n=8;for(let i=0;i<4;i++){const[x,y]=S[i],[u,v]=D[i];A.push([x,y,1,0,0,0,-u*x,-u*y,u],[0,0,0,x,y,1,-v*x,-v*y,v]);}for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;if(Math.abs(A[p][i])<1e-12)return null;[A[i],A[p]]=[A[p],A[i]];for(let j=0;j<n;j++)if(j!==i){const k=A[j][i]/A[i][i];if(k)for(let q=i;q<=n;q++)A[j][q]-=k*A[i][q];}}return[...A.map((r,i)=>r[n]/r[i]),1];}
+const hgPt=(M,x,y)=>{const d=M[6]*x+M[7]*y+M[8];return[(M[0]*x+M[1]*y+M[2])/d,(M[3]*x+M[4]*y+M[5])/d];},
+  hgInv=m=>{const[a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=f*g-d*i,C=d*h-e*g,D=a*A+b*B+c*C;return[A,c*h-b*i,b*f-c*e,B,a*i-c*g,c*d-a*f,C,b*g-a*h,a*e-b*d].map(v=>v/D);},
+  hgMul=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j]));
+/* rapport des deux unités du plan vu par un appareil de focale f centré en (cx,cy) : M envoie la photo sur le plan redressé. Rend l'étirement à donner à y pour que les carrés soient carrés */
+function hgAsp(M,f,cx,cy){const I=hgInv(M),c=k=>{const a=I[k],b=I[3+k],w=I[6+k];return Math.hypot((a-cx*w)/f,(b-cy*w)/f,w);};return c(1)/c(0);}
+/* image redressée : chaque point d'arrivée va chercher sa couleur dans la photo */
+function hgImg(src,w,h,M,W,H){const I=hgInv(M),o=new ImageData(W,H),d=o.data;for(let y=0,k=0;y<H;y++){let a=I[1]*y+I[2],b=I[4]*y+I[5],c=I[7]*y+I[8];for(let x=0;x<W;x++,k+=4,a+=I[0],b+=I[3],c+=I[6]){const u=a/c,v=b/c,i=u|0,j=v|0;d[k+3]=255;if(!(u>=0&&v>=0&&i<w-1&&j<h-1)){d[k]=d[k+1]=d[k+2]=255;continue;}const p=u-i,q=v-j,z=4*(j*w+i);for(let n=0;n<3;n++)d[k+n]=(src[z+n]*(1-p)+src[z+4+n]*p)*(1-q)+(src[z+4*w+n]*(1-p)+src[z+4*w+4+n]*p)*q;}}return o;}
+/* un plan a deux familles de traits : on cherche les deux faisceaux (pente a + k·ordonnée) qui les rendent les plus nets.
+   g : gris ; rend {M, W, H, ang, per} ou null si l'image est déjà droite */
+function hgAuto(g,w,h){const r=Math.max(1,Math.max(w,h)/900),W=Math.floor(w/r),H=Math.floor(h/r),q=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let m=255;const x0=Math.floor(x*r),y0=Math.floor(y*r);for(let j=0;j<r;j++)for(let i=0;i<r;i++){const v=g[(y0+j|0)*w+(x0+i|0)];if(v<m)m=v;}q[y*W+x]=m;}
+  const B=plBin(q,W,H),s=Math.max(W,H)/2,P=[];let n=0;for(let i=0;i<B.length;i++)n+=B[i];const pas=Math.max(1,n/14000);let t=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(B[y*W+x]&&++t>=pas){t-=pas;P.push([(x-W/2)/s,(y-H/2)/s]);}if(P.length<400)return null;
+  const N=P.length,X=Float64Array.from(P,p=>p[0]),Y=Float64Array.from(P,p=>p[1]),sc=(U,V,a,k,bin)=>{const n=Math.ceil(2.6*s/bin),h=new Float64Array(n+2);for(let i=0;i<N;i++){const c=((V[i]-a*U[i])/(1+k*U[i])+1.3)*s/bin,j=Math.floor(c),f=c-j;if(j>=0&&j<n){h[j]+=1-f;h[j+1]+=f;}}let z=0;for(let i=0;i<n;i++)z+=h[i]*h[i];return z*bin;},
+  ch=(U,V)=>{let b=[0,0,sc(U,V,0,0,3)];const z0=b[2]*1.02;for(let a=-.24;a<=.2401;a+=.012)for(let k=-.3;k<=.301;k+=.03){const z=sc(U,V,a,k,3);if(z>b[2]&&z>z0)b=[a,k,z];}b[2]=sc(U,V,b[0],b[1],1.5);for(const[da,dk]of[[.004,.01],[.0015,.004],[.0005,.0015]])for(let it=0;it<4;it++){let m=b;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const a=b[0]+i*da,k=b[1]+j*dk,z=sc(U,V,a,k,1.5);if(z>m[2])m=[a,k,z];}if(m===b)break;b=m;}return[b[0],b[1],b[2]/sc(U,V,0,0,1.5)];};
+  const[a,k0,ga]=ch(X,Y),[b,m0,gb]=ch(Y,X),D=1-a*b,k=(k0-a*m0)/D,m=(m0-b*k0)/D;if(ga<1.03&&gb<1.03||Math.abs(a)<.0012&&Math.abs(b)<.0012&&Math.abs(k0)<.004&&Math.abs(m0)<.004)return null;
+  /* (x − b·y)/(1 + kx + my) et (y − a·x)/(1 + kx + my), dans la photo entière */
+  const S=s*r,cx=w/2,cy=h/2,R=hgMul([1,-b,0,-a,1,0,k,m,1],[1/S,0,-cx/S,0,1/S,-cy/S,0,0,1]),F=1.5*S,as=hgAsp(R,F,cx,cy),z=as>.75&&as<1.33?as:1;
+  const Q=hgMul([S,0,0,0,S/z,0,0,0,1],R),C=[[0,0],[w,0],[w,h],[0,h]].map(p=>hgPt(Q,...p)),x0=Math.min(...C.map(p=>p[0])),x1=Math.max(...C.map(p=>p[0])),y0=Math.min(...C.map(p=>p[1])),y1=Math.max(...C.map(p=>p[1]));if(!(x1-x0<2*w+h&&y1-y0<2*h+w))return null;const u=Math.min(1.25,2600/Math.max(x1-x0,y1-y0));
+  return{M:hgMul([u,0,-x0*u,0,u,-y0*u,0,0,1],Q),W:Math.round((x1-x0)*u),H:Math.round((y1-y0)*u),ang:Math.atan((a-b)/2)*180/Math.PI,a,b,k,m,z};}
