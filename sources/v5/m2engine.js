@@ -156,12 +156,14 @@ function ferPoutre2(D,list,nom){const p0=list[0],b=p0.b,h=p0.h,hd=D.h_dalle,n=p0
     return Object.assign({section:sn,M,b:bb,h0:hh,As_ret:As,prop:ch?ch.txt:'—',Apr:ch?ch.A:NaN,ap},f,ex||{});});
   const Vm=Math.max(...[...Array(n+1).keys()].map(Va)),Lh=(L-D.poteau)/2,fs=list.flatMap(l=>[...Array(n).keys()].flatMap(t=>[m2Vf(l.env.Vp[t],l.Ls[t]*1000),m2Vf(l.env.Vn[t],l.Ls[t]*1000,true)])),sh=m2EtrDesign([{V:Vm,Lh,fs}],D,b,h)[0];
   return{nom,dir:p0.dir,b,h,n,L,Ls:p0.Ls.map(v=>v*1000),bf,MT1,rows,V:Vm,sh,nb:list.length,list};}
+/* 1 : les poteaux reçoivent les vraies réactions des poutres (triangle et trapèze) ; 0 : celles de la charge uniforme équivalente en moment, plus fortes de 25 % pour un triangle (avant la version 45) */
+const M2RE=1;
 function calcul2(I,P){P=P||{};const D=m2Grid(derive(I)),S=dalle2(D),pbad={};m2PoseS(S,P,pbad);if(D.tre&&D.tre.length)trPan2(D,S);const{PX,PY,lig}=m2Lignes2(D,S);
   /* un type = même position (rive ou intérieure) et mêmes travées */
   const grp=(L,dir)=>{const o=[];for(const rv of[true,false]){const G=[];for(const p of L.filter(p=>p.rive===rv)){const s=p.Ls.join();let g=G.find(x=>x.s===s);if(!g)G.push(g={s,l:[]});g.l.push(p);}G.forEach((g,i)=>o.push(ferPoutre2(D,g.l,`KL${dir} ${rv?'de rive':'intérieure'}${i?' '+(i+1):''}`)));}return o;};
   const B=[...grp(PX,'x'),...grp(PY,'y')];m2PoseB(B,P,pbad);
   /* poteaux : réactions des poutres sous g + q partout */
-  const reac=(p,s)=>{if(p.dcl){const r=p.rea(s);return r.G+r.Q;}const Ls=p.Ls,n=p.n,w=p.gGt.map((g,t)=>g+p.qQt[t]),Ms=troisMomentsV(Ls,w);let R=0;if(s>0)R+=w[s-1]*Ls[s-1]/2+(Ms[s]-Ms[s-1])/Ls[s-1];if(s<n)R+=w[s]*Ls[s]/2+(Ms[s]-Ms[s+1])/Ls[s];return R;};
+  const reac=(p,s)=>{if(p.dcl||M2RE){const r=p.rea(s);return r.G+r.Q;}const Ls=p.Ls,n=p.n,w=p.gGt.map((g,t)=>g+p.qQt[t]),Ms=troisMomentsV(Ls,w);let R=0;if(s>0)R+=w[s-1]*Ls[s-1]/2+(Ms[s]-Ms[s-1])/Ls[s-1];if(s<n)R+=w[s]*Ls[s]/2+(Ms[s]-Ms[s+1])/Ls[s];return R;};
   const c=D.poteau,pp=D.gG*D.gamma_ba*(c/1000)**2*D.H,cols=[];
   for(let j=0;j<=D.ny;j++)for(let i=0;i<=D.nx;i++){const nc=[[i-1,j-1],[i,j-1],[i-1,j],[i,j]].filter(c=>m2Has(D,c[0],c[1])).length;if(!nc)continue;const a=lig('x',i,j),b=lig('y',i,j),dc=D.dc&&D.dc[i+'_'+j],N1=(dc&&dc.d==='y'?0:reac(a.p,a.s))+(dc&&dc.d==='x'?0:reac(b.p,b.s))+pp;cols.push({i,j,x:D.X[i]+(dc&&dc.d==='x'?dc.v:0),y:D.Y[j]+(dc&&dc.d==='y'?dc.v:0),dc:dc||null,lx:a,ly:b,t:nc===1?'coin':nc<4?'rive':'intérieur',N1,N:N1*D.n_niv});}
   const Nmax=Math.max(...cols.map(x=>x.N)),A=c*c,l0=D.l0c*D.H*1000,phi=phiDe(l0/c),rmin=rhoMinPot(D.fy),Asreq=Math.max(0,(Nmax*1e3/(0.9*phi)-D.fc*A)/D.fy),Asret=Math.max(Asreq,rmin*A);

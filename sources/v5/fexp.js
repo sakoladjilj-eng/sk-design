@@ -17,6 +17,7 @@ const fAttend=ms=>new Promise(r=>setTimeout(r,ms));
 async function fCadre(k,lg){const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
   fr.style.cssText=`position:fixed;left:-30000px;top:0;width:${FW+40}px;height:1400px;border:0;pointer-events:none`;
   if(!/^bat.:\d+:/.test(k))await qrGarde(k);const doc=fLang(lg,()=>ficheDoc(k,true));await new Promise(ok=>{fr.onload=ok;fr.srcdoc=doc;document.body.appendChild(fr);setTimeout(ok,8000);});
+  for(let i=0;i<80&&!(fr.contentDocument&&fr.contentDocument.body&&fr.contentDocument.body.firstElementChild);i++)await fAttend(250);/* machine lente : la page n'est pas encore lue */
   const d=fr.contentDocument;/* police en ligne pas arrivée (réseau bloqué) : on la retire, sinon la mise en page attend sans fin */d.querySelectorAll('link[rel="stylesheet"]').forEach(l=>{if(!l.sheet)l.remove();});d.body.offsetHeight;
   try{await Promise.race([d.fonts?d.fonts.ready:Promise.resolve(),fAttend(6000)]);}catch(e){}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return fr;}

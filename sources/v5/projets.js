@@ -21,7 +21,7 @@ function prjOuvrir(id,rester){const p=PRJ.list.find(x=>x.id===id);if(!p)return;
   if(rester){renderAll();return;}prjRep();}
 const prjId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 /* le projet n'est créé qu'une fois son type choisi ; il s'ouvre aussitôt sur ses données */
-function prjNouveau(mod,nom,bat){if(!HOMEV)showHome('home');prjGarde();const p={id:prjId(),nom:nom11(nom)||t('Projet {0}',PRJ.list.length+1),maj:Date.now(),neuf:1};if(bat)p.bat=bat;PRJ.list.push(p);PRJ.cur=p.id;prjSave();prjApply(null);PRJED=null;renderAll();ouvreMod(mod);toast(t('Projet créé avec des valeurs d’exemple : remplace-les par les tiennes.'));}
+function prjNouveau(mod,nom,bat){if(!HOMEV)showHome('home');prjGarde();/* un projet de départ jamais rempli laisse sa place */const p0=prjCur(),vide=p0&&!p0.mod&&!p0.nom&&!p0.ex&&!p0.bat&&JSON.stringify(I)===JSON.stringify(Object.assign({},DEF));if(vide)PRJ.list=PRJ.list.filter(q=>q!==p0);const p={id:prjId(),nom:nom11(nom)||t('Projet {0}',PRJ.list.length+1),maj:Date.now(),neuf:1};if(bat)p.bat=bat;PRJ.list.push(p);PRJ.cur=p.id;prjSave();prjApply(null);PRJED=null;renderAll();ouvreMod(mod);toast(t('Projet créé avec des valeurs d’exemple : remplace-les par les tiennes.'));}
 /* fenêtre « Nouveau projet » : un projet simple ou un bâtiment, puis le nom et le type (déjà connu si on part d'une carte de l'accueil) */
 const NP={mod:0,bat:null,et:0,nb:{},o:null};
 function npOuvrir(mod,bat){NP.mod=mod||0;NP.bat=bat||null;NP.et=bat||mod?1:0;NP.nb=mod?{[mod]:1}:{};npHTML();}
@@ -39,7 +39,7 @@ function npClic(e){const g=q=>e.target.closest(q);let b;
   if((b=g('[data-npe]'))){if(NP.et===2){nqLire();NP.nom=npNom();}if(b.dataset.npe==='s'||b.dataset.npe==='a'){NP.mod=b.dataset.npe==='a'?(NRM==='ec'?22:21):NRM==='ec'?20:19;NP.nb={};NP.et=1;npHTML();return;}NP.et=+b.dataset.npe;npHTML();return;}
   if((b=g('[data-nqn]'))){const o=nqLire();NP.nom=npNom();o.nb=Math.max(1,Math.min(30,o.nb+ +b.dataset.nqn));npHTML();const q=document.querySelector(`[data-nqn="${b.dataset.nqn}"]`);if(q&&!q.disabled)q.focus({preventScroll:true});return;}
   if((b=g('[data-nqm]'))){const o=nqLire();NP.nom=npNom();o.mod=+b.dataset.nqm;nqLim(o);npHTML();return;}
-  if((b=g('[data-npc]'))){const o=nqLim(nqLire()),n=npNom();b.disabled=true;b.textContent=t('Calcul de tous les étages…');setTimeout(()=>{npFermer();NP.nom='';NP.o=null;batCreer(n,o);},40);return;}
+  if((b=g('[data-npc]'))){const o=nqLim(nqLire()),n=npNom();b.disabled=true;b.textContent=t('Calcul de tous les étages…');const tp=b.dataset.npc==='tp';setTimeout(()=>{npFermer();NP.nom='';NP.o=null;batCreer(n,o);if(tp)setTimeout(tpOuvrir,60);},40);return;}
   if((b=g('[data-npq]'))){const[k,d]=b.dataset.npq.split('|');NP.nom=npNom();NP.nb[k]=Math.max(0,Math.min(9,(NP.nb[k]||0)+ +d));npHTML();const q=document.querySelector(`[data-npq="${k}|${d}"]`);if(q&&!q.disabled)q.focus({preventScroll:true});return;}
   if(g('[data-npb]')){const n=npNom(),L=nrmL().map(x=>[x[0],NP.nb[x[0]]||0]).filter(x=>x[1]);npFermer();NP.nom='';batNouveau(n,L);return;}
   if((b=g('[data-npr]'))){const p=PRJ.list.find(x=>x.id===b.dataset.npr);npFermer();if(p){p.bat=NP.bat;prjSave();showBat(NP.bat);}return;}
